@@ -157,9 +157,13 @@ class ReglasTest(unittest.TestCase):
         self.assertNotRegex(todo.lower(), r"satellite|arcgisonline|mapbox\.satellite|esri")
         self.assertRegex(todo, r"maplibre-gl@\d+\.\d+\.\d+/")  # versión exacta, no "latest"
 
-    def test_avisa_que_es_simulacion_y_respeta_movimiento_reducido(self):
+    def test_primera_angostura_no_inventa_posiciones_y_respeta_movimiento_reducido(self):
         html = (CARPETA / "index.html").read_text(encoding="utf-8")
-        self.assertIn("Simulación · datos de ejemplo", html)
+        self.assertNotIn("datos de ejemplo", html)
+        app = (CARPETA / "app.js").read_text(encoding="utf-8")
+        self.assertIn("sinPosicion: true", app)
+        self.assertIn("leer: () => []", app)      # Primera Angostura: ningún ferry en el mapa
+        self.assertNotIn("Simulación ·", app)
         self.assertIn("prefers-reduced-motion", (CARPETA / "estilos.css").read_text(encoding="utf-8"))
         self.assertIn("prefers-reduced-motion", (CARPETA / "app.js").read_text(encoding="utf-8"))
 
