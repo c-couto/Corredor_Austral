@@ -3,6 +3,15 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Horario de servicio en "Cómo nos fue" y en la evaluación
+- De noche TABSA marca "NORMAL" aunque no haya zarpes, y eso contaba como "acertamos" o como falsa alarma
+  cuando el viento era fuerte. Ahora las lecturas NORMAL **fuera del horario de servicio** no cuentan
+  (`config.SERVICE_HOURS`: Primera Angostura 08:00–24:00, Río Verde 08:00–23:00, hora local). Una suspensión
+  siempre cuenta, a la hora que sea. Punta Arenas–Porvenir no cambia: ya se mide por zarpe.
+- Los horarios salen de OpenStreetMap (Primera Angostura, **aproximado**) y del horario oficial de Río Verde
+  del repo. Hay que confirmarlos con TABSA; se cambian en un solo lugar.
+- No cambia ninguna predicción, ni el modelo, ni los datos guardados. Pruebas nuevas (201 en total).
+
 ## Evaluación con anticipación en los 3 cruces (`predicciones/`)
 - `python -m corredor.evaluacion` ahora mide con 3, 12 y 24 h de anticipación usando **lo que de verdad
   predijimos** (`data/auto/predicciones/`, desde el 24/11), para Primera Angostura, Punta Arenas–Porvenir
