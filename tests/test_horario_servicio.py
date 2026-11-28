@@ -15,7 +15,7 @@ def estado(hora_utc, crossing, status, dia=26):
         "crossing": crossing, "status": status}])
 
 
-class HorarioServicio(unittest.TestCase):
+class HorarioServicio(TempDataDir):
     def test_en_servicio(self):
         # hora local = UTC-3
         t = lambda h: datetime(2026, 11, 26, h, 0, tzinfo=timezone.utc)
@@ -25,17 +25,15 @@ class HorarioServicio(unittest.TestCase):
         self.assertTrue(evaluacion.en_servicio("punta_arenas_porvenir", t(5))) # sin horario: siempre
 
     def test_normal_de_noche_no_cuenta(self):
-        with TempDataDir():
-            estado(5, "rio_verde", "NORMAL")     # 02:00 local: no cuenta
-            estado(15, "rio_verde", "NORMAL")    # 12:00 local: cuenta
-            obs = evaluacion.observaciones("rio_verde")
-            self.assertEqual(len(obs), 1)
-            self.assertEqual(obs[0].t.hour, 15)
+        estado(5, "rio_verde", "NORMAL")     # 02:00 local: no cuenta
+        estado(15, "rio_verde", "NORMAL")    # 12:00 local: cuenta
+        obs = evaluacion.observaciones("rio_verde")
+        self.assertEqual(len(obs), 1)
+        self.assertEqual(obs[0].t.hour, 15)
 
     def test_una_suspension_cuenta_siempre(self):
-        with TempDataDir():
-            estado(5, "rio_verde", "SUSPENDIDO")  # de noche, pero es una suspensión real
-            self.assertEqual(len(evaluacion.observaciones("rio_verde")), 1)
+        estado(5, "rio_verde", "SUSPENDIDO")  # de noche, pero es una suspensión real
+        self.assertEqual(len(evaluacion.observaciones("rio_verde")), 1)
 
     def test_horarios_configurados(self):
         for ruta, (a, b) in config.SERVICE_HOURS.items():
