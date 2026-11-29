@@ -3,6 +3,14 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## La tarjeta también va por Telegram
+- Cuando `notify` manda un aviso de texto por Telegram (cambio de estado o de riesgo), manda enseguida la
+  **tarjeta en JPG** (la misma de la web) con `sendPhoto` (`telegram.send_photo`, subida `multipart` con la
+  biblioteca estándar). Usa el mismo bot y el mismo chat: no hay secretos ni servicios nuevos.
+- Es un extra: si Chrome o Telegram fallan al mandar la imagen, el aviso de texto ya salió y la recolección
+  **no se corta** (solo queda anotado en el resultado). El token nunca aparece en los errores.
+- No se tocó `collect.yml`: ya llama a `notify`. Pruebas nuevas (7; 217 en total).
+
 ## Horario de servicio en "Cómo nos fue" y en la evaluación
 - De noche TABSA marca "NORMAL" aunque no haya zarpes, y eso contaba como "acertamos" o como falsa alarma
   cuando el viento era fuerte. Ahora las lecturas NORMAL **fuera del horario de servicio** no cuentan

@@ -80,4 +80,21 @@ def notify(force: bool = False) -> str:
         return "Sin cambios: no se envía nada."
     text = change_message(official, risk) if (official or risk) else summary_text(snapshot())
     sent = telegram.send(text)
-    return ("Enviado por Telegram:\n" if sent else "No enviado (Telegram sin configurar). Mensaje:\n") + text
+    extra = _mandar_tarjeta() if sent else ""
+    return ("Enviado por Telegram:\n" if sent else "No enviado (Telegram sin configurar). Mensaje:\n") + text + extra
+
+
+def _mandar_tarjeta() -> str:
+    """Manda la tarjeta (imagen) justo después del texto. Es un extra: si falla, el aviso de texto ya salió
+    y NO se corta la recolección; solo se cuenta qué pasó."""
+    import tempfile
+    from pathlib import Path
+
+    from .mensaje import tarjeta_jpg
+    try:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+            foto = tarjeta_jpg(snapshot(), Path(d) / "tarjeta.jpg")
+            telegram.send_photo(foto, "Corredor Austral · estado de los cruces")
+        return "\n[Tarjeta enviada por Telegram]"
+    except Exception as e:
+        return f"\n[No se pudo mandar la tarjeta: {str(e)[:150]}]"
