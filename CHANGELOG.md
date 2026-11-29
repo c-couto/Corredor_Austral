@@ -12,6 +12,22 @@ Una entrada por bloque de mejoras. Lo más nuevo arriba.
   del repo. Hay que confirmarlos con TABSA; se cambian en un solo lugar.
 - No cambia ninguna predicción, ni el modelo, ni los datos guardados. Pruebas nuevas (201 en total).
 
+## Mensaje de WhatsApp ordenado y tarjeta en JPG
+- **Texto**: nuevo `corredor/mensaje.py` (`python -m corredor whatsapp`). Un bloque por cruce con formato de
+  WhatsApp (*negrita*, _cursiva_), separadores, emojis, estado de TABSA, ráfagas, probabilidad con barra
+  `▰▰▰▱▱▱▱▱▱▱` y la ventana de riesgo de las próximas 24 h. El botón "Compartir por WhatsApp" de la web lo usa.
+  El texto de Telegram y de los avisos **no cambia**.
+- **Imagen**: `python -m corredor tarjeta` genera `tarjeta.jpg` (1080×1350, vertical, se ve entera en el chat):
+  los 3 cruces con un % grande de color, el estado de TABSA y un gráfico de barras hora a hora de las próximas
+  24 h. Se dibuja con el Chrome/Edge que ya se usa para TABSA (`browser.screenshot_jpg`); sin instalar nada
+  ni usar internet (sin fuentes ni emojis externos).
+- La web publicada genera `tarjeta.jpg` junto a `index.html` y ofrece "Descargar imagen para compartir" (y
+  `og:image` si está `CORREDOR_SITE_URL`). Si Chrome falla, la web sale igual, sin el botón.
+- El botón de imagen baja el archivo de verdad en la compu y, en el celular, abre el menú de compartir con la imagen
+  adjunta (se elige WhatsApp). Si el navegador no puede, abre la imagen. (Probado la descarga en Chrome; el menú
+  de compartir del celular no se pudo probar acá.)
+- Mismos números que la web (`conditions.snapshot`). Pruebas nuevas (9; 210 en total con el horario de servicio).
+
 ## Evaluación con anticipación en los 3 cruces (`predicciones/`)
 - `python -m corredor.evaluacion` ahora mide con 3, 12 y 24 h de anticipación usando **lo que de verdad
   predijimos** (`data/auto/predicciones/`, desde el 24/11), para Primera Angostura, Punta Arenas–Porvenir

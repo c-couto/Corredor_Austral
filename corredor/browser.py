@@ -72,3 +72,66 @@ def render_dom(url: str, wait_ms: int = 15000, timeout_s: int = 90) -> str:
         err = result.stderr.decode("utf-8", errors="replace").strip().splitlines()[-1:] or [""]
         raise RuntimeError(f"el navegador terminó con código {result.returncode}: {err[0][:200]}")
     return html
+
+
+def screenshot_jpg(html: str, out: Path, width: int, height: int, quality: int = 90, scale: float = 1.0) -> Path:
+    """Dibuja `html` en Chrome (sin pantalla) y guarda la captura como JPG en `out`.
+
+    Usa el protocolo de depuración de Chrome con el cliente WebSocket que ya tiene el proyecto
+    (`ais/websocket.py`): la captura por línea de comandos solo sabe hacer PNG.
+    """
+    import base64
+    import json
+    import time
+    import urllib.request
+
+    from ais import websocket as ws
+
+    with tempfile.TemporaryDirectory(prefix="corredor-chrome-", ignore_cleanup_errors=True) as profile:
+        pagina = Path(profile) / "tarjeta.html"
+        pagina.write_text(html, encoding="utf-8")
+        cmd = [find_browser(), "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
+               "--disable-extensions", "--mute-audio", "--hide-scrollbars", "--remote-debugging-port=0",
+               f"--user-data-dir={profile}", f"--window-size={width},{height}", "about:blank"]
+        if os.environ.get("CI"):
+            cmd.insert(1, "--no-sandbox")
+        proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            archivo_puerto, puerto = Path(profile) / "DevToolsActivePort", None
+            for _ in range(100):   # hasta ~20 s a que Chrome diga en qué puerto escucha
+                if archivo_puerto.exists() and archivo_puerto.read_text().strip():
+                    puerto = archivo_puerto.read_text().split()[0]
+                    break
+                time.sleep(0.2)
+            if puerto is None:
+                raise RuntimeError("Chrome no abrió el puerto de control")
+            paginas = json.load(urllib.request.urlopen(f"http://127.0.0.1:{puerto}/json", timeout=10))
+            destino = next(p for p in paginas if p["type"] == "page")
+            con = ws.connect(destino["webSocketDebuggerUrl"], timeout=60)
+            n = [0]
+
+            def llamar(metodo, **params):
+                n[0] += 1
+                con.send_text(json.dumps({"id": n[0], "method": metodo, "params": params}))
+                while True:
+                    m = json.loads(con.recv())
+                    if m.get("id") == n[0]:
+                        if "error" in m:
+                            raise RuntimeError(f"Chrome: {m['error']}")
+                        return m.get("result")
+
+            llamar("Emulation.setDeviceMetricsOverride", width=width, height=height,
+                   deviceScaleFactor=scale, mobile=False)
+            llamar("Page.navigate", url=pagina.as_uri())
+            time.sleep(1.5)   # que cargue y se dibuje (la tarjeta no usa nada de internet)
+            foto = llamar("Page.captureScreenshot", format="jpeg", quality=quality)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(base64.b64decode(foto["data"]))
+            con.close()
+        finally:
+            proc.terminate()
+            try:
+                proc.wait(timeout=10)   # Windows no deja borrar el perfil mientras Chrome siga abierto
+            except subprocess.TimeoutExpired:
+                proc.kill()
+    return out

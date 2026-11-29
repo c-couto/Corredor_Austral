@@ -12,6 +12,8 @@ TABSA, modelo, web y avisos:
   python -m corredor tabsa                    # lee el estado de TABSA y lo muestra (no guarda)
   python -m corredor train                    # entrena el modelo de riesgo con los datos
   python -m corredor web                      # genera la web en _site/index.html
+  python -m corredor whatsapp                 # el mismo resumen, ordenado para WhatsApp
+  python -m corredor tarjeta                  # la imagen JPG para compartir
   python -m corredor resumen                  # el mensaje que va a Telegram / WhatsApp
   python -m corredor notify                   # avisa por Telegram si cambió algo
   python -m corredor notify --force           # manda el resumen igual (para probar)
@@ -193,6 +195,18 @@ def cmd_resumen(args: argparse.Namespace) -> None:
     print(summary_text(snapshot()))
 
 
+def cmd_whatsapp(args: argparse.Namespace) -> None:
+    from .conditions import snapshot
+    from .mensaje import whatsapp_text
+    print(whatsapp_text(snapshot()))
+
+
+def cmd_tarjeta(args: argparse.Namespace) -> None:
+    from .conditions import snapshot
+    from .mensaje import tarjeta_jpg
+    print(f"Tarjeta generada: {tarjeta_jpg(snapshot(), Path(args.out)).resolve()}")
+
+
 def cmd_notify(args: argparse.Namespace) -> None:
     from .alerts import notify
     print(notify(force=args.force))
@@ -255,6 +269,10 @@ def build_parser() -> argparse.ArgumentParser:
                    help="usar los datos más nuevos de GitHub (git fetch; no cambia tu carpeta data/)")
     s.set_defaults(fn=cmd_web)
 
+    sub.add_parser("whatsapp", help="BETA: el texto ordenado para pegar en WhatsApp").set_defaults(fn=cmd_whatsapp)
+    p_tarjeta = sub.add_parser("tarjeta", help="BETA: la imagen JPG para compartir (necesita Chrome/Edge)")
+    p_tarjeta.add_argument("--out", default="tarjeta.jpg")
+    p_tarjeta.set_defaults(fn=cmd_tarjeta)
     sub.add_parser("resumen", help="BETA: ver el resumen para Telegram / WhatsApp").set_defaults(fn=cmd_resumen)
 
     s = sub.add_parser("notify", help="BETA: avisar por Telegram si cambió el riesgo")
