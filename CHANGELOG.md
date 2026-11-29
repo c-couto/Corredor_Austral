@@ -14,6 +14,9 @@ Una entrada por bloque de mejoras. Lo más nuevo arriba.
   ni usar internet (sin fuentes ni emojis externos).
 - La web publicada genera `tarjeta.jpg` junto a `index.html` y ofrece "Descargar imagen para compartir" (y
   `og:image` si está `CORREDOR_SITE_URL`). Si Chrome falla, la web sale igual, sin el botón.
+- El botón de imagen baja el archivo de verdad en la compu y, en el celular, abre el menú de compartir con la imagen
+  adjunta (se elige WhatsApp). Si el navegador no puede, abre la imagen. (Probado la descarga en Chrome; el menú
+  de compartir del celular no se pudo probar acá.)
 - Mismos números que la web (`conditions.snapshot`). Pruebas nuevas (9; 206 en total).
 
 ## Evaluación con anticipación en los 3 cruces (`predicciones/`)

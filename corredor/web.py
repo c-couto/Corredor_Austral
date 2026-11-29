@@ -874,6 +874,26 @@ def _datos_atrasados(snap: Snapshot, now: datetime) -> str:
             'Puede no reflejar la situación actual: confirmá con TABSA.</div>')
 
 
+# El atributo "download" no alcanza (el celular abre la imagen en vez de bajarla). En el celular se abre el menú
+# de compartir con la imagen adjunta (ahí se elige WhatsApp); en la compu (aunque el navegador sepa compartir) se baja el archivo. Si algo falla,
+# queda el enlace común, que abre la imagen.
+TARJETA_JS = """
+(function(){var b=document.getElementById('btn-img');if(!b)return;
+b.addEventListener('click',function(e){
+  e.preventDefault();
+  fetch('tarjeta.jpg').then(function(r){return r.blob();}).then(function(blob){
+    var f=new File([blob],'corredor-austral.jpg',{type:'image/jpeg'});
+    if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){
+      return navigator.share({files:[f],title:'Corredor Austral'}).catch(function(err){
+        if(err&&err.name==='AbortError')return;throw err;});}
+    var u=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=u;a.download='corredor-austral.jpg';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(u);},4000);
+  }).catch(function(){window.location.href='tarjeta.jpg';});
+});})();
+"""
+
+
 def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -> str:
     now = now or snap.now
     stale = _datos_atrasados(snap, now)
@@ -885,8 +905,9 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -
                       else '<a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a>')
     cards = "".join(_route_card(snap, r) for r in snap.routes)
     # la imagen para compartir (tarjeta.jpg) solo se ofrece si de verdad se generó junto a la página
-    img = ('<a class="btn" href="tarjeta.jpg" download="corredor-austral.jpg">Descargar imagen para compartir</a>'
-           if tarjeta else "")
+    img = ('<a class="btn" id="btn-img" href="tarjeta.jpg" download="corredor-austral.jpg">'
+           'Descargar imagen para compartir</a>' if tarjeta else "")
+    img_js = f"<script>{TARJETA_JS}</script>" if tarjeta else ""
     og_img = (f'<meta property="og:image" content="{escape(config.SITE_URL.rstrip("/"))}/tarjeta.jpg">'
               if tarjeta and config.SITE_URL else "")
     return f"""<!doctype html>
@@ -938,6 +959,7 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -
   </footer>
 </main>
 <script>{JS % {"offset": config.LOCAL_UTC_OFFSET_H}}</script>
+{img_js}
 </body>
 </html>
 """

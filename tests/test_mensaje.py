@@ -66,6 +66,9 @@ class MensajeTest(TempDataDir):
         self.assertIn("%F0%9F%8C%89", sin)                   # 🌉 del texto nuevo
         con = web.render(self.snap, NOW, tarjeta=True)
         self.assertIn('href="tarjeta.jpg"', con)
+        self.assertIn("navigator.share", con)                # celular: menú de compartir con la imagen
+        self.assertIn("createObjectURL", con)                # compu: descarga real del archivo
+        self.assertNotIn("navigator.share", sin)
 
     def test_si_falla_chrome_la_web_sale_igual(self):
         import tempfile
