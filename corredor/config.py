@@ -113,6 +113,16 @@ ROUTES: dict[str, dict] = {
     },
 }
 
+# Horas LOCALES en que el cruce presta servicio (desde, hasta). Fuera de ese horario "NORMAL" no
+# quiere decir que cruzaría: TABSA no zarpa, así que no sirve para medir si acertamos.
+#   Primera Angostura: 08:00-24:00 (OpenStreetMap; APROXIMADO, confirmar con TABSA).
+#   Río Verde: zarpes publicados de 08:00 a 22:30 (+ el cruce).
+# Los cruces con horario propio (Punta Arenas-Porvenir) no lo necesitan: se miden por zarpe.
+SERVICE_HOURS: dict[str, tuple[int, int]] = {
+    "primera_angostura": (8, 24),
+    "rio_verde": (8, 23),
+}
+
 # Planificador "¿A qué hora salgo?": horas de manejo APROXIMADAS hasta Primera Angostura
 # (incluyen el paso fronterizo cuando corresponde). Ajustalas con la experiencia de los choferes.
 PLANNER_ROUTE = "primera_angostura"

@@ -38,7 +38,7 @@ from pathlib import Path
 
 from . import config, model, storage
 from .sources import num
-from .timeutil import fmt_local, local_to_utc, parse_ts
+from .timeutil import fmt_local, local_to_utc, parse_ts, to_local
 
 ANTICIPACIONES_H = (0, 3, 12, 24)
 TOLERANCIA_CLIMA = timedelta(minutes=35)   # clima medido más cercano a la observación
@@ -102,13 +102,23 @@ def modelo_vigente(ruta: str, t: datetime, historial) -> model.RouteModel:
 
 # ------------------------------------------------------------------ datos
 
+def en_servicio(ruta: str, t: datetime) -> bool:
+    """¿El cruce presta servicio a esa hora (local)? Sin horario configurado: siempre."""
+    horas = config.SERVICE_HOURS.get(ruta)
+    return horas is None or horas[0] <= to_local(t).hour < horas[1]
+
+
 def observaciones(ruta: str) -> list[Observacion]:
     cfg = config.ROUTES[ruta]
     out = []
     if cfg.get("tabsa"):
         for r in storage.read_rows(storage.TABSA_STATE):
             if r["crossing"] == cfg["tabsa"] and r["status"]:
-                out.append(Observacion(ruta, parse_ts(r["ts_utc"]), r["status"], model.is_disrupted(r["status"]), r["ts_utc"]))
+                t, y = parse_ts(r["ts_utc"]), model.is_disrupted(r["status"])
+                # De noche TABSA dice "NORMAL" aunque no haya zarpes: no cuenta (una suspensión sí, siempre).
+                if not y and not en_servicio(ruta, t):
+                    continue
+                out.append(Observacion(ruta, t, r["status"], y, r["ts_utc"]))
     if cfg.get("scheduled"):
         # Cada zarpe se cuenta UNA vez: la lectura más cercana a su hora de salida (±1 h).
         mejores: dict[tuple, tuple[timedelta, Observacion]] = {}
