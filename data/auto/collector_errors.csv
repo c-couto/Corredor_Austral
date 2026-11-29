@@ -170,3 +170,4 @@ ts_utc,where_,error
 2026-11-28T22:07:43Z,weather,HTTP Error 429: Too Many Requests
 2026-11-29T11:05:10Z,weather,<urlopen error _ssl.c:1063: The handshake operation timed out>
 2026-11-29T20:07:48Z,weather,HTTP Error 429: Too Many Requests
+2026-11-29T21:07:49Z,weather,HTTP Error 503: Service Unavailable
