@@ -22,7 +22,8 @@ from pathlib import Path
 
 from . import __version__, config, model, resultados
 from .conditions import (RouteStatus, Snapshot, closure_windows, describe_weather, fmt_duration,
-                         gust_threshold, is_normal, pct, snapshot, summary_text, verdict)
+                         gust_threshold, is_normal, pct, snapshot, verdict)
+from .mensaje import tarjeta_jpg, whatsapp_text
 from .timeutil import fmt_local, format_ts, to_local
 
 WEEKDAYS = ("Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom")
@@ -873,16 +874,21 @@ def _datos_atrasados(snap: Snapshot, now: datetime) -> str:
             'Puede no reflejar la situación actual: confirmá con TABSA.</div>')
 
 
-def render(snap: Snapshot, now: datetime | None = None) -> str:
+def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -> str:
     now = now or snap.now
     stale = _datos_atrasados(snap, now)
-    wa = "https://wa.me/?text=" + urllib.parse.quote(summary_text(snap))
+    wa = "https://wa.me/?text=" + urllib.parse.quote(whatsapp_text(snap))
     tg = (f'<a class="btn" href="{escape(config.TELEGRAM_URL)}" rel="noopener">Avisos por Telegram</a>'
           if config.TELEGRAM_URL else "")
     weather_credit = ('<a href="https://www.met.no/" rel="noopener">MET Norway</a> (CC BY 4.0)'
                       if (snap.forecast_source or config.WEATHER_SOURCE).startswith("met")
                       else '<a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a>')
     cards = "".join(_route_card(snap, r) for r in snap.routes)
+    # la imagen para compartir (tarjeta.jpg) solo se ofrece si de verdad se generó junto a la página
+    img = ('<a class="btn" href="tarjeta.jpg" download="corredor-austral.jpg">Descargar imagen para compartir</a>'
+           if tarjeta else "")
+    og_img = (f'<meta property="og:image" content="{escape(config.SITE_URL.rstrip("/"))}/tarjeta.jpg">'
+              if tarjeta and config.SITE_URL else "")
     return f"""<!doctype html>
 <html lang="es">
 <head>
@@ -895,6 +901,7 @@ def render(snap: Snapshot, now: datetime | None = None) -> str:
 <meta name="color-scheme" content="dark">
 <meta property="og:title" content="Corredor Austral · el semáforo del Estrecho">
 <meta property="og:description" content="Estado oficial, probabilidad de suspensión por viento y la mejor hora para salir.">
+{og_img}
 <style>{CSS}{ENVIVO_CSS}</style>
 </head>
 <body>
@@ -920,6 +927,7 @@ def render(snap: Snapshot, now: datetime | None = None) -> str:
   {_business(snap)}
   <div class="actions">
     <a class="btn wa" href="{escape(wa)}" rel="noopener">Compartir por WhatsApp</a>
+    {img}
     {tg}
     <a class="btn" href="{config.OFFICIAL_URL}" rel="noopener">Estado oficial TABSA</a>
   </div>
@@ -938,5 +946,12 @@ def render(snap: Snapshot, now: datetime | None = None) -> str:
 def build_site(out_dir: Path) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "index.html"
-    path.write_text(render(snapshot()), encoding="utf-8", newline="\n")
+    snap = snapshot()
+    try:   # la imagen es un extra: si no hay Chrome o falla, la web sale igual (sin el botón)
+        tarjeta_jpg(snap, out_dir / "tarjeta.jpg")
+        hay_tarjeta = True
+    except Exception as e:
+        print(f"AVISO: no se pudo generar tarjeta.jpg ({str(e)[:150]}); la web sale sin ella.")
+        hay_tarjeta = False
+    path.write_text(render(snap, tarjeta=hay_tarjeta), encoding="utf-8", newline="\n")
     return path
