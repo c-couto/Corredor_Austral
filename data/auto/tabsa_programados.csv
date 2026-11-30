@@ -5170,3 +5170,8 @@ ts_utc,date,origin,destination,boarding,departure,status,icon
 2026-11-29T23:35:30Z,2026-11-29,Porvenir,Punta Arenas,18:00,19:00,NORMAL,EstadoCruceEnViaje
 2026-11-29T23:35:30Z,2026-11-30,Punta Arenas,Porvenir,08:00,09:00,NORMAL,EstadoCruceEnViaje
 2026-11-29T23:35:30Z,2026-11-30,Porvenir,Punta Arenas,18:00,19:00,NORMAL,EstadoCruceEnViaje
+2026-11-30T00:05:32Z,2026-11-30,Punta Arenas,Porvenir,08:00,09:00,NORMAL,EstadoCruceEnViaje
+2026-11-30T00:05:32Z,2026-11-30,Porvenir,Punta Arenas,18:00,19:00,NORMAL,EstadoCruceEnViaje
+2026-11-30T00:05:32Z,2026-12-01,Punta Arenas,Porvenir,08:00,09:00,NORMAL,EstadoCruceEnViaje
+2026-11-30T00:05:32Z,2026-12-01,Porvenir,Punta Arenas,14:00,15:00,NORMAL,EstadoCruceEnViaje
+2026-11-30T00:05:32Z,2026-12-01,Punta Arenas,Porvenir,17:00,18:00,NORMAL,EstadoCruceEnViaje
