@@ -10914,3 +10914,44 @@ emitido_utc,ruta,tipo,valido_utc,anticipacion_h,prob,rafaga_kmh,modelo,detalle
 2026-11-30T11:35:31Z,punta_arenas_porvenir,zarpe,2026-12-01T12:00:00Z,24.41,0.3408,,regla base,2026-12-01 09:00 Punta Arenas -> Porvenir
 2026-11-30T11:35:31Z,punta_arenas_porvenir,zarpe,2026-12-01T18:00:00Z,30.41,0.4412,,regla base,2026-12-01 15:00 Porvenir -> Punta Arenas
 2026-11-30T11:35:31Z,punta_arenas_porvenir,zarpe,2026-12-01T21:00:00Z,33.41,0.4107,,regla base,2026-12-01 18:00 Punta Arenas -> Porvenir
+2026-11-30T12:05:32Z,primera_angostura,ahora,2026-11-30T12:05:32Z,0,0.0067,40.0,regla base,
+2026-11-30T12:05:32Z,primera_angostura,hora,2026-11-30T13:00:00Z,1,0.012,46.4,regla base,
+2026-11-30T12:05:32Z,primera_angostura,hora,2026-11-30T14:00:00Z,2,0.018,50.8,regla base,
+2026-11-30T12:05:32Z,primera_angostura,hora,2026-11-30T15:00:00Z,3,0.0192,51.5,regla base,
+2026-11-30T12:05:32Z,primera_angostura,hora,2026-11-30T16:00:00Z,4,0.0173,50.4,regla base,
+2026-11-30T12:05:32Z,primera_angostura,hora,2026-11-30T17:00:00Z,5,0.024,54.0,regla base,
+2026-11-30T12:05:32Z,primera_angostura,hora,2026-11-30T18:00:00Z,6,0.0367,58.7,regla base,
+2026-11-30T12:05:32Z,primera_angostura,hora,2026-11-30T21:00:00Z,9,0.0273,55.4,regla base,
+2026-11-30T12:05:32Z,primera_angostura,hora,2026-12-01T00:00:00Z,12,0.0273,55.4,regla base,
+2026-11-30T12:05:32Z,primera_angostura,hora,2026-12-01T06:00:00Z,18,0.0204,52.2,regla base,
+2026-11-30T12:05:32Z,primera_angostura,hora,2026-12-01T12:00:00Z,24,0.0962,69.8,regla base,
+2026-11-30T12:05:32Z,primera_angostura,hora,2026-12-02T00:00:00Z,36,0.069,65.9,regla base,
+2026-11-30T12:05:32Z,punta_arenas_porvenir,ahora,2026-11-30T12:05:32Z,0,0.2121,51.1,regla base,
+2026-11-30T12:05:32Z,punta_arenas_porvenir,hora,2026-11-30T13:00:00Z,1,0.2477,54.0,regla base,
+2026-11-30T12:05:32Z,punta_arenas_porvenir,hora,2026-11-30T14:00:00Z,2,0.2772,56.2,regla base,
+2026-11-30T12:05:32Z,punta_arenas_porvenir,hora,2026-11-30T15:00:00Z,3,0.3239,59.4,regla base,
+2026-11-30T12:05:32Z,punta_arenas_porvenir,hora,2026-11-30T16:00:00Z,4,0.3408,60.5,regla base,
+2026-11-30T12:05:32Z,punta_arenas_porvenir,hora,2026-11-30T17:00:00Z,5,0.3808,63.0,regla base,
+2026-11-30T12:05:32Z,punta_arenas_porvenir,hora,2026-11-30T18:00:00Z,6,0.3408,60.5,regla base,
+2026-11-30T12:05:32Z,punta_arenas_porvenir,hora,2026-11-30T21:00:00Z,9,0.4344,66.2,regla base,
+2026-11-30T12:05:32Z,punta_arenas_porvenir,hora,2026-12-01T00:00:00Z,12,0.3518,61.2,regla base,
+2026-11-30T12:05:32Z,punta_arenas_porvenir,hora,2026-12-01T06:00:00Z,18,0.1498,45.0,regla base,
+2026-11-30T12:05:32Z,punta_arenas_porvenir,hora,2026-12-01T12:00:00Z,24,0.3408,60.5,regla base,
+2026-11-30T12:05:32Z,punta_arenas_porvenir,hora,2026-12-02T00:00:00Z,36,0.3074,58.3,regla base,
+2026-11-30T12:05:32Z,rio_verde,ahora,2026-11-30T12:05:32Z,0,0.0548,54.0,regla base,
+2026-11-30T12:05:32Z,rio_verde,hora,2026-11-30T13:00:00Z,1,0.0835,60.5,regla base,
+2026-11-30T12:05:32Z,rio_verde,hora,2026-11-30T14:00:00Z,2,0.1021,63.7,regla base,
+2026-11-30T12:05:32Z,rio_verde,hora,2026-11-30T15:00:00Z,3,0.1222,66.6,regla base,
+2026-11-30T12:05:32Z,rio_verde,hora,2026-11-30T16:00:00Z,4,0.1094,64.8,regla base,
+2026-11-30T12:05:32Z,rio_verde,hora,2026-11-30T17:00:00Z,5,0.1067,64.4,regla base,
+2026-11-30T12:05:32Z,rio_verde,hora,2026-11-30T18:00:00Z,6,0.1142,65.5,regla base,
+2026-11-30T12:05:32Z,rio_verde,hora,2026-11-30T21:00:00Z,9,0.1362,68.4,regla base,
+2026-11-30T12:05:32Z,rio_verde,hora,2026-12-01T00:00:00Z,12,0.1094,64.8,regla base,
+2026-11-30T12:05:32Z,rio_verde,hora,2026-12-01T06:00:00Z,18,0.0128,32.4,regla base,
+2026-11-30T12:05:32Z,rio_verde,hora,2026-12-01T12:00:00Z,24,0.0444,50.8,regla base,
+2026-11-30T12:05:32Z,rio_verde,hora,2026-12-02T00:00:00Z,36,0.0331,46.4,regla base,
+2026-11-30T12:05:32Z,punta_arenas_porvenir,zarpe,2026-11-30T12:00:00Z,-0.09,0.2121,,regla base,2026-11-30 09:00 Punta Arenas -> Porvenir
+2026-11-30T12:05:32Z,punta_arenas_porvenir,zarpe,2026-11-30T22:00:00Z,9.91,0.4481,,regla base,2026-11-30 19:00 Porvenir -> Punta Arenas
+2026-11-30T12:05:32Z,punta_arenas_porvenir,zarpe,2026-12-01T12:00:00Z,23.91,0.3408,,regla base,2026-12-01 09:00 Punta Arenas -> Porvenir
+2026-11-30T12:05:32Z,punta_arenas_porvenir,zarpe,2026-12-01T18:00:00Z,29.91,0.4412,,regla base,2026-12-01 15:00 Porvenir -> Punta Arenas
+2026-11-30T12:05:32Z,punta_arenas_porvenir,zarpe,2026-12-01T21:00:00Z,32.91,0.4107,,regla base,2026-12-01 18:00 Punta Arenas -> Porvenir
