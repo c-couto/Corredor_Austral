@@ -174,3 +174,4 @@ ts_utc,where_,error
 2026-11-29T22:38:02Z,weather,HTTP Error 429: Too Many Requests
 2026-11-30T12:38:46Z,weather,The read operation timed out
 2026-11-30T14:38:00Z,weather,HTTP Error 429: Too Many Requests
+2026-12-01T13:07:44Z,weather,HTTP Error 503: Service Unavailable
