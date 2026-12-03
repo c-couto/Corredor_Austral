@@ -21,7 +21,7 @@ from html import escape
 from pathlib import Path
 
 from . import __version__, config, model, resultados
-from .conditions import (RouteStatus, Snapshot, closure_windows, describe_weather, fmt_duration,
+from .conditions import (RouteStatus, Snapshot, avisos_zarpe_anterior, closure_windows, describe_weather, fmt_duration,
                          gust_threshold, is_normal, pct, snapshot, verdict)
 from .mensaje import tarjeta_jpg, whatsapp_text
 from .timeutil import fmt_local, format_ts, to_local
@@ -317,11 +317,30 @@ def _route_card(snap: Snapshot, st: RouteStatus) -> str:
     {"" if closed else _gauge(st)}
   </header>
   <p class="verdict v-{lvl}"><i></i><span>{line}</span></p>
+  {_aviso_zarpe(snap, st)}
   {_wind(st)}
   {_medido(snap)}
   {_chart(snap, st)}
   {_windows(snap, st)}
 </article>"""
+
+
+def _aviso_zarpe(snap: Snapshot, st: RouteStatus) -> str:
+    """"Se cayó el zarpe anterior: confirmá el siguiente". Un hecho de TABSA; no toca la probabilidad."""
+    if st.key != "punta_arenas_porvenir":
+        return ""
+    out = []
+    for a in avisos_zarpe_anterior(snap):
+        antes, despues = a.anterior, a.siguiente
+        dia = "" if despues["date"] == to_local(snap.now).strftime("%Y-%m-%d") else \
+            f' del {despues["date"][8:10]}/{despues["date"][5:7]}'
+        out.append(
+            f'<div class="alert" role="status">⚠️ El zarpe de las <b>{escape(antes["departure"])}</b> '
+            f'({escape(antes["origin"])} → {escape(antes["destination"])}) figura <b>{escape(antes["status"].lower())}</b>. '
+            f'Antes de viajar, <a href="{config.OFFICIAL_URL}" rel="noopener">confirmá con TABSA</a> el de las '
+            f'<b>{escape(despues["departure"])}</b>{dia} ({escape(despues["origin"])} → '
+            f'{escape(despues["destination"])}), que por ahora figura normal.</div>')
+    return "".join(out)
 
 
 # ------------------------------------------------------------------ secciones
