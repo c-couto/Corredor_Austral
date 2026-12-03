@@ -3,6 +3,16 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## El entrenamiento ya no pierde lecturas cuando falla el clima
+- Cuando Open-Meteo no respondía en una corrida, la lectura de TABSA de ese momento **se descartaba del
+  entrenamiento** (incluidas suspensiones reales: una de Primera Angostura el 24/11, una de Río Verde y 3
+  lecturas de zarpes cancelados). Ahora usa el clima de la corrida vecina más cercana (hasta 35 min, el mismo
+  margen que la evaluación). Más lejos no se inventa nada.
+- Muestras: Primera Angostura 624 → 669, Porvenir 134 → 148, Río Verde 624 → 669. Los eventos no cambian
+  (2, 8 y 1) y **ninguna predicción cambia**: los 3 cruces siguen con la regla base.
+- No toca los datos guardados. Se ajustó una prueba vieja que exigía el descarte. Pruebas nuevas (221 en total).
+
+
 ## La tarjeta también va por Telegram
 - Cuando `notify` manda un aviso de texto por Telegram (cambio de estado o de riesgo), manda enseguida la
   **tarjeta en JPG** (la misma de la web) con `sendPhoto` (`telegram.send_photo`, subida `multipart` con la
