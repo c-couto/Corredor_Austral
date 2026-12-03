@@ -3,6 +3,12 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## El aviso del zarpe anterior caído también va por Telegram
+- El mensaje de Telegram (y `python -m corredor resumen`) agrega, bajo Punta Arenas–Porvenir, el mismo aviso
+  de la web. Como una cancelación ya dispara un mensaje, llega junto a ese cambio de estado; no se mandan
+  mensajes extra. Mismas condiciones que en la web; no cambia ninguna probabilidad.
+- No cambian el texto de WhatsApp ni la tarjeta JPG. Pruebas nuevas (237 en total).
+
 ## Aviso en la web: "se cayó el zarpe anterior, confirmá el siguiente"
 - En la tarjeta de Punta Arenas–Porvenir: si TABSA informa suspendido o cancelado un zarpe y el siguiente
   del mismo día todavía figura normal, aparece un aviso con las dos horas y el enlace a TABSA.

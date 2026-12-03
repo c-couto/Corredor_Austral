@@ -474,6 +474,15 @@ def avisos_zarpe_anterior(snap: "Snapshot", rows: list[dict] | None = None) -> l
 
 # ------------------------------------------------------------------ textos
 
+def texto_aviso_zarpe(snap: "Snapshot", a: AvisoZarpe) -> str:
+    """El aviso en texto plano (Telegram). Dice lo mismo que la web."""
+    antes, despues = a.anterior, a.siguiente
+    dia = "" if despues["date"] == to_local(snap.now).strftime("%Y-%m-%d") else \
+        f' del {despues["date"][8:10]}/{despues["date"][5:7]}'
+    return (f'⚠️ El zarpe de las {antes["departure"]} ({antes["origin"]} → {antes["destination"]}) figura '
+            f'{antes["status"].lower()}. Confirmá con TABSA el de las {despues["departure"]}{dia} '
+            f'({despues["origin"]} → {despues["destination"]}), que por ahora figura normal.')
+
 def pct(p: float | None) -> str:
     return "s/d" if p is None else f"{round(p * 100):.0f} %"
 
@@ -507,6 +516,8 @@ def summary_text(snap: Snapshot) -> str:
                          f"{fmt_local(last.t + timedelta(hours=1), '%H:%M')}")
         elif r.hours:
             lines.append("   Próximas 24 h: sin riesgo relevante de suspensión")
+        if r.key == "punta_arenas_porvenir":
+            lines += [f"   {texto_aviso_zarpe(snap, a)}" for a in avisos_zarpe_anterior(snap)]
     if snap.is_stale():
         lines += ["", "⚠️ Datos desactualizados."]
     lines += ["", "La probabilidad de suspensión es una estimación por viento. Estado oficial:",
