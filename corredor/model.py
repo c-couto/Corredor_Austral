@@ -23,6 +23,7 @@ Se reentrena una vez por día dentro del workflow y se guarda en data/model/mode
 
 from __future__ import annotations
 
+import bisect
 import json
 import math
 import unicodedata
@@ -36,6 +37,7 @@ from .timeutil import format_ts, local_to_utc, parse_ts
 
 FEATURES = ("rafaga_kmh", "viento_kmh", "dir_seno", "dir_coseno")
 SAILING_WINDOW = timedelta(hours=1)
+WEATHER_GAP = timedelta(minutes=35)  # una lectura sin clima propio usa el de la corrida vecina
 MIN_TEST_EVENTS = 2  # temporales distintos que debe tener la prueba con datos nuevos
 
 # Puertos de cada cruce con horario. TABSA publica en la misma tabla otras rutas
@@ -274,23 +276,43 @@ def route_vector(by_place: dict[str, dict], places) -> list[float] | None:
     return vector(max(gusts), max(winds) if winds else None, num(rows[0]["wind_dir_deg"]))
 
 
+def _weather_finder(places):
+    """Función hora -> variables del clima de esa corrida o, si el clima falló justo ahí, de la corrida
+    con clima más cercana (hasta WEATHER_GAP). Sin esto se perdía la etiqueta de TABSA, también de
+    suspensiones reales, cada vez que Open-Meteo no respondía."""
+    runs = _weather_runs()
+    usable = sorted((parse_ts(ts), x) for ts, x in ((ts, route_vector(bp, places)) for ts, bp in runs.items()) if x)
+    times = [t for t, _ in usable]
+
+    def find(t: datetime) -> list[float] | None:
+        i = bisect.bisect_left(times, t)
+        near = [j for j in (i - 1, i) if 0 <= j < len(times)]
+        if not near:
+            return None
+        j = min(near, key=lambda j: abs(times[j] - t))
+        return usable[j][1] if abs(times[j] - t) <= WEATHER_GAP else None
+
+    return find
+
+
 def samples_for(route_key: str) -> list[tuple[datetime, list[float], int]]:
     route = config.ROUTES[route_key]
-    runs = _weather_runs()
+    weather_at = _weather_finder(route["places"])
     out = []
     if route.get("tabsa"):
         for r in storage.read_rows(storage.TABSA_STATE):
-            if r["crossing"] == route["tabsa"] and r["status"] and r["ts_utc"] in runs:
-                x = route_vector(runs[r["ts_utc"]], route["places"])
+            if r["crossing"] == route["tabsa"] and r["status"]:
+                ts = parse_ts(r["ts_utc"])
+                x = weather_at(ts)
                 if x:
-                    out.append((parse_ts(r["ts_utc"]), x, is_disrupted(r["status"])))
+                    out.append((ts, x, is_disrupted(r["status"])))
     if route.get("scheduled"):
         for r in storage.read_rows(storage.TABSA_SAILINGS):
-            if not r["status"] or r["ts_utc"] not in runs or not is_route_sailing(r, route_key):
+            if not r["status"] or not is_route_sailing(r, route_key):
                 continue
             ts = parse_ts(r["ts_utc"])
             if abs(ts - local_to_utc(r["date"], r["departure"])) <= SAILING_WINDOW:
-                x = route_vector(runs[r["ts_utc"]], route["places"])
+                x = weather_at(ts)
                 if x:
                     out.append((ts, x, is_disrupted(r["status"])))
     return out

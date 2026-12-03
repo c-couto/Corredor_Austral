@@ -67,7 +67,7 @@ class TrainingDataTest(TempDataDir):
         storage.append_rows(storage.TABSA_STATE, [
             {"ts_utc": ts[0], "crossing": "primera_angostura", "status": "NORMAL"},
             {"ts_utc": ts[1], "crossing": "primera_angostura", "status": "SUSPENDIDO"},
-            {"ts_utc": "2026-11-17T13:00:00Z", "crossing": "primera_angostura", "status": "NORMAL"},  # sin clima
+            {"ts_utc": "2026-11-17T14:00:00Z", "crossing": "primera_angostura", "status": "NORMAL"},  # sin clima cercano
         ])
         s = model.samples_for("primera_angostura")
         self.assertEqual([(x[0], x[1], y) for _, x, y in s], [(45.0, 25.0, 0), (80.0, 50.0, 1)])
