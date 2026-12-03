@@ -3,6 +3,14 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## En sombra: "el zarpe anterior ya se canceló" (Punta Arenas–Porvenir)
+- `python -m corredor.sombra` (y el final de la evaluación) prueba un dato nuevo: si el zarpe anterior del
+  mismo día ya figuraba cancelado. **Solo usa lo que se sabía en cada momento**, nunca información posterior.
+- **Solo informa**: no se muestra, no avisa y no cambia ninguna predicción ni el modelo real.
+- Conteo al 02/12: tras un anterior cancelado, 5 de 5 se cancelaron (2 a 4,6 h de aviso); tras uno normal, 1 de 23.
+  Con ráfagas de 60–70 km/h: 2 de 2 contra 0 de 4. Son solo 3 temporales: **no es una conclusión**.
+- El veredicto con modelo todavía no sale: falta otro temporal en los datos recientes. Pruebas nuevas (227 en total).
+
 ## El entrenamiento ya no pierde lecturas cuando falla el clima
 - Cuando Open-Meteo no respondía en una corrida, la lectura de TABSA de ese momento **se descartaba del
   entrenamiento** (incluidas suspensiones reales: una de Primera Angostura el 24/11, una de Río Verde y 3

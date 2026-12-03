@@ -9,6 +9,10 @@ Qué hace
   - Entrena con eso un modelo "sombra" y lo compara con la regla base y con el MISMO modelo sin los datos
     nuevos, en datos que no usó para aprender. Solo informa si mejora.
 
+  - Aparte, para Punta Arenas ↔ Porvenir: ¿sirve saber que el zarpe anterior del mismo día ya se canceló?
+    Solo usa lo que se sabía en el momento de cada lectura (nunca información posterior). Aunque sirviera,
+    ayudaría únicamente con pocas horas de anticipación, no a 24 h.
+
 Qué NO hace
   - No se muestra en la web, no avisa por Telegram, no reemplaza ni cambia ninguna predicción.
   - No escribe nada en data/ (se calcula en memoria cada vez que se corre).
@@ -29,7 +33,7 @@ from datetime import datetime, timedelta
 
 from . import config, model, storage
 from .sources import num
-from .timeutil import parse_ts
+from .timeutil import local_to_utc, parse_ts
 
 # Eje de cada cruce: (salida, llegada) = los extremos del camino de los ferris en OpenStreetMap
 # (vías 49793837, 164993132 y 86335223; ver paginas/en-vivo/datos/). (lat, lon).
@@ -188,6 +192,140 @@ def exploracion(ruta: str, mares: Mareas | None = None) -> list[tuple[str, float
     return out
 
 
+# ------------------------------------------------------------------ "la vuelta ya se canceló" (Porvenir)
+
+RUTA_ZARPES = "punta_arenas_porvenir"
+DATO_PREVIO = "zarpe_anterior_cancelado"
+
+
+class Zarpes:
+    """Zarpes de Punta Arenas ↔ Porvenir con todas sus lecturas, para saber QUÉ SE SABÍA en cada momento."""
+
+    def __init__(self, rows: list[dict] | None = None):
+        rows = storage.read_rows(storage.TABSA_SAILINGS) if rows is None else rows
+        self.lecturas: dict[tuple, list[tuple[datetime, int]]] = {}
+        self.salida: dict[tuple, datetime] = {}
+        for r in rows:
+            if not r["status"] or not model.is_route_sailing(r, RUTA_ZARPES):
+                continue
+            try:
+                sale = local_to_utc(r["date"], r["departure"])
+            except ValueError:
+                continue
+            k = (r["date"], r["departure"], r["origin"])
+            self.salida[k] = sale
+            self.lecturas.setdefault(k, []).append((parse_ts(r["ts_utc"]), model.is_disrupted(r["status"])))
+        for v in self.lecturas.values():
+            v.sort()
+
+    def estado(self, k: tuple, t: datetime) -> int | None:
+        """Último estado leído hasta `t` (nunca uno posterior). None si todavía no se había leído."""
+        vistos = [y for ts, y in self.lecturas[k] if ts <= t]
+        return vistos[-1] if vistos else None
+
+    def anterior(self, k: tuple) -> tuple | None:
+        """El zarpe previo del MISMO día (normalmente en sentido contrario). El de ayer no cuenta."""
+        previos = [o for o in self.salida if o[0] == k[0] and self.salida[o] < self.salida[k]]
+        return max(previos, key=lambda o: self.salida[o], default=None)
+
+    def anterior_cancelado(self, k: tuple, t: datetime) -> int:
+        a = self.anterior(k)
+        return int(a is not None and self.estado(a, t) == 1)
+
+
+def muestras_previo(zarpes: Zarpes | None = None) -> list[tuple[datetime, list[float], int]]:
+    """Las lecturas del modelo real de Porvenir + 1 si el zarpe anterior ya figuraba cancelado."""
+    zarpes = zarpes or Zarpes()
+    clima = model._weather_finder(config.ROUTES[RUTA_ZARPES]["places"])
+    out = []
+    for k, lecturas in zarpes.lecturas.items():
+        for ts, y in lecturas:
+            if abs(ts - zarpes.salida[k]) > model.SAILING_WINDOW:
+                continue
+            x = clima(ts)
+            if x:
+                out.append((ts, x + [float(zarpes.anterior_cancelado(k, ts))], y))
+    return sorted(out, key=lambda s: s[0])
+
+
+def comparar_previo(zarpes: Zarpes | None = None, eventos: int | None = None) -> dict:
+    """Mismo modelo con y sin el dato, en el 20 % más reciente. Mismas protecciones que el modelo real."""
+    datos = muestras_previo(zarpes)
+    n = len(datos)
+    ev = model.events_for(RUTA_ZARPES) if eventos is None else eventos
+    res = {"muestras": n, "temporales": ev}
+    if n < config.MODEL_MIN_SAMPLES or ev < config.MODEL_MIN_POSITIVES:
+        res["veredicto"] = (f"todavía no se puede evaluar: hacen falta {config.MODEL_MIN_POSITIVES} "
+                            f"suspensiones distintas y {config.MODEL_MIN_SAMPLES} muestras (hay {ev} y {n})")
+        return res
+    cut = int(n * 0.8)
+    train, test = datos[:cut], datos[cut:]
+    test_ev = model.distinct_events(test)
+    if (test_ev < model.MIN_TEST_EVENTS or sum(1 - y for _, _, y in test) < 2
+            or not 0 < sum(y for _, _, y in train) < len(train)):
+        res["veredicto"] = (f"todavía no se puede evaluar: el 20 % más reciente necesita al menos "
+                            f"{model.MIN_TEST_EVENTS} suspensiones distintas (tiene {test_ev})")
+        return res
+    ys = [y for _, _, y in test]
+    sin = _entrenar(train, len(model.FEATURES), RUTA_ZARPES)
+    con = _entrenar(train, len(model.FEATURES) + 1, RUTA_ZARPES)
+    b_regla = model.brier([model.prior_probability(x[0], RUTA_ZARPES) for _, x, _ in test], ys)
+    b_sin = model.brier([sin.predict_vector(x[:len(model.FEATURES)]) for _, x, _ in test], ys)
+    b_con = model.brier([con.predict_vector(x) for _, x, _ in test], ys)
+    res.update(temporales_prueba=test_ev, brier_regla_base=b_regla, brier_mismo_modelo_sin_datos_nuevos=b_sin,
+               brier_sombra=b_con)
+    res["veredicto"] = (f"MEJORA {(1 - b_con / b_sin) * 100:.0f} % el error frente al mismo modelo sin el dato"
+                        if b_con < b_sin else "no mejora: sigue igual o peor que el modelo sin el dato")
+    return res
+
+
+def conteo_previo(zarpes: Zarpes | None = None) -> dict:
+    """Descriptivo, UNA vez por zarpe ya terminado: ¿qué pasó con el siguiente cuando el anterior se canceló?
+
+    `con_aviso`: casos en que el siguiente todavía figuraba NORMAL cuando ya se veía cancelado el anterior
+    (solo ahí el dato adelanta algo); `horas_aviso`: cuánto antes de que TABSA cancelara el siguiente."""
+    zarpes = zarpes or Zarpes()
+    res = {"tras_cancelado": [0, 0], "tras_normal": [0, 0], "con_aviso": [0, 0], "horas_aviso": []}
+    ultima = max((v[-1][0] for v in zarpes.lecturas.values()), default=None)
+    for k, lecturas in zarpes.lecturas.items():
+        a = zarpes.anterior(k)
+        if a is None or ultima is None or zarpes.salida[k] > ultima:
+            continue
+        final = lecturas[-1][1]
+        visto = next((ts for ts, y in zarpes.lecturas[a] if y), None)
+        grupo = res["tras_cancelado" if visto and visto <= zarpes.salida[k] else "tras_normal"]
+        grupo[0] += 1
+        grupo[1] += final
+        if visto and visto <= zarpes.salida[k] and zarpes.estado(k, visto) == 0:
+            res["con_aviso"][0] += 1
+            res["con_aviso"][1] += final
+            caida = next((ts for ts, y in lecturas if y and ts > visto), None)
+            if caida:
+                res["horas_aviso"].append((caida - visto).total_seconds() / 3600)
+    return res
+
+
+def texto_previo() -> list[str]:
+    zarpes = Zarpes()
+    c, n = comparar_previo(zarpes), conteo_previo(zarpes)
+    L = ["■ Punta Arenas ↔ Porvenir · dato nuevo: el zarpe anterior del mismo día ya figura cancelado",
+         f"  Muestras: {c['muestras']} · suspensiones distintas: {c['temporales']}",
+         f"  Veredicto: {c['veredicto']}"]
+    if "brier_sombra" in c:
+        L.append(f"  Error (Brier) en datos nuevos: regla base {c['brier_regla_base']:.3f} · sin el dato "
+                 f"{c['brier_mismo_modelo_sin_datos_nuevos']:.3f} · con el dato {c['brier_sombra']:.3f}")
+    L.append("  Conteo (no es una conclusión), un caso por zarpe:")
+    L.append(f"    con el anterior cancelado : {n['tras_cancelado'][1]} de {n['tras_cancelado'][0]} se cancelaron")
+    L.append(f"    con el anterior normal    : {n['tras_normal'][1]} de {n['tras_normal'][0]} se cancelaron")
+    L.append(f"    el siguiente seguía NORMAL cuando se canceló el anterior: {n['con_aviso'][0]} veces, "
+             f"y {n['con_aviso'][1]} terminaron canceladas")
+    if n["horas_aviso"]:
+        L.append("    horas entre ver el anterior cancelado y que TABSA cancelara el siguiente: "
+                 + ", ".join(f"{h:.1f}" for h in sorted(n["horas_aviso"])))
+    L.append("")
+    return L
+
+
 # ------------------------------------------------------------------ informe
 
 def texto(rutas: list[str] | None = None) -> str:
@@ -210,6 +348,8 @@ def texto(rutas: list[str] | None = None) -> str:
             for nombre, ms, mn, d in pistas:
                 L.append(f"    {nombre:22} {ms:8.2f} vs {mn:8.2f}   ({d:+.2f})")
         L.append("")
+    if rutas is None or RUTA_ZARPES in rutas:
+        L += texto_previo()
     L.append("Con pocas suspensiones cualquier diferencia puede ser casualidad: no sacar conclusiones antes de tener 8.")
     return "\n".join(L)
 
