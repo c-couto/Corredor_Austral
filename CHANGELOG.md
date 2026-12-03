@@ -3,6 +3,14 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Aviso en la web: "se cayó el zarpe anterior, confirmá el siguiente"
+- En la tarjeta de Punta Arenas–Porvenir: si TABSA informa suspendido o cancelado un zarpe y el siguiente
+  del mismo día todavía figura normal, aparece un aviso con las dos horas y el enlace a TABSA.
+- Es un hecho publicado por TABSA más "confirmá antes de viajar": **no cambia ninguna probabilidad** ni
+  afirma que el siguiente se vaya a cancelar. No aparece con datos de TABSA viejos (más de 2 h), ni para
+  zarpes que ya salieron, ni de un día para otro. No cambia Telegram, WhatsApp ni la tarjeta JPG.
+- Pruebas nuevas (233 en total).
+
 ## En sombra: "el zarpe anterior ya se canceló" (Punta Arenas–Porvenir)
 - `python -m corredor.sombra` (y el final de la evaluación) prueba un dato nuevo: si el zarpe anterior del
   mismo día ya figuraba cancelado. **Solo usa lo que se sabía en cada momento**, nunca información posterior.

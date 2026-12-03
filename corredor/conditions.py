@@ -442,6 +442,36 @@ def describe_weather(w: dict | None) -> tuple[str, str]:
     return icon, text or "Sin datos del cielo"
 
 
+# ------------------------------------------------------------------ aviso: se cayó el zarpe anterior
+
+@dataclass
+class AvisoZarpe:
+    anterior: dict          # fila de TABSA del zarpe que no salió
+    siguiente: dict         # fila de TABSA del siguiente del mismo día, que todavía figura normal
+
+
+def avisos_zarpe_anterior(snap: "Snapshot", rows: list[dict] | None = None) -> list[AvisoZarpe]:
+    """Zarpes de Punta Arenas ↔ Porvenir que TABSA todavía informa normales pero cuyo anterior del mismo
+    día ya figura suspendido o cancelado. Es solo un "confirmá con TABSA": NO cambia ninguna probabilidad."""
+    if not snap.tabsa_latest or snap.now - snap.tabsa_latest > timedelta(hours=config.STALE_AFTER_H):
+        return []       # con datos viejos no se afirma nada
+    rows = storage.read_rows(storage.TABSA_SAILINGS) if rows is None else rows
+    if not rows:
+        return []
+    ultima = rows[-1]["ts_utc"]
+    del_dia: dict[str, list[tuple[datetime, dict]]] = defaultdict(list)
+    for r in rows:
+        if r["ts_utc"] == ultima and r["status"] and model.is_route_sailing(r, "punta_arenas_porvenir"):
+            del_dia[r["date"]].append((local_to_utc(r["date"], r["departure"]), r))
+    out = []
+    for zarpes in del_dia.values():
+        zarpes.sort(key=lambda z: z[0])
+        for (_, antes), (sale, despues) in zip(zarpes, zarpes[1:]):
+            if sale > snap.now and is_normal(antes["status"]) is False and is_normal(despues["status"]):
+                out.append(AvisoZarpe(antes, despues))
+    return out
+
+
 # ------------------------------------------------------------------ textos
 
 def pct(p: float | None) -> str:
