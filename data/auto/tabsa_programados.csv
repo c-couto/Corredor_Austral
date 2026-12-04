@@ -6988,3 +6988,18 @@ ts_utc,date,origin,destination,boarding,departure,status,icon
 2026-12-04T04:05:35Z,2026-12-05,Puerto Yungay,Caleta Tortel,18:00,19:00,NORMAL,EstadoCruceEnViaje
 2026-12-04T04:05:35Z,2026-12-05,Caleta Tortel,Puerto Edén,21:00,22:00,NORMAL,EstadoCruceEnViaje
 2026-12-04T04:05:35Z,2026-12-05,Caleta Tortel,Puerto Natales,21:00,22:00,NORMAL,EstadoCruceEnViaje
+2026-12-04T04:35:41Z,2026-12-04,Punta Arenas,Porvenir,07:00,08:00,NORMAL,EstadoCruceEnViaje
+2026-12-04T04:35:41Z,2026-12-04,Puerto Edén,Caleta Tortel,00:00,09:00,NORMAL,EstadoCruceEnViaje
+2026-12-04T04:35:41Z,2026-12-04,Puerto Edén,Puerto Yungay,00:00,09:00,NORMAL,EstadoCruceEnViaje
+2026-12-04T04:35:41Z,2026-12-04,Porvenir,Punta Arenas,09:30,10:30,NORMAL,EstadoCruceEnViaje
+2026-12-04T04:35:41Z,2026-12-04,Punta Arenas,Porvenir,16:30,17:30,NORMAL,EstadoCruceEnViaje
+2026-12-04T04:35:41Z,2026-12-04,Porvenir,Punta Arenas,19:30,20:30,NORMAL,EstadoCruceEnViaje
+2026-12-04T04:35:41Z,2026-12-04,Caleta Tortel,Puerto Yungay,14:00,23:00,NORMAL,EstadoCruceEnViaje
+2026-12-04T04:35:41Z,2026-12-05,Punta Arenas,Porvenir,08:30,09:30,NORMAL,EstadoCruceEnViaje
+2026-12-04T04:35:41Z,2026-12-05,Puerto Williams,Punta Arenas,15:00,16:00,NORMAL,EstadoCruceEnViaje
+2026-12-04T04:35:41Z,2026-12-05,Porvenir,Punta Arenas,18:00,19:00,NORMAL,EstadoCruceEnViaje
+2026-12-04T04:35:41Z,2026-12-05,Puerto Yungay,Puerto Natales,18:00,19:00,NORMAL,EstadoCruceEnViaje
+2026-12-04T04:35:41Z,2026-12-05,Puerto Yungay,Puerto Edén,18:00,19:00,NORMAL,EstadoCruceEnViaje
+2026-12-04T04:35:41Z,2026-12-05,Puerto Yungay,Caleta Tortel,18:00,19:00,NORMAL,EstadoCruceEnViaje
+2026-12-04T04:35:41Z,2026-12-05,Caleta Tortel,Puerto Edén,21:00,22:00,NORMAL,EstadoCruceEnViaje
+2026-12-04T04:35:41Z,2026-12-05,Caleta Tortel,Puerto Natales,21:00,22:00,NORMAL,EstadoCruceEnViaje
