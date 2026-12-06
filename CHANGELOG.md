@@ -3,6 +3,10 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Reloj de Punta Arenas–Porvenir = próximo zarpe, y versión 0.5.0
+- En la tarjeta de Punta Arenas ↔ Porvenir, el estado de TABSA habla del **próximo zarpe** pero el reloj grande mostraba el % **del momento**: dos datos distintos en la misma tarjeta. Ahora el reloj muestra el % del próximo zarpe (el mismo de la tabla "Próximos zarpes") y dice "prob. próximo zarpe". Si no hay zarpes o no hay pronóstico para ese zarpe, vuelve al % del momento. Los otros cruces no cambian. No toca el modelo ni los datos guardados.
+- Versión **0.5.0** (aparece en el pie de la web, en la tarjeta y en el User-Agent).
+
 ## El barquito de la portada respeta a TABSA
 - El acceso a "En vivo" de la página principal mostraba una barcaza cruzando siempre, con un punto rojo titilante y el texto "EN VIVO". Si TABSA tenía algún cruce suspendido o cancelado, eso contradecía la regla de no mostrar ferris cruzando. Ahora, con algún cruce parado, el barco **queda quieto**, el punto deja de titilar y el cartel dice "DEMO · hay un cruce suspendido". Con todo normal o sin datos, queda igual que antes. Solo cambia la portada; no toca datos ni el modelo.
 

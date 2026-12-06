@@ -123,13 +123,26 @@ def _hero(snap: Snapshot) -> str:
 
 # ------------------------------------------------------------------ cruce
 
-def _gauge(st: RouteStatus) -> str:
-    p = st.p_now
+def _gauge(st: RouteStatus, p=None, proximo: bool = False) -> str:
+    """Reloj de probabilidad. Con `proximo` (cruce con horario) el número es el del próximo zarpe."""
+    p = st.p_now if p is None and not proximo else p
+    de_quien = " del próximo zarpe" if proximo else ""
+    leyenda = "prob. próximo<br>zarpe" if proximo else "prob. de<br>suspensión"
     deg = 0 if p is None else round(p * 360)
     return (f'<div class="gauge g-{_lvl(p)}" style="--deg:{deg}deg" role="img" '
-            f'aria-label="Probabilidad de suspensión {pct(p)}">'
+            f'aria-label="Probabilidad de suspensión{de_quien} {pct(p)}">'
             f'<div class="gauge-in"><b>{"–" if p is None else round(p * 100)}<small>%</small></b>'
-            f'<span>prob. de<br>suspensión</span></div></div>')
+            f'<span>{leyenda}</span></div></div>')
+
+
+def _gauge_de(snap: Snapshot, st: RouteStatus) -> str:
+    """Punta Arenas–Porvenir: el número grande es el del PRÓXIMO ZARPE (el mismo que dice TABSA arriba),
+    no el del momento: así el reloj y el estado oficial hablan del mismo zarpe."""
+    if config.ROUTES[st.key].get("scheduled"):
+        nxt = snap.next_sailing()
+        if nxt is not None and nxt.p is not None:
+            return _gauge(st, nxt.p, proximo=True)
+    return _gauge(st)
 
 
 def _official(snap: Snapshot, st: RouteStatus) -> str:
@@ -314,7 +327,7 @@ def _route_card(snap: Snapshot, st: RouteStatus) -> str:
 <article class="card route lvl-{lvl}">
   <header>
     <div><h2>{escape(st.name)}</h2><p class="muted small">{escape(st.detail)}</p>{"" if closed else _official(snap, st)}</div>
-    {"" if closed else _gauge(st)}
+    {"" if closed else _gauge_de(snap, st)}
   </header>
   <p class="verdict v-{lvl}"><i></i><span>{line}</span></p>
   {_aviso_zarpe(snap, st)}

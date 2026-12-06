@@ -35,7 +35,7 @@ Sabemos algo de programación: entendemos el código si lo vemos, pero no escrib
   lo prohíben. Con los servicios gratuitos no hay cobertura AIS en la zona; las opciones son
   satélite (pago) o una antena propia (plan B).
 
-## Cómo funciona hoy (v0.4.0, actualizado 27/11/2026)
+## Cómo funciona hoy (v0.5.0, actualizado 06/12/2026)
 - **Recolección** (`.github/workflows/collect.yml`, un trabajo de ~1 min, límite 6 min):
   estado de TABSA, clima de 8 puntos + pronóstico horario, oleaje, reentrenamiento diario del
   modelo (00:01 UTC), commit de `data/auto/` y `data/model/`, y aviso por Telegram.
@@ -186,8 +186,7 @@ Prioridades, en orden:
    si fallan TABSA o el clima o si se acerca el vencimiento del token, y cartel "Datos
    atrasados" en la web.
 5. Bloque 5, web profesional: contraste AA, un solo número por dato (encabezado contra
-   tarjeta), % principal de Porvenir = próximo zarpe, versión
-   0.5.0 en el pie, prueba en celular y con 3G lenta.
+   tarjeta), prueba en celular y con 3G lenta.
 6. Reconstruir las suspensiones de años anteriores (prensa, redes de TABSA y de la Capitanía
    de Puerto de Punta Delgada): es lo único que acorta la espera para entrenar.
 7. Pasar a MET Norway antes de cobrar.
