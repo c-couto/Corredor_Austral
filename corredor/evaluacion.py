@@ -122,9 +122,12 @@ def observaciones(ruta: str) -> list[Observacion]:
     if cfg.get("scheduled"):
         # Cada zarpe se cuenta UNA vez: la lectura más cercana a su hora de salida (±1 h).
         mejores: dict[tuple, tuple[timedelta, Observacion]] = {}
+        excluidos = model.non_weather_sailings()
         for r in storage.read_rows(storage.TABSA_SAILINGS):
             if not r["status"] or not model.is_route_sailing(r, ruta):
                 continue
+            if model.sailing_key(r["date"], r["departure"], r["origin"]) in excluidos:
+                continue   # cancelado por una causa que no es el clima
             try:
                 sale = local_to_utc(r["date"], r["departure"])
             except ValueError:
@@ -313,6 +316,29 @@ def _pct(p) -> str:
     return "—" if p is None else f"{round(p * 100)} %"
 
 
+def sospechosos(filas: list[dict]) -> list[dict]:
+    """Zarpes cancelados con MENOS viento que otro zarpe que salió normal ese mismo día: puede que la causa
+    no haya sido el clima. Solo avisa; no corrige nada (para eso está `python -m corredor causa-zarpe`)."""
+    por_dia: dict = {}
+    for f in filas:
+        if not f["y"] and f.get("rafaga0") is not None:
+            d = to_local(f["t"]).date()
+            por_dia[d] = max(por_dia.get(d, 0.0), f["rafaga0"])
+    return [f for f in filas if f["y"] and f.get("rafaga0") is not None
+            and f["rafaga0"] < por_dia.get(to_local(f["t"]).date(), 0.0)]
+
+
+def _sin_explicacion_de_viento(filas: list[dict]) -> list[str]:
+    sus = sospechosos(filas)
+    if not sus:
+        return ["  Cancelados sin explicación de viento: ninguno."]
+    out = ["  Cancelados con MENOS viento que otro zarpe que salió normal el mismo día (¿otra causa?):"]
+    for f in sus:
+        out.append(f"   - {fmt_local(f['t'])} (ráfaga {f['rafaga0']:.0f} km/h). Si se sabe que NO fue el clima: "
+                   f"python -m corredor causa-zarpe {to_local(f['t']).strftime('%Y-%m-%d %H:%M')} <origen>")
+    return out
+
+
 def texto(res: dict) -> str:
     nombres = {k: v["name"] for k, v in config.ROUTES.items()}
     L = ["CÓMO NOS FUE · predicción vs. lo que hizo TABSA", ""]
@@ -345,6 +371,11 @@ def texto(res: dict) -> str:
                 L.append(f"   - {dur} {e['estado']}{raf}: {probs}")
         else:
             L.append("  No hubo suspensiones en el período: todavía no se puede medir si las anticipamos.")
+        if config.ROUTES[ruta].get("scheduled"):
+            L += _sin_explicacion_de_viento(r.get("filas", []))
+            propias = [k for k in model.non_weather_sailings()]
+            if propias:
+                L.append(f"  Excluidos por causa que no es el clima (anotados a mano): {len(propias)}")
         L.append("")
     L.append("Brier: 0 es perfecto; tiene que ser MENOR que la referencia (decir siempre el promedio).")
     L.append("Sin suspensiones la referencia no aplica (decir siempre 0 % sería 'perfecto').")

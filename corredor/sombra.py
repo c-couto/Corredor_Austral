@@ -205,8 +205,11 @@ class Zarpes:
         rows = storage.read_rows(storage.TABSA_SAILINGS) if rows is None else rows
         self.lecturas: dict[tuple, list[tuple[datetime, int]]] = {}
         self.salida: dict[tuple, datetime] = {}
+        excluidos = model.non_weather_sailings()
         for r in rows:
             if not r["status"] or not model.is_route_sailing(r, RUTA_ZARPES):
+                continue
+            if model.sailing_key(r["date"], r["departure"], r["origin"]) in excluidos:
                 continue
             try:
                 sale = local_to_utc(r["date"], r["departure"])
