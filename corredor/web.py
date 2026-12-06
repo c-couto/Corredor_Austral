@@ -831,7 +831,7 @@ btns.forEach(function(b,i){b.addEventListener('click',function(){show(i)})});sho
 
 # Acceso a la pantalla "Ferris en vivo" (paginas/en-vivo/, se publica en en-vivo/).
 # Mini animación: una barcaza zarpa, cruza, gira y vuelve entre las dos rampas.
-ENVIVO = """<a class="envivo" id="envivo" href="en-vivo/index.html">
+ENVIVO = """<a class="envivo{parado}" id="envivo" href="en-vivo/index.html">
   <span class="ev-mapa" aria-hidden="true">
     <span class="ev-linea"></span><span class="ev-rampa a"></span><span class="ev-rampa b"></span>
     <svg class="ev-barco" viewBox="0 0 26 66"><path d="M5.5 1.5h15l-1.2 8h-12.6z" fill="#9AA7B4"/>
@@ -841,7 +841,7 @@ ENVIVO = """<a class="envivo" id="envivo" href="en-vivo/index.html">
       <rect x="14.6" y="22.6" width="6" height="8" rx="1.6" fill="#3F7FC4"/>
       <rect x="4.6" y="45" width="16.8" height="13.6" rx="1.8" fill="#F3F6F9"/><rect x="6.6" y="45.6" width="12.8" height="1.5" fill="#1E2C3A"/></svg>
   </span>
-  <span class="ev-txt"><span class="ev-vivo"><i></i>EN VIVO · demo</span>
+  <span class="ev-txt"><span class="ev-vivo"><i></i>{etiqueta}</span>
     <b>Ver ferris en vivo</b>
     <small>Los 3 cruces en el mapa: zarpe, cruce y atraque.</small></span>
   <span class="ev-flecha" aria-hidden="true">→</span>
@@ -871,6 +871,7 @@ animation:ev-cruce 12s ease-in-out infinite}
 .ev-vivo i{width:7px;height:7px;border-radius:50%;background:#FF4D5E;box-shadow:0 0 0 0 rgba(255,77,94,.6);animation:ev-late 1.6s infinite}
 @keyframes ev-late{70%{box-shadow:0 0 0 6px rgba(255,77,94,0)}100%{box-shadow:0 0 0 0 rgba(255,77,94,0)}}
 .ev-flecha{font-size:1.3rem;color:#F59E42;flex:none}
+.envivo.parado .ev-barco,.envivo.parado .ev-vivo i{animation:none}.envivo.parado .ev-vivo i{background:#9AA7B4}
 @media (prefers-reduced-motion:reduce){.ev-barco,.ev-vivo i{animation:none}}
 """
 
@@ -913,6 +914,18 @@ b.addEventListener('click',function(e){
 """
 
 
+def _envivo(snap: Snapshot) -> str:
+    """El acceso a "En vivo" con su barquito. Regla: nunca mostrar un ferri cruzando si TABSA dice que el
+    cruce está suspendido o cancelado: con algún cruce parado, el barquito queda quieto y sin "en vivo"."""
+    parado = False
+    for st in snap.routes:
+        status, _ = snap.official_for(st)
+        if status and is_normal(status) is False:
+            parado = True
+    return (ENVIVO.replace("{parado}", " parado" if parado else "")
+            .replace("{etiqueta}", "DEMO · hay un cruce suspendido" if parado else "EN VIVO · demo"))
+
+
 def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -> str:
     now = now or snap.now
     stale = _datos_atrasados(snap, now)
@@ -951,7 +964,7 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -
 <main>
 <div class="wrap">
   {stale}
-  {ENVIVO}
+  {_envivo(snap)}
   <div class="info"><span aria-hidden="true">ℹ️</span><div>El <b>%</b> es la <b>probabilidad de que TABSA suspenda el
   cruce</b> por viento. No mide el peligro de cruzar: si el cruce opera, es seguro.</div></div>
   {cards}

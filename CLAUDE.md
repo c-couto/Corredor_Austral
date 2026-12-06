@@ -93,7 +93,7 @@ Sabemos algo de programación: entendemos el código si lo vemos, pero no escrib
     posición en el cruce es estimada.
   - Si se abre como archivo (`file://`), redirige a la versión publicada.
   - Regla: **nunca mostrar ferris cruzando si TABSA dice suspendido o cancelado** (la pantalla lo
-    respeta; **verificar** el minimapa de la página principal).
+    respeta; el barquito de la portada queda quieto con un cruce parado).
 - **AIS** (`ais/`, `.github/workflows/ais.yml`): escuchaba aisstream.io 10 min a los :15 y :45
   y guardaba en la **rama `datos-ais`, nunca en `main`**. Al 24/11: 127 sesiones (~21 h de
   escucha en 64 h distintas) y **0 posiciones** → aisstream no cubre la zona.
@@ -186,7 +186,7 @@ Prioridades, en orden:
    si fallan TABSA o el clima o si se acerca el vencimiento del token, y cartel "Datos
    atrasados" en la web.
 5. Bloque 5, web profesional: contraste AA, un solo número por dato (encabezado contra
-   tarjeta), % principal de Porvenir = próximo zarpe, minimapa que respete a TABSA, versión
+   tarjeta), % principal de Porvenir = próximo zarpe, versión
    0.5.0 en el pie, prueba en celular y con 3G lenta.
 6. Reconstruir las suspensiones de años anteriores (prensa, redes de TABSA y de la Capitanía
    de Puerto de Punta Delgada): es lo único que acorta la espera para entrenar.
