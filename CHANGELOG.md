@@ -3,6 +3,17 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## En sombra: ¿máximo o promedio de las ráfagas de las dos orillas? (Punta Arenas–Porvenir)
+- Hoy la ráfaga del cruce es el **máximo** de Punta Arenas y Porvenir. Cuando una sola orilla marca mucho
+  viento y la otra no (03/12: 88–95 km/h en Punta Arenas y 31–34 en Porvenir; 05/12), el máximo dio 3 falsas
+  alarmas rojas. `python -m corredor.sombra` ahora compara, con la MISMA regla base, el máximo contra el
+  promedio, en todos los zarpes y en cada mitad del tiempo por separado.
+- Al 06/12 (46 zarpes, 10 no normales): promedio AUC 0,975 y Brier 0,099 contra máximo 0,915 y 0,122; gana en
+  las dos mitades. Contra: con el promedio la regla de 70 km/h marca rojo menos veces (3 de 10 cancelados en
+  rojo, 0 falsas alarmas; con el máximo 7 de 10 y 3 falsas alarmas). Son 5 días de temporal: **no es una
+  conclusión** y por eso no se cambia el modelo real ni lo que se muestra.
+- Solo informa; no cambia ninguna predicción. Pruebas nuevas (241 en total).
+
 ## El aviso del zarpe anterior caído también va por Telegram
 - El mensaje de Telegram (y `python -m corredor resumen`) agrega, bajo Punta Arenas–Porvenir, el mismo aviso
   de la web. Como una cancelación ya dispara un mensaje, llega junto a ese cambio de estado; no se mandan
