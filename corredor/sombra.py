@@ -305,6 +305,77 @@ def conteo_previo(zarpes: Zarpes | None = None) -> dict:
     return res
 
 
+# ------------------------------------------------------------------ ¿máximo o promedio de las dos orillas?
+
+AGREGADOS = {"máximo de los dos puntos (el actual)": max,
+             "promedio de los dos puntos": lambda g: sum(g) / len(g)}
+
+
+def zarpes_con_viento() -> list[tuple[datetime, dict[str, float], int]]:
+    """Un caso por zarpe: (hora de salida, ráfaga en cada punto, 1 si no salió normal)."""
+    from . import evaluacion
+    clima = evaluacion.Clima()
+    lugares = config.ROUTES[RUTA_ZARPES]["places"]
+    out = []
+    for o in evaluacion.observaciones(RUTA_ZARPES):
+        i = bisect.bisect_left(clima.tiempos, o.t)
+        cerca = sorted((j for j in (i - 1, i) if 0 <= j < len(clima.tiempos)),
+                       key=lambda j: abs(clima.tiempos[j] - o.t))
+        if not cerca or abs(clima.tiempos[cerca[0]] - o.t) > evaluacion.TOLERANCIA_CLIMA:
+            continue
+        corrida = clima.corridas[clima.ts[cerca[0]]]
+        gustos = {p: num(corrida[p]["gust_kmh"]) for p in lugares if p in corrida}
+        if len(gustos) == len(lugares) and None not in gustos.values():
+            out.append((o.t, gustos, o.y))
+    return out
+
+
+def _metricas_agregado(casos, agregar) -> dict:
+    ys = [y for _, _, y in casos]
+    gs = [agregar(list(g.values())) for _, g, _ in casos]
+    ps = [model.prior_probability(g, RUTA_ZARPES) for g in gs]
+    return {"auc": model.auc(ps, ys), "brier": model.brier(ps, ys),
+            "rojo_detectadas": sum(p >= 0.5 for p, y in zip(ps, ys) if y),
+            "rojo_falsas": sum(p >= 0.5 for p, y in zip(ps, ys) if not y)}
+
+
+def comparar_agregado(casos=None) -> dict:
+    """Con la MISMA regla base: ¿predice mejor el máximo o el promedio de las ráfagas de las dos orillas?
+    Se mide en todos los zarpes y en cada mitad del tiempo por separado (si solo gana en una, no sirve).
+    Solo informa: el modelo real sigue usando el máximo."""
+    casos = sorted(zarpes_con_viento() if casos is None else casos, key=lambda c: c[0])
+    res = {"zarpes": len(casos), "no_normales": sum(y for _, _, y in casos)}
+    mitad = len(casos) // 2
+    partes = {"todo": casos, "primera mitad": casos[:mitad], "segunda mitad": casos[mitad:]}
+    if len(casos) < 30 or res["no_normales"] < config.MODEL_MIN_POSITIVES:
+        res["veredicto"] = (f"todavía no se puede evaluar: hacen falta 30 zarpes y {config.MODEL_MIN_POSITIVES} "
+                            f"no normales (hay {len(casos)} y {res['no_normales']})")
+        return res
+    res["metricas"] = {}
+    for nombre, cs in partes.items():
+        if 0 < sum(y for _, _, y in cs) < len(cs):
+            res["metricas"][nombre] = {a: _metricas_agregado(cs, f) for a, f in AGREGADOS.items()}
+    claves = list(AGREGADOS)
+    gana = all(m[claves[1]]["brier"] < m[claves[0]]["brier"] and m[claves[1]]["auc"] >= m[claves[0]]["auc"]
+               for k, m in res["metricas"].items() if k != "todo")
+    res["veredicto"] = ("el PROMEDIO predice mejor que el máximo en las dos mitades" if gana and len(res["metricas"]) == 3
+                        else "no hay evidencia clara de que el promedio gane al máximo")
+    return res
+
+
+def texto_agregado() -> list[str]:
+    c = comparar_agregado()
+    L = ["■ Punta Arenas ↔ Porvenir · ¿máximo o promedio de las ráfagas de Punta Arenas y Porvenir?",
+         f"  Zarpes medidos: {c['zarpes']} · no normales: {c['no_normales']}",
+         f"  Veredicto: {c['veredicto']}"]
+    for parte, por_agregado in c.get("metricas", {}).items():
+        for nombre, m in por_agregado.items():
+            L.append(f"    {parte:14} {nombre:38} AUC {m['auc']:.3f} · Brier {m['brier']:.3f} · "
+                     f"rojo: {m['rojo_detectadas']} detectadas, {m['rojo_falsas']} falsas alarmas")
+    L.append("")
+    return L
+
+
 def texto_previo() -> list[str]:
     zarpes = Zarpes()
     c, n = comparar_previo(zarpes), conteo_previo(zarpes)
@@ -350,6 +421,7 @@ def texto(rutas: list[str] | None = None) -> str:
         L.append("")
     if rutas is None or RUTA_ZARPES in rutas:
         L += texto_previo()
+        L += texto_agregado()
     L.append("Con pocas suspensiones cualquier diferencia puede ser casualidad: no sacar conclusiones antes de tener 8.")
     return "\n".join(L)
 
