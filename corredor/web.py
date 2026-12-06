@@ -127,7 +127,7 @@ def _gauge(st: RouteStatus, p=None, proximo: bool = False) -> str:
     """Reloj de probabilidad. Con `proximo` (cruce con horario) el número es el del próximo zarpe."""
     p = st.p_now if p is None and not proximo else p
     de_quien = " del próximo zarpe" if proximo else ""
-    leyenda = "prob. próximo<br>zarpe" if proximo else "prob. de<br>suspensión"
+    leyenda = "% próximo<br>zarpe" if proximo else "prob. de<br>suspensión"
     deg = 0 if p is None else round(p * 360)
     return (f'<div class="gauge g-{_lvl(p)}" style="--deg:{deg}deg" role="img" '
             f'aria-label="Probabilidad de suspensión{de_quien} {pct(p)}">'
@@ -609,12 +609,12 @@ def _como_nos_fue(res: list, now: datetime) -> str:
                              f'{"".join(celdas)}</tr>')
         blocks.append(f"""
   <h3>{escape(r.name)}</h3>
-  <table class="nf"><thead><tr><th>Anticipación</th><th>Detectadas</th>
-  <th>Falsas alarmas</th>{head_vs}</tr></thead><tbody>{"".join(filas)}</tbody></table>
+  <div class="tscroll"><table class="nf"><thead><tr><th>Anticipación</th><th>Detectadas</th>
+  <th>Falsas alarmas</th>{head_vs}</tr></thead><tbody>{"".join(filas)}</tbody></table></div>
   <p class="muted small">{base}</p>
   <details><summary>Día por día</summary>
-  <table class="nf"><thead><tr><th>Día</th><th>TABSA suspendió</th><th>3 h</th><th>12 h</th><th>24 h</th></tr></thead>
-  <tbody>{"".join(dias_rows)}</tbody></table></details>""")
+  <div class="tscroll"><table class="nf"><thead><tr><th>Día</th><th>TABSA suspendió</th><th>3 h</th><th>12 h</th><th>24 h</th></tr></thead>
+  <tbody>{"".join(dias_rows)}</tbody></table></div></details>""")
     return f"""
 <section class="card">
   <h2>Cómo nos fue</h2>
@@ -746,7 +746,7 @@ h1{font-size:1.4rem;margin:0;letter-spacing:-.01em;line-height:1.15}h2{font-size
 .g-bajo{--c:var(--ok)}.g-medio{--c:var(--mid)}.g-alto{--c:var(--hi)}
 .gauge-in{width:68px;height:68px;border-radius:50%;background:var(--card);display:grid;place-items:center;align-content:center;line-height:1;text-align:center}
 .gauge-in b{font-size:1.4rem;font-variant-numeric:tabular-nums}.gauge-in small{font-size:.7rem}
-.gauge-in span{font-size:.52rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;line-height:1.15;margin-top:2px}
+.gauge-in span{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;line-height:1.15;margin-top:2px}
 .stats{display:flex;gap:18px;margin:12px 0 6px;flex-wrap:wrap}.stats div{min-width:0}
 dt{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 dd{margin:0;font-size:1.45rem;font-weight:750;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:4px}dd small{font-size:.75rem;font-weight:500;color:var(--muted)}
@@ -796,7 +796,7 @@ th{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.
 .b-bajo{background:var(--ok-bg);color:var(--ok)}.b-medio{background:var(--mid-bg);color:var(--mid)}.b-alto{background:var(--hi-bg);color:var(--hi)}.b-nd{background:var(--nd-bg);color:var(--nd)}
 .episodes,.method,.sponsors{list-style:none;padding:0;margin:8px 0}.episodes li,.method li,.sponsors li{padding:8px 0;border-bottom:1px solid var(--line);font-size:.88rem}
 .live{color:var(--hi)}
-.heatwrap{overflow-x:auto}.heat{border-collapse:separate;border-spacing:2px;min-width:420px}
+.heatwrap{overflow-x:auto}.tscroll{overflow-x:auto}.heat{border-collapse:separate;border-spacing:2px;min-width:420px}
 .heat th{font-size:.6rem;padding:0 2px;border:0;text-transform:none}.heat td{height:16px;padding:0;border:0;border-radius:3px;background:color-mix(in srgb,var(--hi) calc(var(--a)*100%),var(--nd-bg))}
 .progress{height:8px;background:var(--nd-bg);border-radius:99px;overflow:hidden;margin:12px 0 4px}.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2))}
 .flota{background:linear-gradient(160deg,var(--card),var(--bg))}
