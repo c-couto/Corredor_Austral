@@ -3,6 +3,17 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Zarpes cancelados por una causa que no es el clima
+- TABSA no dice por qué cancela. Si el equipo se entera de que fue otra causa (avería, tripulación...), lo anota
+  con `python -m corredor causa-zarpe AAAA-MM-DD HH:MM "Origen" --nota "qué se supo y de dónde"` (con
+  `--revertir` se deshace; gana la última nota). Se guarda en la tabla manual de eventos: **no hay formato nuevo**.
+- Un zarpe marcado **se saca** del entrenamiento (muestras y conteo de suspensiones), de la evaluación y de
+  "Cómo nos fue" y de la prueba en sombra: no cuenta como normal ni como suspensión, porque no enseña nada sobre
+  el viento. TABSA lo sigue mostrando cancelado en la web, en los avisos y en el aviso del zarpe anterior.
+- `python -m corredor.evaluacion` ahora lista los cancelados con MENOS viento que otro zarpe que salió normal el
+  mismo día, con el comando para marcarlos. Solo avisa; no corrige nada solo. Hoy: ninguno.
+- No se anotó ningún zarpe (no hay datos manuales): no cambia ninguna predicción. Pruebas nuevas (251 en total).
+
 ## En sombra: ¿máximo o promedio de las ráfagas de las dos orillas? (Punta Arenas–Porvenir)
 - Hoy la ráfaga del cruce es el **máximo** de Punta Arenas y Porvenir. Cuando una sola orilla marca mucho
   viento y la otra no (03/12: 88–95 km/h en Punta Arenas y 31–34 en Porvenir; 05/12), el máximo dio 3 falsas

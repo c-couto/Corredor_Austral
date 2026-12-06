@@ -96,6 +96,23 @@ def cmd_event(args: argparse.Namespace) -> None:
     print(f"Evento registrado: {args.mode} / {args.kind}")
 
 
+def cmd_causa_zarpe(args: argparse.Namespace) -> None:
+    """Marca un zarpe cancelado por una causa que NO es el clima (o deshace la marca)."""
+    from . import model
+    clave = model.sailing_key(args.fecha, args.hora, args.origen)
+    existe = any(model.sailing_key(r["date"], r["departure"], r["origin"]) == clave
+                 for r in storage.read_rows(storage.TABSA_SAILINGS) if model.is_route_sailing(r, "punta_arenas_porvenir"))
+    if not existe:
+        raise SystemExit(f"No encuentro ese zarpe en lo recolectado: {args.fecha} {args.hora} desde {args.origen}. "
+                         "Revisá la fecha (AAAA-MM-DD), la hora de ZARPE (HH:MM) y el origen (Punta Arenas o Porvenir).")
+    kind = model.CAUSA_REVERTIDA if args.revertir else model.CAUSA_NO_CLIMA
+    storage.append_rows(storage.EVENTS, [{
+        "ts_utc": storage.now_utc(), "mode": "mar", "place": f"{args.fecha} {args.hora} {args.origen}",
+        "kind": kind, "note": args.nota}])
+    print(("Marca deshecha: " if args.revertir else "Marcado como cancelado por causa que no es el clima "
+           "(no entra al entrenamiento ni a la evaluación): ") + f"{args.fecha} {args.hora} {args.origen}")
+
+
 def cmd_crossing(args: argparse.Namespace) -> None:
     storage.append_rows(storage.CROSSINGS, [{"ts_utc": storage.now_utc(), "route": args.route,
                                              "delay_minutes": args.delay_minutes, "note": args.note}])
@@ -242,6 +259,15 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--place")
     s.add_argument("--note")
     s.set_defaults(fn=cmd_event)
+
+    s = sub.add_parser("causa-zarpe", help="marcar un zarpe cancelado por una causa que NO es el clima "
+                                           "(avería, tripulación...): no entra al entrenamiento ni a la evaluación")
+    s.add_argument("fecha", help="AAAA-MM-DD")
+    s.add_argument("hora", help="hora de ZARPE, HH:MM (la de la columna 'Hora de zarpe' de TABSA)")
+    s.add_argument("origen", help='"Punta Arenas" o "Porvenir"')
+    s.add_argument("--nota", default="", help="qué se supo y de dónde (ej: avería, según TABSA por teléfono)")
+    s.add_argument("--revertir", action="store_true", help="deshacer una marca equivocada")
+    s.set_defaults(fn=cmd_causa_zarpe)
 
     s = sub.add_parser("crossing", help="registrar una demora real de cruce")
     s.add_argument("route", help="ej: punta_delgada_bahia_azul")

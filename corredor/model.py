@@ -53,6 +53,27 @@ def _port(name: str) -> str:
     return " ".join(plain.lower().split())
 
 
+# Zarpes que se canceló por un motivo que NO es el clima (avería, tripulación...), anotados a mano con
+# `python -m corredor causa-zarpe`. Se guardan en la tabla manual de eventos (sin formato nuevo).
+CAUSA_NO_CLIMA = "zarpe_no_clima"
+CAUSA_REVERTIDA = "zarpe_clima_revertido"   # deshace una nota equivocada: gana la última
+
+
+def sailing_key(date: str, departure: str, origin: str) -> tuple[str, str, str]:
+    return (date.strip(), departure.strip(), _port(origin))
+
+
+def non_weather_sailings() -> set[tuple[str, str, str]]:
+    """Zarpes (fecha, hora, puerto de origen) marcados como cancelados por una causa que no es el clima."""
+    estado: dict[tuple[str, str, str], bool] = {}
+    for r in sorted(storage.read_rows(storage.EVENTS), key=lambda r: r["ts_utc"]):
+        if r["kind"] in (CAUSA_NO_CLIMA, CAUSA_REVERTIDA):
+            partes = (r["place"] or "").split(None, 2)
+            if len(partes) == 3:
+                estado[sailing_key(*partes)] = r["kind"] == CAUSA_NO_CLIMA
+    return {k for k, marcado in estado.items() if marcado}
+
+
 def is_route_sailing(row: dict, route_key: str) -> bool:
     """True si el zarpe (fila de tabsa_programados) es del cruce `route_key`."""
     ports = SCHEDULED_PORTS.get(route_key)
@@ -307,9 +328,12 @@ def samples_for(route_key: str) -> list[tuple[datetime, list[float], int]]:
                 if x:
                     out.append((ts, x, is_disrupted(r["status"])))
     if route.get("scheduled"):
+        excluidos = non_weather_sailings()
         for r in storage.read_rows(storage.TABSA_SAILINGS):
             if not r["status"] or not is_route_sailing(r, route_key):
                 continue
+            if sailing_key(r["date"], r["departure"], r["origin"]) in excluidos:
+                continue   # causa que no es el clima: no enseña nada sobre el viento
             ts = parse_ts(r["ts_utc"])
             if abs(ts - local_to_utc(r["date"], r["departure"])) <= SAILING_WINDOW:
                 x = weather_at(ts)
@@ -334,8 +358,10 @@ def events_for(route_key: str) -> int:
             prev = cur
     if route.get("scheduled"):
         last: dict[tuple, tuple[str, str]] = {}
+        excluidos = non_weather_sailings()
         for r in storage.read_rows(storage.TABSA_SAILINGS):
-            if r["status"] and is_route_sailing(r, route_key):
+            if (r["status"] and is_route_sailing(r, route_key)
+                    and sailing_key(r["date"], r["departure"], r["origin"]) not in excluidos):
                 k = (r["date"], r["departure"], _port(r["origin"]))
                 if k not in last or r["ts_utc"] >= last[k][0]:
                     last[k] = (r["ts_utc"], r["status"])
