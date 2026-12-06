@@ -42,7 +42,7 @@ Sabemos algo de programación: entendemos el código si lo vemos, pero no escrib
   - La dispara **cron-job.org a los :05 y :35** (vía `workflow_dispatch`). El `schedule` de
     GitHub (`20,50 * * * *`) es solo respaldo: GitHub lo saltea o lo atrasa seguido; está a
     mitad de camino para no duplicar la lectura de cron-job.org.
-  - El token que usa cron-job.org vence el **17/12/2026**. **Renovarlo antes**: si vence, se
+  - El token que usa cron-job.org vence el **05/01/2027**. **Renovarlo antes**: si vence, se
     corta la recolección y se pierde historial que no se puede recuperar.
   - **No renombrar `collect.yml`**: cron-job.org lo dispara por ese nombre.
 - **Repo PÚBLICO**: los minutos de Actions no gastan cupo. **Si vuelve a privado, apagar
@@ -176,7 +176,7 @@ Hecho:
 - [x] Ventanas con día de fin ("hoy 18:00 → mañana 21:00").
 
 Prioridades, en orden:
-1. **Renovar el token de cron-job.org antes del 17/12/2026.**
+1. **Renovar el token de cron-job.org antes del 05/01/2027.**
 2. ~~`corredor.evaluacion` con `predicciones/`~~ (hecho).
 3. Bloque 3, modelo en sombra: marea y dirección del viento respecto del eje de cada cruce
    (se evalúa pero no se muestra) + un punto nuevo para Bahía Azul, en otra celda de

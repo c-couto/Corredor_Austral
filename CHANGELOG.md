@@ -3,6 +3,9 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Token de cron-job.org renovado
+- El token nuevo vence el **05/01/2027** (antes 17/12/2026). Se actualizó `TOKEN_CRON_VENCE` y los textos de CLAUDE.md. El comando `salud` avisa con la fecha nueva. Renovarlo antes de esa fecha.
+
 ## Zarpes cancelados por una causa que no es el clima
 - TABSA no dice por qué cancela. Si el equipo se entera de que fue otra causa (avería, tripulación...), lo anota
   con `python -m corredor causa-zarpe AAAA-MM-DD HH:MM "Origen" --nota "qué se supo y de dónde"` (con

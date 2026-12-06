@@ -178,7 +178,7 @@ CLIMA_ATRASADO_MIN = 90        # clima más viejo que esto = problema / cartel e
 TABSA_SIN_LECTURA_MIN = 100    # ~3 corridas seguidas (cada 30 min) sin leer TABSA
 CORRIDAS_SIN_TABSA_AVISO = 3
 TOKEN_AVISO_DIAS = 7           # avisar al equipo desde 7 días antes
-TOKEN_CRON_VENCE = date(2026, 12, 17)   # vence el token que usa cron-job.org: RENOVARLO antes
+TOKEN_CRON_VENCE = date(2027, 1, 5)   # vence el token que usa cron-job.org: RENOVARLO antes
 
 # Links opcionales (variables del workflow; vacíos = no se muestran).
 #   CORREDOR_SITE_URL      dirección pública de la web (va en los mensajes)
