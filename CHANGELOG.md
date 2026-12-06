@@ -3,6 +3,9 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## El barquito de la portada respeta a TABSA
+- El acceso a "En vivo" de la página principal mostraba una barcaza cruzando siempre, con un punto rojo titilante y el texto "EN VIVO". Si TABSA tenía algún cruce suspendido o cancelado, eso contradecía la regla de no mostrar ferris cruzando. Ahora, con algún cruce parado, el barco **queda quieto**, el punto deja de titilar y el cartel dice "DEMO · hay un cruce suspendido". Con todo normal o sin datos, queda igual que antes. Solo cambia la portada; no toca datos ni el modelo.
+
 ## Token de cron-job.org renovado
 - El token nuevo vence el **05/01/2027** (antes 17/12/2026). Se actualizó `TOKEN_CRON_VENCE` y los textos de CLAUDE.md. El comando `salud` avisa con la fecha nueva. Renovarlo antes de esa fecha.
 
