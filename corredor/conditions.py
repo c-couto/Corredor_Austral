@@ -483,6 +483,18 @@ def texto_aviso_zarpe(snap: "Snapshot", a: AvisoZarpe) -> str:
             f'{antes["status"].lower()}. Confirmá con TABSA el de las {despues["departure"]}{dia} '
             f'({despues["origin"]} → {despues["destination"]}), que por ahora figura normal.')
 
+def prob_mostrada(snap: "Snapshot", st: RouteStatus) -> tuple[float | None, bool]:
+    """(probabilidad, es_del_próximo_zarpe) que se muestra como número principal del cruce.
+    Cruce con horario (Punta Arenas–Porvenir): el del PRÓXIMO ZARPE, el mismo del que habla TABSA; si no
+    hay zarpe o pronóstico para él, el del momento. Los demás cruces: el del momento. Web, Telegram,
+    WhatsApp y la tarjeta usan esta misma función: un solo número por dato."""
+    if config.ROUTES[st.key].get("scheduled"):
+        nxt = snap.next_sailing()
+        if nxt is not None and nxt.p is not None:
+            return nxt.p, True
+    return st.p_now, False
+
+
 def pct(p: float | None) -> str:
     return "s/d" if p is None else f"{round(p * 100):.0f} %"
 
@@ -504,8 +516,9 @@ def summary_text(snap: Snapshot) -> str:
         emoji = OFFICIAL_EMOJI[is_normal(status)] if status else LEVEL_EMOJI[r.level]
         lines.append(f"{emoji} {r.name} · {off}")
         if r.gust_kmh is not None:
+            p, proximo = prob_mostrada(snap, r)
             lines.append(f"   {VERDICT[r.level]} · ráfagas {r.gust_kmh:.0f} km/h · "
-                         f"prob. de suspensión {pct(r.p_now)}")
+                         f"prob. de suspensión{' del próximo zarpe' if proximo else ''} {pct(p)}")
         else:
             lines.append("   Sin datos de viento")
         windows = closure_windows(r, "medio", 24)

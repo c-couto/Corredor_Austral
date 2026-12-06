@@ -3,6 +3,9 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Telegram, WhatsApp y la tarjeta dicen el mismo % que la web
+- Para Punta Arenas ↔ Porvenir, el texto de Telegram/WhatsApp, el mensaje estructurado de WhatsApp y la tarjeta JPG seguían mostrando el % **del momento**, mientras la web ya mostraba el del **próximo zarpe**. Ahora los cuatro usan una sola función (`conditions.prob_mostrada`) y dicen "del próximo zarpe". Los otros cruces no cambian. No toca el modelo ni los datos.
+
 ## Reloj de Punta Arenas–Porvenir = próximo zarpe, y versión 0.5.0
 - En la tarjeta de Punta Arenas ↔ Porvenir, el estado de TABSA habla del **próximo zarpe** pero el reloj grande mostraba el % **del momento**: dos datos distintos en la misma tarjeta. Ahora el reloj muestra el % del próximo zarpe (el mismo de la tabla "Próximos zarpes") y dice "prob. próximo zarpe". Si no hay zarpes o no hay pronóstico para ese zarpe, vuelve al % del momento. Los otros cruces no cambian. No toca el modelo ni los datos guardados.
 - Versión **0.5.0** (aparece en el pie de la web, en la tarjeta y en el User-Agent).

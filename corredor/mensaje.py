@@ -15,7 +15,7 @@ from pathlib import Path
 
 from . import __version__, config, model
 from .conditions import (OFFICIAL_EMOJI, LEVEL_EMOJI, Snapshot, closure_windows, fmt_local, is_normal, pct,
-                         verdict)
+                         prob_mostrada, verdict)
 
 BARRA_LARGO = 10
 TARJETA_ANCHO, TARJETA_ALTO = 1080, 1350       # 4:5: se ve entera en el chat de WhatsApp
@@ -54,8 +54,9 @@ def whatsapp_text(snap: Snapshot) -> str:
         lineas.append(f"🏛️ TABSA: {texto_oficial.removeprefix('TABSA: ')}")
         if r.gust_kmh is not None:
             lineas.append(f"💨 Ráfagas: *{r.gust_kmh:.0f} km/h*")
-            lineas.append(f"📊 Prob. de suspensión: *{pct(r.p_now)}*")
-            lineas.append(f"      {barra(r.p_now)}")
+            p, proximo = prob_mostrada(snap, r)
+            lineas.append(f"📊 Prob. de suspensión{' del próximo zarpe' if proximo else ''}: *{pct(p)}*")
+            lineas.append(f"      {barra(p)}")
         else:
             lineas.append("💨 Sin datos de viento")
         lineas.append(f"🕐 Próx. 24 h: {_proximas_24h(r)}")
@@ -97,6 +98,7 @@ def _bloque_cruce(snap: Snapshot, r) -> str:
     nivel, frase = verdict(snap, r)
     color = COLOR[nivel]
     viento = f"{r.gust_kmh:.0f} km/h" if r.gust_kmh is not None else "s/d"
+    p, proximo = prob_mostrada(snap, r)
     return f"""
   <section class="cruce" style="--c:{color}">
     <div class="fila">
@@ -104,7 +106,7 @@ def _bloque_cruce(snap: Snapshot, r) -> str:
         <h2>{escape(r.name)}</h2>
         <div class="etq" style="color:{color}">{escape(ETIQUETA.get(nivel, ETIQUETA[None]))}</div>
       </div>
-      <div class="grande" style="color:{color}">{escape(pct(r.p_now))}<small>prob. de suspensión</small></div>
+      <div class="grande" style="color:{color}">{escape(pct(p))}<small>{'prob. próximo zarpe' if proximo else 'prob. de suspensión'}</small></div>
     </div>
     <div class="datos">
       <div><b>{escape(texto_oficial.removeprefix('TABSA: '))}</b><span>TABSA (oficial)</span></div>

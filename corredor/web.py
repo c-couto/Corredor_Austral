@@ -21,7 +21,7 @@ from html import escape
 from pathlib import Path
 
 from . import __version__, config, model, resultados
-from .conditions import (RouteStatus, Snapshot, avisos_zarpe_anterior, closure_windows, describe_weather, fmt_duration,
+from .conditions import (RouteStatus, Snapshot, avisos_zarpe_anterior, closure_windows, prob_mostrada, describe_weather, fmt_duration,
                          gust_threshold, is_normal, pct, snapshot, verdict)
 from .mensaje import tarjeta_jpg, whatsapp_text
 from .timeutil import fmt_local, format_ts, to_local
@@ -138,11 +138,8 @@ def _gauge(st: RouteStatus, p=None, proximo: bool = False) -> str:
 def _gauge_de(snap: Snapshot, st: RouteStatus) -> str:
     """Punta Arenas–Porvenir: el número grande es el del PRÓXIMO ZARPE (el mismo que dice TABSA arriba),
     no el del momento: así el reloj y el estado oficial hablan del mismo zarpe."""
-    if config.ROUTES[st.key].get("scheduled"):
-        nxt = snap.next_sailing()
-        if nxt is not None and nxt.p is not None:
-            return _gauge(st, nxt.p, proximo=True)
-    return _gauge(st)
+    p, proximo = prob_mostrada(snap, st)
+    return _gauge(st, p, proximo=proximo)
 
 
 def _official(snap: Snapshot, st: RouteStatus) -> str:
