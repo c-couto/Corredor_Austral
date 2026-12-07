@@ -3,9 +3,12 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Una sola leyenda para la probabilidad: "prob. de suspensión"
+- Porvenir decía "% próximo zarpe" (web y tarjeta) o "… del próximo zarpe" (Telegram y WhatsApp) y los otros cruces "prob. de suspensión". Ahora **los tres cruces dicen lo mismo, en la web, la tarjeta JPG, Telegram y WhatsApp**. Lo que sigue igual: el número de Porvenir es el del próximo zarpe, y la tarjeta ya lo aclara arriba ("TABSA · próx. zarpe 09:00"). La descripción para lectores de pantalla conserva "del próximo zarpe". No toca el modelo ni los datos.
+
 ## Prueba en celular y con 3G lenta
 - Se midió la web con Chrome en modo celular (360 px, pantalla 3x) y con red 3G lenta (400 kbps, 400 ms de demora). La página es un solo archivo de ~95 KB (unos 20 KB comprimida en GitHub Pages), sin fuentes ni imágenes externas: **con 3G lenta se ve en 0,9 s y termina de cargar en 2,4 s**. No hay barra de desplazamiento lateral.
-- Arreglos: (1) las tablas de "Cómo nos fue" (sobre todo "Día por día") se cortaban a la derecha en el celular: ahora se deslizan de costado dentro de su cuadro; (2) la leyenda chica del reloj ("prob. de suspensión") medía 8,3 px y ahora 9,6 px; en Porvenir dice "% próximo zarpe".
+- Arreglos: (1) las tablas de "Cómo nos fue" (sobre todo "Día por día") se cortaban a la derecha en el celular: ahora se deslizan de costado dentro de su cuadro; (2) la leyenda chica del reloj ("prob. de suspensión") medía 8,3 px y ahora 9,6 px.
 - Pendiente (no se tocó): hay textos de 10–11 px (etiquetas de ejes, leyendas, el mapa de calor) y 3 botones o enlaces menores de 32 px de alto; se pueden agrandar si hace falta.
 
 ## Telegram, WhatsApp y la tarjeta dicen el mismo % que la web

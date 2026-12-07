@@ -55,7 +55,7 @@ def whatsapp_text(snap: Snapshot) -> str:
         if r.gust_kmh is not None:
             lineas.append(f"💨 Ráfagas: *{r.gust_kmh:.0f} km/h*")
             p, proximo = prob_mostrada(snap, r)
-            lineas.append(f"📊 Prob. de suspensión{' del próximo zarpe' if proximo else ''}: *{pct(p)}*")
+            lineas.append(f"📊 Prob. de suspensión: *{pct(p)}*")
             lineas.append(f"      {barra(p)}")
         else:
             lineas.append("💨 Sin datos de viento")
@@ -106,7 +106,7 @@ def _bloque_cruce(snap: Snapshot, r) -> str:
         <h2>{escape(r.name)}</h2>
         <div class="etq" style="color:{color}">{escape(ETIQUETA.get(nivel, ETIQUETA[None]))}</div>
       </div>
-      <div class="grande" style="color:{color}">{escape(pct(p))}<small>{'prob. próximo zarpe' if proximo else 'prob. de suspensión'}</small></div>
+      <div class="grande" style="color:{color}">{escape(pct(p))}<small>prob. de suspensión</small></div>
     </div>
     <div class="datos">
       <div><b>{escape(texto_oficial.removeprefix('TABSA: '))}</b><span>TABSA (oficial)</span></div>
