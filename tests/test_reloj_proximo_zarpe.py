@@ -30,7 +30,8 @@ class RelojProximoZarpe(TempDataDir):
         self.assertIsNotNone(nxt.p)
         pap = snap.route("punta_arenas_porvenir")
         html = web._gauge_de(snap, pap)
-        self.assertIn("próximo", html)
+        self.assertIn("próximo zarpe", html)            # para lectores de pantalla (aria-label)
+        self.assertIn("<span>prob. de<br>suspensión</span>", html)   # a la vista: la misma palabra que los demás cruces
         self.assertIn(f"<b>{round(nxt.p * 100)}<small>", html)
         # y es distinto del % del momento (ráfaga baja ahora, fuerte a la hora del zarpe)
         self.assertNotEqual(round(nxt.p * 100), round(pap.p_now * 100))

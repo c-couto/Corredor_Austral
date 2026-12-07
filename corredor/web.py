@@ -127,7 +127,7 @@ def _gauge(st: RouteStatus, p=None, proximo: bool = False) -> str:
     """Reloj de probabilidad. Con `proximo` (cruce con horario) el número es el del próximo zarpe."""
     p = st.p_now if p is None and not proximo else p
     de_quien = " del próximo zarpe" if proximo else ""
-    leyenda = "% próximo<br>zarpe" if proximo else "prob. de<br>suspensión"
+    leyenda = "prob. de<br>suspensión"   # la misma palabra en todos los cruces
     deg = 0 if p is None else round(p * 360)
     return (f'<div class="gauge g-{_lvl(p)}" style="--deg:{deg}deg" role="img" '
             f'aria-label="Probabilidad de suspensión{de_quien} {pct(p)}">'

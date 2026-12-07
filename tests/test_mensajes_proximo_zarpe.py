@@ -28,17 +28,18 @@ class MensajesProximoZarpe(TempDataDir):
     def test_texto_corto_telegram(self):
         snap, pap, del_zarpe, ahora = self._datos()
         texto = conditions.summary_text(snap)
-        self.assertIn(f"prob. de suspensión del próximo zarpe {del_zarpe}", texto)
+        self.assertIn(f"prob. de suspensión {del_zarpe}", texto)
         self.assertNotIn(f"prob. de suspensión {ahora}", texto.split("Porvenir")[1].split("Río Verde")[0])
 
     def test_whatsapp(self):
         snap, pap, del_zarpe, _ = self._datos()
-        self.assertIn(f"Prob. de suspensión del próximo zarpe: *{del_zarpe}*", mensaje.whatsapp_text(snap))
+        self.assertIn(f"Prob. de suspensión: *{del_zarpe}*", mensaje.whatsapp_text(snap))
 
     def test_tarjeta(self):
         snap, pap, del_zarpe, _ = self._datos()
         html = mensaje.tarjeta_html(snap)
-        self.assertIn("prob. próximo zarpe", html)
+        self.assertIn("prob. de suspensión", html)
+        self.assertNotIn("próximo zarpe", html.split("<section")[1] if "<section" in html else html)
         self.assertIn(del_zarpe, html)
 
     def test_otros_cruces_sin_cambios(self):

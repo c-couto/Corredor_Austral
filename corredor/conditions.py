@@ -518,7 +518,7 @@ def summary_text(snap: Snapshot) -> str:
         if r.gust_kmh is not None:
             p, proximo = prob_mostrada(snap, r)
             lines.append(f"   {VERDICT[r.level]} · ráfagas {r.gust_kmh:.0f} km/h · "
-                         f"prob. de suspensión{' del próximo zarpe' if proximo else ''} {pct(p)}")
+                         f"prob. de suspensión {pct(p)}")
         else:
             lines.append("   Sin datos de viento")
         windows = closure_windows(r, "medio", 24)
