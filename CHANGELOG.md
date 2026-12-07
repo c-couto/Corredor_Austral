@@ -3,6 +3,11 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Prueba en celular y con 3G lenta
+- Se midió la web con Chrome en modo celular (360 px, pantalla 3x) y con red 3G lenta (400 kbps, 400 ms de demora). La página es un solo archivo de ~95 KB (unos 20 KB comprimida en GitHub Pages), sin fuentes ni imágenes externas: **con 3G lenta se ve en 0,9 s y termina de cargar en 2,4 s**. No hay barra de desplazamiento lateral.
+- Arreglos: (1) las tablas de "Cómo nos fue" (sobre todo "Día por día") se cortaban a la derecha en el celular: ahora se deslizan de costado dentro de su cuadro; (2) la leyenda chica del reloj ("prob. de suspensión") medía 8,3 px y ahora 9,6 px; en Porvenir dice "% próximo zarpe".
+- Pendiente (no se tocó): hay textos de 10–11 px (etiquetas de ejes, leyendas, el mapa de calor) y 3 botones o enlaces menores de 32 px de alto; se pueden agrandar si hace falta.
+
 ## Telegram, WhatsApp y la tarjeta dicen el mismo % que la web
 - Para Punta Arenas ↔ Porvenir, el texto de Telegram/WhatsApp, el mensaje estructurado de WhatsApp y la tarjeta JPG seguían mostrando el % **del momento**, mientras la web ya mostraba el del **próximo zarpe**. Ahora los cuatro usan una sola función (`conditions.prob_mostrada`) y dicen "del próximo zarpe". Los otros cruces no cambian. No toca el modelo ni los datos.
 
