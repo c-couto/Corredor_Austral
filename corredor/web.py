@@ -812,6 +812,8 @@ th{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.
 .checks{padding-left:0;list-style:none;margin:10px 0}.checks li{padding:3px 0 3px 24px;position:relative;font-size:.9rem}
 .checks li:before{content:"✓";position:absolute;left:4px;color:var(--ok);font-weight:800}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.avisos{display:flex;align-items:center;gap:12px;margin:12px 0;padding:12px 14px;border-radius:16px;min-height:48px;background:var(--card);border:1px solid var(--brand);color:var(--fg);text-decoration:none}
+.avisos>span:nth-child(2){flex:1;display:grid}.avisos small{color:var(--muted);font-size:.78rem}
 .btn{display:inline-block;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--fg);text-decoration:none;font-weight:650}
 .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}.btn.wa{background:#25d366;border-color:#25d366;color:#06301a}
 footer{margin:24px 0 8px;font-size:.78rem;color:var(--muted)}a{color:var(--brand)}
@@ -933,6 +935,16 @@ b.addEventListener('click',function(e){
 """
 
 
+def _avisos_telegram() -> str:
+    """Invitación a suscribirse, arriba de todo. Sin canal configurado no se muestra nada."""
+    if not config.TELEGRAM_URL:
+        return ""
+    return (f'<a class="avisos" href="{escape(config.TELEGRAM_URL)}" rel="noopener">'
+            f'<span aria-hidden="true">🔔</span><span><b>Recibí los avisos en Telegram</b>'
+            f'<small>Cuando TABSA suspende o reanuda un cruce. Gratis; revisamos cada 30 minutos.</small></span>'
+            f'<span aria-hidden="true">→</span></a>')
+
+
 def _envivo(snap: Snapshot) -> str:
     """El acceso a "En vivo" con su barquito. Regla: nunca mostrar un ferri cruzando si TABSA dice que el
     cruce está suspendido o cancelado: con algún cruce parado, el barquito queda quieto y sin "en vivo"."""
@@ -983,6 +995,7 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -
 <main>
 <div class="wrap">
   {stale}
+  {_avisos_telegram()}
   {_envivo(snap)}
   <div class="info"><span aria-hidden="true">ℹ️</span><div>El <b>%</b> es la <b>probabilidad de que TABSA suspenda el
   cruce</b> por viento. No mide el peligro de cruzar: eso lo deciden TABSA y la autoridad marítima.</div></div>

@@ -3,6 +3,10 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Invitación a los avisos por Telegram
+- Con la variable `CORREDOR_TELEGRAM_URL` cargada, la web muestra **arriba de todo** "Recibí los avisos en Telegram" (además del botón del final). Acepta `@canal`, `t.me/canal` o el enlace completo; si es otra cosa, no se muestra. Sin la variable, la web queda igual que antes.
+- El canal tiene que ser el mismo del Secret `TELEGRAM_CHAT_ID`; si no, quien se suscribe no recibe nada.
+
 ## Textos que confundían o prometían de más en la web
 - **Historial:** decía "martes 19:05" para una suspensión de hace dos semanas (se leía como de hoy). Ahora: "martes 24/11" (y "ayer" para el día anterior).
 - **"Cómo calculamos":** Porvenir decía "hacen falta 8 zarpes cancelados; hay 11". Ahora, si ya hay suficientes, dice que el modelo aprendido todavía no demostró con datos nuevos que predice mejor.
