@@ -3,6 +3,14 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Textos que confundían o prometían de más en la web
+- **Historial:** decía "martes 19:05" para una suspensión de hace dos semanas (se leía como de hoy). Ahora: "martes 24/11" (y "ayer" para el día anterior).
+- **"Cómo calculamos":** Porvenir decía "hacen falta 8 zarpes cancelados; hay 11". Ahora, si ya hay suficientes, dice que el modelo aprendido todavía no demostró con datos nuevos que predice mejor.
+- **Camión:** ya no dice "99 %": arriba de 95 muestra "Más de 95 % de cruzar sin esperar **por viento**". Con 2 temporales en Primera Angostura no tenemos esa precisión.
+- Se sacó "si el cruce opera, es seguro" (no lo podemos garantizar) y el "aviso inmediato" del Plan Flota (se revisa cada 30 minutos).
+- Al imprimir o guardar como PDF se conservan los colores (antes los títulos salían casi invisibles).
+- No cambia el modelo, las probabilidades calculadas ni los datos.
+
 ## Una sola leyenda para la probabilidad: "prob. de suspensión"
 - Porvenir decía "% próximo zarpe" (web y tarjeta) o "… del próximo zarpe" (Telegram y WhatsApp) y los otros cruces "prob. de suspensión". Ahora **los tres cruces dicen lo mismo, en la web, la tarjeta JPG, Telegram y WhatsApp**. Lo que sigue igual: el número de Porvenir es el del próximo zarpe, y la tarjeta ya lo aclara arriba ("TABSA · próx. zarpe 09:00"). La descripción para lectores de pantalla conserva "del próximo zarpe". No toca el modelo ni los datos.
 

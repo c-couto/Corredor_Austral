@@ -52,6 +52,10 @@ def _day_label(dt: datetime, now: datetime) -> str:
         return "hoy"
     if d == today + timedelta(days=1):
         return "mañana"
+    if d == today - timedelta(days=1):
+        return "ayer"
+    if d < today:   # "martes" a secas se lee como si fuera de esta semana (o de hoy)
+        return f"{WEEKDAYS_LONG[d.weekday()]} {d.day:02d}/{d.month:02d}"
     return WEEKDAYS_LONG[d.weekday()]
 
 
@@ -407,8 +411,8 @@ function calcular(){var v=fi.value;if(!v){out.textContent='Elegí cuándo sale e
  var dep=Date.parse(v+':00Z')-d.offset*H,horas=Math.max(1,Math.min(200,+hi.value||d.horas)),r=camionResultado(d,dep,horas),h='';
  var llega='Llegaría a Punta Delgada el <b>'+DIAS[aLocal(r.arr).getUTCDay()]+' '+fmt(r.arr)+'</b> (hora local).';
  if(r.tipo==='pronostico'){var pc=Math.round((1-r.p)*100);
-  h=llega+'<span class="cam-n b-'+lvl(r.p)+'"><b>'+pc+' %%</b> de cruzar sin esperar</span>'+
-  '<span class="small">Probabilidad de que TABSA suspenda el cruce a esa hora: '+Math.round(r.p*100)+' %%'+(r.peor>r.p+.05?' (en la peor hora cercana, '+Math.round(r.peor*100)+' %%)':'')+'. '+(r.lejos?'Es un pronóstico a más de 2 días: menos preciso, volvé a mirarlo más cerca. ':'')+demora()+'</span>'}
+  h=llega+'<span class="cam-n b-'+lvl(r.p)+'"><b>'+(pc>95?'Más de 95':pc)+' %%</b> de cruzar sin esperar por viento</span>'+
+  '<span class="small">Probabilidad de que TABSA suspenda el cruce a esa hora: '+(pc>95?'menos de 5':Math.round(r.p*100))+' %%'+(r.peor>r.p+.05?' (en la peor hora cercana, '+Math.round(r.peor*100)+' %%)':'')+'. '+(r.lejos?'Es un pronóstico a más de 2 días: menos preciso, volvé a mirarlo más cerca. ':'')+demora()+'</span>'}
  else if(r.tipo==='fuera'){h=llega+'<span class="cam-n b-nd"><b>Todavía sin cálculo</b></span><span class="small">Nuestro pronóstico llega hasta el '+fmt(r.hasta)+'. Más allá de 4 días el viento no es confiable, así que no inventamos un número. <b>Volvé a mirar desde el '+fmt(r.desde)+'</b> (o con el camión en ruta): ahí ya habrá probabilidad. '+historico(r.arr)+'</span>'}
  else if(r.tipo==='pasada'){h=llega+'<span class="small">Esa hora ya pasó: mirá el estado actual del cruce arriba.</span>'}
  else h='Sin pronóstico por ahora.';
@@ -649,8 +653,12 @@ def _method(snap: Snapshot) -> str:
         else:
             n = (sum(1 for e in snap.episodes if e.subject == config.ROUTES[st.key]["tabsa"]) if by_state
                  else model.events_for(st.key))
-            why = (f"Regla base (hacen falta {config.MODEL_MIN_POSITIVES} {unit}; hay {n}). "
-                   f"Ráfaga de {center:.0f} km/h = 50 % de probabilidad.")
+            if n < config.MODEL_MIN_POSITIVES:
+                motivo = f"hacen falta {config.MODEL_MIN_POSITIVES} {unit}; hay {n}"
+            else:
+                motivo = (f"ya hay {n} {unit}, pero el modelo aprendido todavía no demostró con datos nuevos "
+                          f"que predice mejor")
+            why = f"Regla base ({motivo}). Ráfaga de {center:.0f} km/h = 50 % de probabilidad."
         rows.append(f"<li><b>{escape(st.name)}</b> {tag}<br><span class='muted small'>{why}</span></li>")
     return f"""
 <section class="card">
@@ -686,7 +694,7 @@ def _business(snap: Snapshot) -> str:
   <h2>Plan Flota <span class="beta">empresas</span></h2>
   <p class="small">Para transportistas que cruzan a Tierra del Fuego: menos camiones esperando en el cruce.</p>
   <ul class="checks">
-    <li>Aviso inmediato por Telegram cuando cambia el estado de tu ruta</li>
+    <li>Aviso por Telegram cuando cambia el estado de tu ruta (revisamos cada 30 minutos)</li>
     <li>Planificador de salidas para tus choferes</li>
     <li>Informe mensual de demoras y horas perdidas</li>
   </ul>
@@ -796,6 +804,7 @@ th{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.
 .b-bajo{background:var(--ok-bg);color:var(--ok)}.b-medio{background:var(--mid-bg);color:var(--mid)}.b-alto{background:var(--hi-bg);color:var(--hi)}.b-nd{background:var(--nd-bg);color:var(--nd)}
 .episodes,.method,.sponsors{list-style:none;padding:0;margin:8px 0}.episodes li,.method li,.sponsors li{padding:8px 0;border-bottom:1px solid var(--line);font-size:.88rem}
 .live{color:var(--hi)}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .heatwrap{overflow-x:auto}.tscroll{overflow-x:auto}.heat{border-collapse:separate;border-spacing:2px;min-width:420px}
 .heat th{font-size:.6rem;padding:0 2px;border:0;text-transform:none}.heat td{height:16px;padding:0;border:0;border-radius:3px;background:color-mix(in srgb,var(--hi) calc(var(--a)*100%),var(--nd-bg))}
 .progress{height:8px;background:var(--nd-bg);border-radius:99px;overflow:hidden;margin:12px 0 4px}.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2))}
@@ -976,7 +985,7 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -
   {stale}
   {_envivo(snap)}
   <div class="info"><span aria-hidden="true">ℹ️</span><div>El <b>%</b> es la <b>probabilidad de que TABSA suspenda el
-  cruce</b> por viento. No mide el peligro de cruzar: si el cruce opera, es seguro.</div></div>
+  cruce</b> por viento. No mide el peligro de cruzar: eso lo deciden TABSA y la autoridad marítima.</div></div>
   {cards}
 </div>
   <p class="muted small">El estado oficial lo publica <a href="{config.OFFICIAL_URL}" rel="noopener">TABSA</a>; la
