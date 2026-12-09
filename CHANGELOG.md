@@ -3,6 +3,11 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Mensaje de prueba de Telegram
+- Nueva acción manual **`probar-telegram`** (GitHub → Actions → Run workflow) y comando `python -m corredor prueba-telegram`: manda "🧪 Mensaje de prueba" al canal, **a la vista de los suscriptores**.
+- La corrida queda **en rojo** y explica qué revisar si faltan los Secrets, el token no sirve, el bot no puede publicar, o los avisos van a un lado distinto del canal del botón de la web.
+- No cambia los avisos reales, el modelo ni los datos; no hace commits.
+
 ## Invitación a los avisos por Telegram
 - Con la variable `CORREDOR_TELEGRAM_URL` cargada, la web muestra **arriba de todo** "Recibí los avisos en Telegram" (además del botón del final). Acepta `@canal`, `t.me/canal` o el enlace completo; si es otra cosa, no se muestra. Sin la variable, la web queda igual que antes.
 - El canal tiene que ser el mismo del Secret `TELEGRAM_CHAT_ID`; si no, quien se suscribe no recibe nada.

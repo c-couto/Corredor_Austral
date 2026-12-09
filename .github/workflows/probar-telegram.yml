@@ -1,0 +1,24 @@
+# Manda un mensaje de prueba al canal de Telegram. Solo a mano: Actions → probar-telegram → Run workflow.
+# Ojo: el mensaje lo ven los suscriptores del canal.
+name: probar-telegram
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Mandar mensaje de prueba
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CORREDOR_TELEGRAM_URL: ${{ vars.CORREDOR_TELEGRAM_URL }}
+        run: python3 -m corredor prueba-telegram

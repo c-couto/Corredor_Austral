@@ -17,6 +17,7 @@ TABSA, modelo, web y avisos:
   python -m corredor resumen                  # el mensaje que va a Telegram / WhatsApp
   python -m corredor notify                   # avisa por Telegram si cambió algo
   python -m corredor notify --force           # manda el resumen igual (para probar)
+  python -m corredor prueba-telegram          # manda un mensaje de prueba al canal
   python -m corredor salud                    # salud del sistema (TABSA, clima, errores, token)
 """
 
@@ -229,6 +230,14 @@ def cmd_notify(args: argparse.Namespace) -> None:
     print(notify(force=args.force))
 
 
+def cmd_prueba_telegram(args: argparse.Namespace) -> None:
+    from .channels import telegram
+    ok, explicacion = telegram.prueba()
+    print(explicacion)
+    if not ok:
+        raise SystemExit(1)  # así la corrida de GitHub queda en rojo
+
+
 def cmd_salud(args: argparse.Namespace) -> None:
     from . import salud
     print(salud.texto(salud.calcular()))
@@ -304,6 +313,9 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("notify", help="BETA: avisar por Telegram si cambió el riesgo")
     s.add_argument("--force", action="store_true", help="enviar el resumen aunque no haya cambios")
     s.set_defaults(fn=cmd_notify)
+
+    sub.add_parser("prueba-telegram", help="mandar un mensaje de prueba al canal").set_defaults(
+        fn=cmd_prueba_telegram)
 
     s = sub.add_parser("salud", help="¿está recolectando bien? (solo lee; no cambia nada)")
     s.add_argument("--avisar", action="store_true",

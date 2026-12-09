@@ -78,3 +78,39 @@ def send_photo(path: Path, caption: str = "") -> bool:
     except Exception as e:
         raise RuntimeError(f"Telegram (foto): {str(e).replace(token, '***')}") from None
     return True
+
+
+TEXTO_PRUEBA = ("🧪 Mensaje de prueba de Corredor Austral. Si lo ves, los avisos están bien "
+                "configurados. No indica ningún cambio en los cruces.")
+
+
+def prueba() -> tuple[bool, str]:
+    """Manda el mensaje de prueba. Devuelve (¿todo bien?, explicación). Nunca muestra el token ni el chat."""
+    if not is_configured():
+        return False, ("No se envió: faltan los Secrets TELEGRAM_BOT_TOKEN y/o TELEGRAM_CHAT_ID "
+                       "(Settings → Secrets and variables → Actions → Secrets).")
+    try:
+        send(TEXTO_PRUEBA)
+    except RuntimeError as e:
+        error = str(e)
+        if "401" in error or "404" in error:
+            pista = "El token no es válido: revisá TELEGRAM_BOT_TOKEN."
+        elif "400" in error or "403" in error:
+            pista = ("Revisá TELEGRAM_CHAT_ID (@nombre_del_canal) y que el bot sea administrador "
+                     "del canal, con permiso para publicar.")
+        else:
+            pista = "Puede ser un problema de conexión: probá de nuevo en unos minutos."
+        return False, f"No se envió. {pista} ({error})"
+
+    # El error que no se nota: los avisos van a un lado y el botón de la web lleva a otro.
+    chat = os.environ["TELEGRAM_CHAT_ID"].strip()
+    boton = config.TELEGRAM_URL
+    if not boton:
+        return True, ("Enviado. Falta la Variable CORREDOR_TELEGRAM_URL: la web todavía no muestra "
+                      "el botón para suscribirse.")
+    distinto = chat.startswith("@") and boton.casefold() != f"https://t.me/{chat[1:]}".casefold()
+    if distinto or chat.isdigit():  # un número sin signo es un chat privado, no un canal
+        return False, (f"Enviado, PERO no es al canal del botón de la web ({boton}): quien se suscriba "
+                       "no va a recibir nada. TELEGRAM_CHAT_ID y CORREDOR_TELEGRAM_URL tienen que ser "
+                       "el mismo canal.")
+    return True, f"Enviado. Comprobá que el mensaje apareció en {boton}"
