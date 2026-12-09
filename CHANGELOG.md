@@ -3,6 +3,11 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Menos avisos de riesgo por viento
+- Telegram avisa el riesgo por viento **solo cuando sube** respecto de las últimas 6 horas. Ya no manda las bajadas (salen en el resumen de las 7:00) ni repite la misma subida cuando el viento va y viene.
+- Con los 24 días guardados: de unos 2,5 mensajes por día (máximo 7) a cerca de 1 (máximo 3), contando también los cambios de TABSA. Antes de cada suspensión que ya tenía aviso, lo sigue habiendo.
+- **Los cambios oficiales de TABSA se avisan siempre**, incluidas las reanudaciones. No cambia el modelo, la web ni los datos.
+
 ## Mandar el resumen a mano
 - La acción `probar-telegram` ahora deja elegir: **prueba** (como antes) o **resumen**, que manda al canal el estado del momento y la tarjeta. Lo ven los suscriptores. No cambia los avisos automáticos.
 

@@ -173,6 +173,10 @@ MODEL_MIN_POSITIVES = 8
 # Si el último dato tiene más de estas horas, se avisa que está desactualizado.
 STALE_AFTER_H = 2
 
+# Aviso de riesgo por viento: solo cuando SUBE respecto de lo visto en estas últimas horas. Evita que
+# un viento que va y viene alrededor del umbral mande un mensaje en cada subida y bajada.
+AVISO_RIESGO_MEMORIA_H = 6
+
 # Resumen diario por Telegram (hora local): sale con la primera lectura desde las 7:00. Si recién se
 # pudo leer TABSA después del mediodía, ese día no se manda (ya no sería "de la mañana").
 RESUMEN_DIARIO_DESDE_H = 7

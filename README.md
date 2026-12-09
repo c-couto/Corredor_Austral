@@ -58,7 +58,7 @@ Si TABSA ya publicó una suspensión, eso manda: la frase pasa a "Suspendido seg
 - **Plan Flota y "Dónde esperar":** espacios comerciales (ver el modelo de negocio).
 
 ### Telegram y WhatsApp
-- **Telegram:** el workflow avisa cuando TABSA cambia un estado (lo más valioso) y cuando cambia el nivel de riesgo, y manda un **resumen diario** cerca de las 7:00 (hora local). Se activa con los Secrets `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID` (crear el bot con @BotFather y agregarlo como administrador del canal). Sin ellos no envía nada.
+- **Telegram:** el workflow avisa cuando TABSA cambia un estado (lo más valioso) y cuando **sube** el riesgo por viento, y manda un **resumen diario** cerca de las 7:00 (hora local). Se activa con los Secrets `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID` (crear el bot con @BotFather y agregarlo como administrador del canal). Sin ellos no envía nada.
 - **WhatsApp:** botón "Compartir por WhatsApp" en la web, sin costo. Los avisos automáticos por WhatsApp necesitan la API de Meta (paga): fase 5.
 
 ### Configuración (GitHub → Settings → Secrets and variables → Actions)

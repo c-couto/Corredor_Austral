@@ -310,7 +310,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_tarjeta.set_defaults(fn=cmd_tarjeta)
     sub.add_parser("resumen", help="BETA: ver el resumen para Telegram / WhatsApp").set_defaults(fn=cmd_resumen)
 
-    s = sub.add_parser("notify", help="BETA: avisar por Telegram si cambió el riesgo")
+    s = sub.add_parser("notify", help="BETA: avisar por Telegram si cambió algo")
     s.add_argument("--force", action="store_true", help="enviar el resumen aunque no haya cambios")
     s.set_defaults(fn=cmd_notify)
 

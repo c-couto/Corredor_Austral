@@ -97,6 +97,21 @@ class AlertsTest(TempDataDir):
         add_run(NOW - timedelta(minutes=5), {"punta_delgada": 100})
         self.assertIn(("Primera Angostura", "bajo", "alto"), alerts.risk_changes(now=NOW))
 
+    def riesgo(self, *rafagas, cada=timedelta(minutes=30)):
+        """Corridas con esas ráfagas en Punta Delgada (la última, hace 5 min) -> avisos de la última."""
+        for i, g in enumerate(rafagas):
+            add_run(NOW - timedelta(minutes=5) - cada * (len(rafagas) - 1 - i), {"punta_delgada": g})
+        return alerts.risk_changes(now=NOW)
+
+    def test_las_bajadas_no_se_avisan(self):
+        self.assertEqual(self.riesgo(100, 30), [])
+
+    def test_viento_que_va_y_viene_no_repite_el_aviso(self):
+        self.assertEqual(self.riesgo(100, 30, 100), [])
+
+    def test_despues_de_horas_tranquilas_vuelve_a_avisar(self):
+        self.assertEqual(self.riesgo(100, *[30] * 14, 100), [("Primera Angostura", "bajo", "alto")])
+
     def test_sin_cambios_no_envia(self):
         add_run(NOW - timedelta(minutes=35), {"punta_delgada": 30})
         add_run(NOW - timedelta(minutes=5), {"punta_delgada": 32})

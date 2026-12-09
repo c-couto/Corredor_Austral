@@ -5,7 +5,8 @@ Además, una vez por día (con la primera lectura desde las 7:00) sale un resume
 Dos tipos de aviso:
   1. Oficial (lo más valioso): TABSA cambió el estado de un cruce o de una salida
      programada (sale de tabsa_cambios.csv).
-  2. Anticipo: el riesgo estimado por viento cambió de nivel (bajo/medio/alto).
+  2. Anticipo: el riesgo estimado por viento SUBIÓ de nivel (bajo/medio/alto) respecto de las
+     últimas horas. Las bajadas no se avisan: salen en el resumen diario.
 
 Solo se avisa lo que detectó la corrida recién hecha (últimos 20 minutos): así,
 si una recolección falla, no se repite un aviso viejo.
@@ -21,6 +22,7 @@ from .conditions import LEVEL_EMOJI, OFFICIAL_EMOJI, group_runs, is_normal, rout
 from .timeutil import parse_ts, to_local
 
 RECENT = timedelta(minutes=20)
+RANGO = {"bajo": 0, "medio": 1, "alto": 2}
 SALUDO = "☀️ Buenos días. Resumen diario de los cruces."
 
 
@@ -56,19 +58,33 @@ def official_changes(now: datetime | None = None) -> list[dict]:
     return [r for r in rows if r["ts_utc"] == last_ts and r["previous"]]  # sin "primera vez que se ve"
 
 
-def risk_changes(now: datetime | None = None) -> list[tuple[str, str | None, str | None]]:
-    """[(cruce, nivel anterior, nivel nuevo)] entre las dos últimas corridas de clima."""
+def risk_changes(now: datetime | None = None) -> list[tuple[str, str, str]]:
+    """[(cruce, nivel anterior, nivel nuevo)] cuando el riesgo SUBE en la última corrida de clima.
+
+    El "nivel" de una corrida es el más alto de las últimas AVISO_RIESGO_MEMORIA_H horas: subir se
+    avisa al momento, y para volver a avisar lo mismo tiene que haber pasado ese tiempo más tranquilo.
+    """
     now = now or datetime.now(timezone.utc)
     runs = group_runs(storage.read_rows(storage.WEATHER))
     models = model.load()
+    memoria = timedelta(hours=config.AVISO_RIESGO_MEMORIA_H)
     out = []
     for key, cfg in config.ROUTES.items():
         r_runs = [(ts, bp) for ts, bp in runs if any(p in bp for p in cfg["places"])]
         if len(r_runs) < 2 or now - parse_ts(r_runs[-1][0]) > RECENT:
             continue
-        new = model.level_for_prob(route_probability_at(key, r_runs[-1][1], models[key]))
-        old = model.level_for_prob(route_probability_at(key, r_runs[-2][1], models[key]))
-        if new != old:
+
+        def nivel(hasta: int) -> str | None:
+            fin = parse_ts(r_runs[hasta][0])
+            niveles = []
+            for ts, bp in reversed(r_runs[:hasta + 1]):
+                if fin - parse_ts(ts) > memoria:
+                    break
+                niveles.append(model.level_for_prob(route_probability_at(key, bp, models[key])))
+            return max((n for n in niveles if n), key=RANGO.get, default=None)
+
+        old, new = nivel(len(r_runs) - 2), nivel(len(r_runs) - 1)
+        if old and new and RANGO[new] > RANGO[old]:
             out.append((cfg["name"], old, new))
     return out
 
@@ -90,9 +106,9 @@ def change_message(official: list[dict], risk: list[tuple[str, str | None, str |
     if risk:
         if lines:
             lines.append("")
-        lines.append("🌬️ Cambio de riesgo por viento (estimado):")
+        lines.append("🌬️ Sube el riesgo por viento (estimado):")
         for name, old, new in risk:
-            lines.append(f"{LEVEL_EMOJI[new]} {name}: {old or 's/d'} → {new or 's/d'}")
+            lines.append(f"{LEVEL_EMOJI[new]} {name}: {old} → {new}")
     return "\n".join(lines) + "\n\n" + summary_text(snapshot())
 
 
