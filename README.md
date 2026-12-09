@@ -27,7 +27,7 @@ Todos los comandos:
 | `web` | Genera la web en `_site/index.html` |
 | `resumen` | Muestra el resumen que va a Telegram y WhatsApp |
 | `notify` | Avisa por Telegram si algo cambió (`--force`: manda el resumen igual) |
-| `prueba-telegram` | Manda un mensaje de prueba al canal. En GitHub: Actions → `probar-telegram` → Run workflow |
+| `prueba-telegram` | Manda un mensaje de prueba al canal. En GitHub: Actions → `probar-telegram` → Run workflow (eligiendo `resumen` manda el estado del momento con la tarjeta) |
 | `report` / `export datos.csv` | Últimos datos / todo en un CSV |
 | `status` / `event` / `crossing` | Carga manual (ver abajo) |
 

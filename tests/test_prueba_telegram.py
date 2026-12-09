@@ -65,5 +65,13 @@ class PruebaTelegram(unittest.TestCase):
         self.assertEqual(e.exception.code, 1)
 
 
+class AccionManual(unittest.TestCase):
+    def test_los_comandos_de_la_accion_existen(self):
+        texto = (config.ROOT / ".github" / "workflows" / "probar-telegram.yml").read_text(encoding="utf-8")
+        for comando in (["notify", "--force"], ["prueba-telegram"]):
+            self.assertIn("python3 -m corredor " + " ".join(comando), texto)
+            cli.build_parser().parse_args(comando)
+
+
 if __name__ == "__main__":
     unittest.main()

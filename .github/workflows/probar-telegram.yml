@@ -1,9 +1,18 @@
-# Manda un mensaje de prueba al canal de Telegram. Solo a mano: Actions → probar-telegram → Run workflow.
+# Manda al canal de Telegram un mensaje de prueba o el resumen del momento (con la tarjeta).
+# Solo a mano: Actions → probar-telegram → Run workflow → elegir qué mandar.
 # Ojo: el mensaje lo ven los suscriptores del canal.
 name: probar-telegram
 
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      que:
+        description: "Qué mandar al canal"
+        type: choice
+        options:
+          - prueba
+          - resumen
+        default: prueba
 
 permissions:
   contents: read
@@ -16,9 +25,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Mandar mensaje de prueba
+      - name: Mandar al canal
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           CORREDOR_TELEGRAM_URL: ${{ vars.CORREDOR_TELEGRAM_URL }}
-        run: python3 -m corredor prueba-telegram
+          CORREDOR_SITE_URL: ${{ vars.CORREDOR_SITE_URL }}
+          QUE: ${{ inputs.que }}
+        run: |
+          if [ "$QUE" = "resumen" ]; then
+            python3 -m corredor notify --force
+          else
+            python3 -m corredor prueba-telegram
+          fi

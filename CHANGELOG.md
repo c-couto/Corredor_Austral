@@ -3,6 +3,9 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Mandar el resumen a mano
+- La acción `probar-telegram` ahora deja elegir: **prueba** (como antes) o **resumen**, que manda al canal el estado del momento y la tarjeta. Lo ven los suscriptores. No cambia los avisos automáticos.
+
 ## Resumen diario por Telegram
 - Con la primera lectura desde las **7:00** (hora local; llega cerca de las 7:05) el canal recibe "☀️ Buenos días" con el estado de los tres cruces y la tarjeta, **aunque no haya cambios**.
 - Si en esa misma lectura hubo un cambio, va todo en un solo mensaje. Si TABSA no se pudo leer hasta pasado el mediodía, ese día no se manda.
