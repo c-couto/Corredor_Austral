@@ -3,6 +3,11 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Resumen diario por Telegram
+- Con la primera lectura desde las **7:00** (hora local; llega cerca de las 7:05) el canal recibe "☀️ Buenos días" con el estado de los tres cruces y la tarjeta, **aunque no haya cambios**.
+- Si en esa misma lectura hubo un cambio, va todo en un solo mensaje. Si TABSA no se pudo leer hasta pasado el mediodía, ese día no se manda.
+- No cambia los avisos por cambios, el modelo, los datos ni `collect.yml`.
+
 ## Mensaje de prueba de Telegram
 - Nueva acción manual **`probar-telegram`** (GitHub → Actions → Run workflow) y comando `python -m corredor prueba-telegram`: manda "🧪 Mensaje de prueba" al canal, **a la vista de los suscriptores**.
 - La corrida queda **en rojo** y explica qué revisar si faltan los Secrets, el token no sirve, el bot no puede publicar, o los avisos van a un lado distinto del canal del botón de la web.

@@ -1,5 +1,7 @@
 """Avisos: qué cambió en la última corrida y cómo comunicarlo.
 
+Además, una vez por día (con la primera lectura desde las 7:00) sale un resumen aunque no haya cambios.
+
 Dos tipos de aviso:
   1. Oficial (lo más valioso): TABSA cambió el estado de un cruce o de una salida
      programada (sale de tabsa_cambios.csv).
@@ -16,9 +18,30 @@ from datetime import datetime, timedelta, timezone
 from . import config, model, storage
 from .channels import telegram
 from .conditions import LEVEL_EMOJI, OFFICIAL_EMOJI, group_runs, is_normal, route_probability_at, snapshot, summary_text
-from .timeutil import parse_ts
+from .timeutil import parse_ts, to_local
 
 RECENT = timedelta(minutes=20)
+SALUDO = "☀️ Buenos días. Resumen diario de los cruces."
+
+
+def toca_resumen_diario(now: datetime | None = None) -> bool:
+    """¿La lectura recién hecha es la primera del día desde las 7:00 (hora local)?
+
+    Se deduce de lo ya guardado de TABSA: no hace falta anotar en ningún lado que se mandó.
+    """
+    now = now or datetime.now(timezone.utc)
+    rows = storage.read_rows(storage.TABSA_STATE)
+    if not rows:
+        return False
+    ultima = rows[-1]["ts_utc"]
+    local = to_local(parse_ts(ultima))
+    if now - parse_ts(ultima) > RECENT:
+        return False
+    if not config.RESUMEN_DIARIO_DESDE_H <= local.hour < config.RESUMEN_DIARIO_HASTA_H:
+        return False
+    anterior = next((r["ts_utc"] for r in reversed(rows) if r["ts_utc"] != ultima), None)
+    desde = local.replace(hour=config.RESUMEN_DIARIO_DESDE_H, minute=0, second=0, microsecond=0)
+    return anterior is None or parse_ts(anterior) < desde
 
 
 def official_changes(now: datetime | None = None) -> list[dict]:
@@ -74,11 +97,14 @@ def change_message(official: list[dict], risk: list[tuple[str, str | None, str |
 
 
 def notify(force: bool = False) -> str:
-    """Envía el aviso si hubo cambios (o siempre, con force). Devuelve qué hizo."""
+    """Envía el aviso si hubo cambios, o el resumen diario (o siempre, con force). Devuelve qué hizo."""
     official, risk = official_changes(), risk_changes()
-    if not (official or risk) and not force:
+    diario = toca_resumen_diario()
+    if not (official or risk or diario) and not force:
         return "Sin cambios: no se envía nada."
     text = change_message(official, risk) if (official or risk) else summary_text(snapshot())
+    if diario:  # si además hubo cambios, va todo en un solo mensaje
+        text = f"{SALUDO}\n\n{text}"
     sent = telegram.send(text)
     extra = _mandar_tarjeta() if sent else ""
     return ("Enviado por Telegram:\n" if sent else "No enviado (Telegram sin configurar). Mensaje:\n") + text + extra

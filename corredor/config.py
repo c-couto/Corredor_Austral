@@ -173,6 +173,11 @@ MODEL_MIN_POSITIVES = 8
 # Si el último dato tiene más de estas horas, se avisa que está desactualizado.
 STALE_AFTER_H = 2
 
+# Resumen diario por Telegram (hora local): sale con la primera lectura desde las 7:00. Si recién se
+# pudo leer TABSA después del mediodía, ese día no se manda (ya no sería "de la mañana").
+RESUMEN_DIARIO_DESDE_H = 7
+RESUMEN_DIARIO_HASTA_H = 12
+
 # Salud del sistema (corredor/salud.py y cartel "Datos atrasados" de la web).
 CLIMA_ATRASADO_MIN = 90        # clima más viejo que esto = problema / cartel en la web
 TABSA_SIN_LECTURA_MIN = 100    # ~3 corridas seguidas (cada 30 min) sin leer TABSA
