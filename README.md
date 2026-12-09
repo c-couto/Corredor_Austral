@@ -65,7 +65,7 @@ Si TABSA ya publicó una suspensión, eso manda: la frase pasa a "Suspendido seg
 |---|---|---|
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Secret | Avisos por Telegram |
 | `CORREDOR_MET_CONTACT` | Variable | Un mail o la web del proyecto. Pasa el clima a **MET Norway** (permite uso comercial). **Obligatorio antes de cobrar** |
-| `CORREDOR_SITE_URL`, `CORREDOR_TELEGRAM_URL` | Variable | Links en los mensajes y en la web, cuando estén publicados |
+| `CORREDOR_SITE_URL`, `CORREDOR_TELEGRAM_URL` (`@canal` o `https://t.me/canal`; el mismo canal de `TELEGRAM_CHAT_ID`) | Variable | Links en los mensajes y en la web, cuando estén publicados |
 | `CORREDOR_CONTACT_URL` | Variable | Contacto comercial: activa los botones del Plan Flota y "Dónde esperar" |
 
 ## Estructura del proyecto

@@ -185,7 +185,21 @@ TOKEN_CRON_VENCE = date(2027, 1, 5)   # vence el token que usa cron-job.org: REN
 #   CORREDOR_TELEGRAM_URL  link al canal de Telegram (botón "Seguir en Telegram")
 #   CORREDOR_CONTACT_URL   contacto comercial: Plan Flota y anunciantes (mailto:, wa.me/..., formulario)
 SITE_URL = os.environ.get("CORREDOR_SITE_URL", "").strip()
-TELEGRAM_URL = os.environ.get("CORREDOR_TELEGRAM_URL", "").strip()
+
+
+def enlace_telegram(valor: str) -> str:
+    """Acepta "@canal", "t.me/canal" o el enlace completo. Cualquier otra cosa se ignora (sin botón):
+    mejor no mostrarlo que mandar a la gente a un lugar equivocado."""
+    v = (valor or "").strip()
+    if v.startswith("@"):
+        v = "t.me/" + v[1:]
+    for prefijo in ("https://", "http://"):
+        v = v.removeprefix(prefijo)
+    nombre = v.removeprefix("t.me/")
+    return f"https://t.me/{nombre}" if v.startswith("t.me/") and nombre and " " not in nombre else ""
+
+
+TELEGRAM_URL = enlace_telegram(os.environ.get("CORREDOR_TELEGRAM_URL", ""))
 CONTACT_URL = os.environ.get("CORREDOR_CONTACT_URL", "").strip()
 
 # "Dónde esperar": negocios que pagan por aparecer cuando el riesgo es alto.
