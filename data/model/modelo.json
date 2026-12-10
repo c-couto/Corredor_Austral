@@ -1,6 +1,6 @@
 {
  "version": 1,
- "trained_utc": "2026-12-09T00:06:05Z",
+ "trained_utc": "2026-12-10T00:07:05Z",
  "features": [
   "rafaga_kmh",
   "viento_kmh",
@@ -14,11 +14,11 @@
    "bias": 0.0,
    "means": [],
    "stds": [],
-   "n_samples": 968,
+   "n_samples": 1018,
    "n_positive": 11,
    "n_events": 2,
-   "trained_utc": "2026-12-09T00:06:04Z",
-   "reason": "Regla base: hacen falta al menos 8 suspensiones distintas (temporales o zarpes cancelados) y 60 muestras (hay 2 y 968).",
+   "trained_utc": "2026-12-10T00:07:05Z",
+   "reason": "Regla base: hacen falta al menos 8 suspensiones distintas (temporales o zarpes cancelados) y 60 muestras (hay 2 y 1018).",
    "metrics": {},
    "route": "primera_angostura"
   },
@@ -28,10 +28,10 @@
    "bias": 0.0,
    "means": [],
    "stds": [],
-   "n_samples": 216,
+   "n_samples": 229,
    "n_positive": 45,
    "n_events": 11,
-   "trained_utc": "2026-12-09T00:06:05Z",
+   "trained_utc": "2026-12-10T00:07:05Z",
    "reason": "Regla base: todavía no hay datos nuevos para probar el modelo (el 20 % más reciente necesita al menos 2 suspensiones distintas; tiene 1).",
    "metrics": {},
    "route": "punta_arenas_porvenir"
@@ -42,11 +42,11 @@
    "bias": 0.0,
    "means": [],
    "stds": [],
-   "n_samples": 968,
+   "n_samples": 1018,
    "n_positive": 2,
    "n_events": 1,
-   "trained_utc": "2026-12-09T00:06:05Z",
-   "reason": "Regla base: hacen falta al menos 8 suspensiones distintas (temporales o zarpes cancelados) y 60 muestras (hay 1 y 968).",
+   "trained_utc": "2026-12-10T00:07:05Z",
+   "reason": "Regla base: hacen falta al menos 8 suspensiones distintas (temporales o zarpes cancelados) y 60 muestras (hay 1 y 1018).",
    "metrics": {},
    "route": "rio_verde"
   }
