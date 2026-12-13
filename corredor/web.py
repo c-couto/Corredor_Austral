@@ -696,7 +696,7 @@ def _business(snap: Snapshot) -> str:
   <ul class="checks">
     <li>Aviso por Telegram cuando cambia el estado de tu ruta (revisamos cada 30 minutos)</li>
     <li>Planificador de salidas para tus choferes</li>
-    <li>Informe mensual de demoras y horas perdidas</li>
+    <li>Informe mensual: suspensiones, horas sin servicio y zarpes cancelados</li>
   </ul>
   {flota_cta}
 </section>"""

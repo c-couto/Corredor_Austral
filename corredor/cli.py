@@ -18,6 +18,7 @@ TABSA, modelo, web y avisos:
   python -m corredor notify                   # avisa por Telegram si cambió algo
   python -m corredor notify --force           # manda el resumen igual (para probar)
   python -m corredor prueba-telegram          # manda un mensaje de prueba al canal
+  python -m corredor informe --mes 2026-11    # informe del mes (HTML para imprimir; --csv: planilla)
   python -m corredor salud                    # salud del sistema (TABSA, clima, errores, token)
 """
 
@@ -238,6 +239,19 @@ def cmd_prueba_telegram(args: argparse.Namespace) -> None:
         raise SystemExit(1)  # así la corrida de GitHub queda en rojo
 
 
+def cmd_informe(args: argparse.Namespace) -> None:
+    from . import informe
+    mes = args.mes or informe.mes_por_defecto()
+    try:
+        desde, hasta = informe.periodo_mes(mes)
+    except ValueError:
+        raise SystemExit(f"Mes no válido: {mes!r}. Usá AAAA-MM, por ejemplo 2026-11.") from None
+    inf = informe.calcular(desde, hasta)
+    print(informe.resumen_texto(inf))
+    for ruta in informe.guardar(inf, Path(args.out or f"informe-{mes}.html"), con_csv=args.csv):
+        print(f"Guardado: {ruta.resolve()}")
+
+
 def cmd_salud(args: argparse.Namespace) -> None:
     from . import salud
     print(salud.texto(salud.calcular()))
@@ -316,6 +330,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("prueba-telegram", help="mandar un mensaje de prueba al canal").set_defaults(
         fn=cmd_prueba_telegram)
+
+    s = sub.add_parser("informe", help="informe de un mes: suspensiones y zarpes cancelados (para empresas)")
+    s.add_argument("--mes", help="AAAA-MM (por defecto, el mes en curso)")
+    s.add_argument("--out", help="archivo HTML de salida (por defecto informe-AAAA-MM.html)")
+    s.add_argument("--csv", action="store_true", help="además, una planilla CSV con cada suspensión y zarpe")
+    s.set_defaults(fn=cmd_informe)
 
     s = sub.add_parser("salud", help="¿está recolectando bien? (solo lee; no cambia nada)")
     s.add_argument("--avisar", action="store_true",

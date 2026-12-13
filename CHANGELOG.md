@@ -3,6 +3,12 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Informe mensual para empresas
+- Nuevo comando `python -m corredor informe --mes 2026-11` (con `--csv` agrega una planilla): para cada cruce, cuántas suspensiones hubo, desde qué hora hasta cuál, cuánto duraron, qué ráfaga se midió, qué % del tiempo estuvo normal, y los zarpes de Punta Arenas ↔ Porvenir que no salieron (marcando los que se anotaron como "otra causa"). Sale como página lista para imprimir o guardar como PDF.
+- Dice cuántas lecturas hay de las esperadas y en qué tramos **no hay datos**, y aclara que es un registro de lo que TABSA publicó (±30 minutos), no un documento oficial.
+- La web prometía un "informe mensual de demoras y horas perdidas": no podemos medir demoras de camiones, así que ahora dice lo que sí entrega.
+- Solo lee los datos; no cambia el modelo, los avisos ni los datos guardados.
+
 ## Menos avisos de riesgo por viento
 - Telegram avisa el riesgo por viento **solo cuando sube** respecto de las últimas 6 horas. Ya no manda las bajadas (salen en el resumen de las 7:00) ni repite la misma subida cuando el viento va y viene.
 - Con los 24 días guardados: los avisos de viento bajan de 60 a 23. Sumando los cambios de TABSA, el total pasa de unos 3 mensajes por día (máximo 13) a 1,7 (máximo 10, el temporal del 24/11). Las suspensiones y cancelaciones que antes tenían una subida avisada en las 24 h previas la siguen teniendo.

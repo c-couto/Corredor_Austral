@@ -26,6 +26,7 @@ Todos los comandos:
 | `train` | Entrena el modelo de riesgo con los datos guardados (`--if-stale`: solo si no se entrenó hoy) |
 | `web` | Genera la web en `_site/index.html` |
 | `resumen` | Muestra el resumen que va a Telegram y WhatsApp |
+| `informe` | Informe de un mes (`--mes 2026-11`): suspensiones, horas sin servicio y zarpes cancelados. HTML para imprimir; `--csv` agrega una planilla |
 | `notify` | Avisa por Telegram si algo cambió (`--force`: manda el resumen igual) |
 | `prueba-telegram` | Manda un mensaje de prueba al canal. En GitHub: Actions → `probar-telegram` → Run workflow (eligiendo `resumen` manda el estado del momento con la tarjeta) |
 | `report` / `export datos.csv` | Últimos datos / todo en un CSV |
