@@ -9,6 +9,10 @@ Qué hace
   - Entrena con eso un modelo "sombra" y lo compara con la regla base y con el MISMO modelo sin los datos
     nuevos, en datos que no usó para aprender. Solo informa si mejora.
 
+  - Aparte, para Punta Arenas ↔ Porvenir: ¿sirve una ola ESTIMADA con el viento y los km de mar abierto que
+    recorre (la costa sale de OpenStreetMap, scripts/calcular_fetch.py)? Open-Meteo no mide olas en el
+    interior del Estrecho; la oficial de la Capitanía para operar en la rampa de Punta Arenas es 1 m.
+
   - Aparte, para Punta Arenas ↔ Porvenir: ¿sirve saber que el zarpe anterior del mismo día ya se canceló?
     Solo usa lo que se sabía en el momento de cada lectura (nunca información posterior). Aunque sirviera,
     ayudaría únicamente con pocas horas de anticipación, no a 24 h.
@@ -253,7 +257,12 @@ def muestras_previo(zarpes: Zarpes | None = None) -> list[tuple[datetime, list[f
 
 def comparar_previo(zarpes: Zarpes | None = None, eventos: int | None = None) -> dict:
     """Mismo modelo con y sin el dato, en el 20 % más reciente. Mismas protecciones que el modelo real."""
-    datos = muestras_previo(zarpes)
+    return _comparar_un_dato(muestras_previo(zarpes), eventos)
+
+
+def _comparar_un_dato(datos: list, eventos: int | None = None) -> dict:
+    """Punta Arenas ↔ Porvenir: el modelo de siempre (4 datos) contra el mismo con UN dato más (el último de
+    cada muestra), en el 20 % más reciente. Mismas protecciones que el modelo real."""
     n = len(datos)
     ev = model.events_for(RUTA_ZARPES) if eventos is None else eventos
     res = {"muestras": n, "temporales": ev}
@@ -306,6 +315,71 @@ def conteo_previo(zarpes: Zarpes | None = None) -> dict:
             if caida:
                 res["horas_aviso"].append((caida - visto).total_seconds() / 3600)
     return res
+
+
+# ------------------------------------------------------------------ oleaje estimado (Porvenir)
+
+# km de mar abierto que recorre el viento hasta el punto medio del cruce Punta Arenas ↔ Porvenir, según de dónde
+# sopla (grados, 0 = viene del norte). Salen de la costa de OpenStreetMap con scripts/calcular_fetch.py
+# (rayos desde -53,2129 / -70,6508, promedio de ±11° por dirección, tope 150 km).
+FETCH_KM: dict[float, float] = {
+    0.0: 44.1, 22.5: 53.5, 45.0: 23.8, 67.5: 15.6, 90.0: 13.1, 112.5: 13.6, 135.0: 28.2, 157.5: 76.9,
+    180.0: 55.8, 202.5: 61.3, 225.0: 30.9, 247.5: 21.1, 270.0: 19.2, 292.5: 17.2, 315.0: 20.3, 337.5: 30.6,
+}
+G = 9.81
+DATO_OLA = "ola_estimada_m"
+
+
+def fetch_km(dir_deg: float) -> float:
+    """Fetch (km) para un viento que viene de `dir_deg`, interpolando entre las dos direcciones vecinas."""
+    d = dir_deg % 360
+    a = int(d // 22.5) * 22.5
+    f = (d - a) / 22.5
+    return FETCH_KM[a] * (1 - f) + FETCH_KM[(a + 22.5) % 360] * f
+
+
+def ola_estimada_m(viento_kmh: float, dir_deg: float | None) -> float:
+    """Altura aproximada de la ola (m) levantada por el viento sobre un mar de largo limitado (fórmula de
+    fetch limitado del Shore Protection Manual, con tope de mar totalmente desarrollado). Es una ESTIMACIÓN
+    gruesa, no una medición: no sabe de profundidad, corrientes ni de olas que vienen de afuera."""
+    u = max(viento_kmh / 3.6, 0.1)
+    f = (fetch_km(dir_deg) if dir_deg is not None else sum(FETCH_KM.values()) / len(FETCH_KM)) * 1000
+    return min(0.0016 * u * math.sqrt(f / G), 0.243 * u * u / G)
+
+
+def muestras_ola() -> list[tuple[datetime, list[float], int]]:
+    """Las lecturas del modelo real de Porvenir + la ola estimada con el viento (y su dirección) de esa lectura."""
+    out = []
+    for ts, x, y in model.samples_for(RUTA_ZARPES):
+        dir_deg = None if (x[2] == 0 and x[3] == 0) else (math.degrees(math.atan2(x[2], x[3])) + 360) % 360
+        out.append((ts, x + [ola_estimada_m(x[1], dir_deg)], y))
+    return sorted(out, key=lambda s: s[0])
+
+
+def comparar_ola(eventos: int | None = None) -> dict:
+    return _comparar_un_dato(muestras_ola(), eventos)
+
+
+def texto_ola() -> list[str]:
+    datos = muestras_ola()
+    c = comparar_ola()
+    L = ["■ Punta Arenas ↔ Porvenir · dato nuevo: ola ESTIMADA con el viento y el largo de mar abierto (no medida)",
+         f"  Muestras: {c['muestras']} · suspensiones distintas: {c['temporales']}",
+         f"  Veredicto: {c['veredicto']}"]
+    if "brier_sombra" in c:
+        L.append(f"  Error (Brier) en datos nuevos: regla base {c['brier_regla_base']:.3f} · sin el dato "
+                 f"{c['brier_mismo_modelo_sin_datos_nuevos']:.3f} · con el dato {c['brier_sombra']:.3f}")
+    sus = [x[-1] for _, x, y in datos if y]
+    nor = [x[-1] for _, x, y in datos if not y]
+    if sus and nor:
+        ys = [y for _, _, y in datos]
+        L.append("  Pista (no es una conclusión; la ola sale del viento, así que avisa lo mismo que la ráfaga):")
+        L.append(f"    ola estimada con el cruce suspendido: promedio {sum(sus) / len(sus):.2f} m, máx. {max(sus):.2f} m"
+                 f" · normal: promedio {sum(nor) / len(nor):.2f} m, máx. {max(nor):.2f} m")
+        L.append(f"    AUC (1 = separa perfecto): ráfaga {model.auc([x[0] for _, x, _ in datos], ys):.3f}"
+                 f" · ola estimada {model.auc([x[-1] for _, x, _ in datos], ys):.3f}")
+    L.append("")
+    return L
 
 
 # ------------------------------------------------------------------ ¿máximo o promedio de las dos orillas?
@@ -424,6 +498,7 @@ def texto(rutas: list[str] | None = None) -> str:
         L.append("")
     if rutas is None or RUTA_ZARPES in rutas:
         L += texto_previo()
+        L += texto_ola()
         L += texto_agregado()
     L.append("Con pocas suspensiones cualquier diferencia puede ser casualidad: no sacar conclusiones antes de tener 8.")
     return "\n".join(L)

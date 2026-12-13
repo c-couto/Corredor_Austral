@@ -3,6 +3,11 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Ola estimada en sombra (Punta Arenas ↔ Porvenir)
+- Open-Meteo no mide olas en el interior del Estrecho (devuelve vacío en Punta Arenas y Porvenir), así que se **estima** con el viento medio y los km de mar abierto que recorre según de dónde sopla. Esos km salen de la costa de OpenStreetMap con el nuevo `scripts/calcular_fetch.py` (de 13 km con viento del este a 77 km del sudsudeste).
+- Entra al informe de `python -m corredor.sombra` (y de `corredor.evaluacion`): se compara el modelo con y sin la ola, con las mismas protecciones de siempre. **Solo informa**: no se muestra, no cambia ninguna predicción, no escribe datos.
+- Primera mirada (no es una conclusión): con el cruce suspendido la ola estimada promedia 0,80 m contra 0,48 m en normal, pero separa algo peor que la ráfaga sola (AUC 0,934 contra 0,953). Todavía no hay suficientes datos nuevos para decidir.
+
 ## Mensaje de Telegram más ordenado
 - El resumen ahora muestra un bloque por cruce, con viñetas (estado de TABSA, qué se espera, ráfagas y probabilidad de suspensión), una línea en blanco y después "Próximas 24 h". Antes iba todo junto en dos líneas separadas con puntos medios.
 - Punta Arenas ↔ Porvenir pone la próxima salida como primera viñeta. Los textos y los números no cambian; solo el orden. Vale para el resumen de las 7:00, los avisos de cambio y `python -m corredor resumen`. WhatsApp y la tarjeta no se tocan.
