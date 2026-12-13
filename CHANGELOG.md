@@ -3,6 +3,12 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Web en computadora: diseño de pantalla completa, estilo neón
+- En pantallas de más de 1024 px la web usa todo el ancho (hasta 1400 px, y 1560 px en pantallas grandes) en vez de una columna angosta.
+- Fondo oscuro con brillos violeta y turquesa, tarjetas con borde luminoso del color del estado (verde, amarillo o rojo), medidores y números mucho más grandes, encabezado con reloj y clima grandes.
+- Los tres cruces tienen la misma altura y estructura; las secciones de abajo (planificador, camión, zarpes, historial, "Cómo nos fue") van en dos columnas.
+- El celular no cambia. Solo CSS: no cambia ningún dato ni el modelo.
+
 ## Web: planificador más corto cuando todo está tranquilo
 - Si en las próximas horas el riesgo es bajo (menos de 20 %), el planificador "¿A qué hora salgo?" muestra una frase ("Todo tranquilo… no pasa de X %") y la grilla hora por hora queda plegada en "Ver todas las horas".
 - Si hay riesgo medio o alto, sigue como antes: mejor salida y grilla abierta.
