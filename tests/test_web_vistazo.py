@@ -51,7 +51,7 @@ class Vistazo(TempDataDir):
     def test_pantalla_grande_en_columnas_y_celular_en_una(self):
         add_run(NOW - timedelta(minutes=5), TODOS, "NORMAL")
         html, _ = pagina()
-        self.assertIn('<div class="cruces">', html)
+        self.assertIn('<div class="cruces" id="cruces">', html)
         self.assertIn("@media (min-width:1024px)", html)
         self.assertIn("grid-template-columns:repeat(3,minmax(0,1fr))", html)
 

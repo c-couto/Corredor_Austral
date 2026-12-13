@@ -3,6 +3,13 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Web más ordenada y con los colores de la bandera (azul y naranja fluor)
+- **Menos para leer de un golpe**: barra fija arriba con atajos (Cruces, Salir, Camión, Zarpes, Historial, Cómo nos fue, Método). Al tocar un atajo baja a la sección y la abre. El atajo de la sección en pantalla se marca en naranja.
+- **Secciones plegables** (botón + / –): abiertas "¿A qué hora salgo?" y "Próximos zarpes"; cerradas Camión, Historial, Cómo nos fue, Método y Plan Flota. Todo el contenido sigue ahí, solo que a un toque.
+- **Colores**: se fue el violeta; ahora azul eléctrico y naranja fluor (los de la bandera de Tierra del Fuego), con brillo neón en reloj, títulos, botones y la barra de atajos. Verde / amarillo / rojo se mantienen solo para el estado de los cruces.
+- Solo presentación (`corredor/web.py`): no cambia ningún dato ni el modelo. Prueba nueva: `tests/test_web_estetica.py`.
+
+
 ## La web se puede instalar como app en el celular
 - Android/Chrome: aparece el botón "Instalar la app" abajo de todo. iPhone: se muestra la indicación "Compartir → Agregar a inicio". Queda un ícono propio y se abre sin la barra del navegador.
 - **Sin señal** (algo común en la ruta), la app muestra la última copia que se cargó y avisa arriba: "Sin conexión… puede estar vieja". Con señal, siempre intenta primero los datos nuevos.
