@@ -10520,3 +10520,12 @@ ts_utc,place,temp_c,wind_kmh,gust_kmh,wind_dir_deg,precip_mm,forecast_gust_max_2
 2026-12-13T10:35:30Z,punta_arenas,12.3,8.9,19.1,43.0,0.0,56.5,open-meteo
 2026-12-13T10:35:30Z,rio_verde,13.8,8.8,20.9,345.0,0.0,58.7,open-meteo
 2026-12-13T10:35:30Z,bahia_azul_rampa,12.5,21.5,35.6,31.0,0.0,58.7,open-meteo
+2026-12-13T11:05:30Z,rio_grande,10.8,14.4,27.7,24.0,0.0,43.2,open-meteo
+2026-12-13T11:05:30Z,ushuaia,10.3,11.7,32.0,3.0,0.0,51.5,open-meteo
+2026-12-13T11:05:30Z,san_sebastian,11.3,15.7,33.5,27.0,0.0,53.3,open-meteo
+2026-12-13T11:05:30Z,punta_delgada,12.9,22.5,37.4,23.0,0.0,56.5,open-meteo
+2026-12-13T11:05:30Z,bahia_azul,12.8,22.5,37.4,23.0,0.0,56.5,open-meteo
+2026-12-13T11:05:30Z,porvenir,11.4,20.6,37.1,45.0,0.4,41.8,open-meteo
+2026-12-13T11:05:30Z,punta_arenas,12.9,9.2,21.6,39.0,0.0,56.5,open-meteo
+2026-12-13T11:05:30Z,rio_verde,14.5,11.2,24.1,311.0,0.0,58.7,open-meteo
+2026-12-13T11:05:30Z,bahia_azul_rampa,13.1,22.9,38.5,27.0,0.0,58.7,open-meteo
