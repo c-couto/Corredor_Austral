@@ -28,8 +28,8 @@ class MensajesProximoZarpe(TempDataDir):
     def test_texto_corto_telegram(self):
         snap, pap, del_zarpe, ahora = self._datos()
         texto = conditions.summary_text(snap)
-        self.assertIn(f"prob. de suspensión {del_zarpe}", texto)
-        self.assertNotIn(f"prob. de suspensión {ahora}", texto.split("Porvenir")[1].split("Río Verde")[0])
+        self.assertIn(f"Probabilidad de suspensión: {del_zarpe}", texto)
+        self.assertNotIn(f"Probabilidad de suspensión: {ahora}", texto.split("Porvenir")[1].split("Río Verde")[0])
 
     def test_whatsapp(self):
         snap, pap, del_zarpe, _ = self._datos()

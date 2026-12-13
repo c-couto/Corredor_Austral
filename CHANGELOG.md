@@ -3,6 +3,10 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Mensaje de Telegram más ordenado
+- El resumen ahora muestra un bloque por cruce, con viñetas (estado de TABSA, qué se espera, ráfagas y probabilidad de suspensión), una línea en blanco y después "Próximas 24 h". Antes iba todo junto en dos líneas separadas con puntos medios.
+- Punta Arenas ↔ Porvenir pone la próxima salida como primera viñeta. Los textos y los números no cambian; solo el orden. Vale para el resumen de las 7:00, los avisos de cambio y `python -m corredor resumen`. WhatsApp y la tarjeta no se tocan.
+
 ## Informe mensual para empresas
 - Nuevo comando `python -m corredor informe --mes 2026-11` (con `--csv` agrega una planilla): para cada cruce, cuántas suspensiones hubo, desde qué hora hasta cuál, cuánto duraron, qué ráfaga se midió, qué % del tiempo estuvo normal, y los zarpes de Punta Arenas ↔ Porvenir que no salieron (marcando los que se anotaron como "otra causa"). Sale como página lista para imprimir o guardar como PDF.
 - Dice cuántas lecturas hay de las esperadas y en qué tramos **no hay datos**, y aclara que es un registro de lo que TABSA publicó (±30 minutos), no un documento oficial.
