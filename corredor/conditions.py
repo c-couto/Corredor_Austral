@@ -506,7 +506,7 @@ def fmt_duration(d: timedelta) -> str:
 
 
 def summary_text(snap: Snapshot) -> str:
-    """Resumen corto para Telegram y WhatsApp."""
+    """Resumen para Telegram: un bloque por cruce, con viñetas, y una línea en blanco entre bloques."""
     head = "Corredor Austral (BETA)"
     if snap.latest:
         head += f" · {fmt_local(snap.latest)} (UTC-3)"
@@ -514,27 +514,35 @@ def summary_text(snap: Snapshot) -> str:
     for r in snap.routes:
         status, off = snap.official_for(r)
         emoji = OFFICIAL_EMOJI[is_normal(status)] if status else LEVEL_EMOJI[r.level]
-        lines.append(f"{emoji} {r.name} · {off}")
+        if config.ROUTES[r.key].get("scheduled"):      # el estado de la próxima salida va como primera viñeta
+            lines += [f"{emoji} {r.name}", f"• {off}"]
+        else:
+            lines.append(f"{emoji} {r.name}: {off}")
         if r.gust_kmh is not None:
             p, proximo = prob_mostrada(snap, r)
-            lines.append(f"   {VERDICT[r.level]} · ráfagas {r.gust_kmh:.0f} km/h · "
-                         f"prob. de suspensión {pct(p)}")
+            lines += [f"• {VERDICT[r.level]}", f"• Ráfagas {r.gust_kmh:.0f} km/h",
+                      f"• Probabilidad de suspensión: {pct(p)}"]
         else:
-            lines.append("   Sin datos de viento")
+            lines.append("• Sin datos de viento")
+        lines.append("")
         windows = closure_windows(r, "medio", 24)
         if windows:
             first, last, worst = windows[0]
             what = "probable suspensión" if worst == "alto" else "puede suspenderse"
-            lines.append(f"   Próximas 24 h: {what} entre {fmt_local(first.t, '%H:%M')} y "
+            lines.append(f"Próximas 24 h: {what} entre {fmt_local(first.t, '%H:%M')} y "
                          f"{fmt_local(last.t + timedelta(hours=1), '%H:%M')}")
         elif r.hours:
-            lines.append("   Próximas 24 h: sin riesgo relevante de suspensión")
+            lines.append("Próximas 24 h: sin riesgo relevante de suspensión")
         if r.key == "punta_arenas_porvenir":
-            lines += [f"   {texto_aviso_zarpe(snap, a)}" for a in avisos_zarpe_anterior(snap)]
+            lines += [texto_aviso_zarpe(snap, a) for a in avisos_zarpe_anterior(snap)]
+        lines.append("")
     if snap.is_stale():
-        lines += ["", "⚠️ Datos desactualizados."]
-    lines += ["", "La probabilidad de suspensión es una estimación por viento. Estado oficial:",
+        lines += ["⚠️ Datos desactualizados.", ""]
+    lines += ["La probabilidad de suspensión es una estimación por viento. Estado oficial:",
               config.OFFICIAL_URL]
     if config.SITE_URL:
         lines.append(f"Más info: {config.SITE_URL}")
-    return "\n".join(lines)
+    texto = "\n".join(lines)
+    while "\n\n\n" in texto:          # sin pronóstico no hay línea "Próximas 24 h": no dejar blancos de más
+        texto = texto.replace("\n\n\n", "\n\n")
+    return texto
