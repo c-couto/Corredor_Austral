@@ -317,6 +317,27 @@ def _closed_phrase(snap: Snapshot, st: RouteStatus, status: str) -> str:
             f'<small>(hace <span data-ago="{format_ts(ep.start)}">{fmt_duration(snap.now - ep.start)}</span>)</small>')
 
 
+def _vistazo(snap: Snapshot) -> str:
+    """Los tres cruces de un vistazo, arriba de todo: color, estado y probabilidad. Cada uno lleva a su tarjeta."""
+    items = []
+    for st in snap.routes:
+        lvl, _ = verdict(snap, st)
+        status, _ = snap.official_for(st)
+        cerrado = bool(status) and is_normal(status) is False
+        if cerrado:
+            estado, detalle = status.capitalize(), "Según TABSA"
+        else:
+            estado = "Normal" if status else {"bajo": "Sin riesgo", "medio": "Riesgo medio", "alto": "Riesgo alto"}.get(lvl, "Sin datos")
+            p, _ = prob_mostrada(snap, st)
+            detalle = f"Probabilidad de suspensión {pct(p)}" if p is not None else "Sin datos de viento"
+            nxt = snap.next_sailing() if config.ROUTES[st.key].get("scheduled") else None
+            if nxt:
+                detalle = f"Próx. zarpe {nxt.departure} · " + detalle
+        items.append(f'<a class="v-{lvl}" href="#cruce-{st.key}"><i></i><span><b>{escape(st.name)}</b>'
+                     f'<em>{escape(estado)}</em><small>{escape(detalle)}</small></span></a>')
+    return '<nav class="vistazo" aria-label="Estado de los cruces de un vistazo">' + "".join(items) + "</nav>"
+
+
 def _route_card(snap: Snapshot, st: RouteStatus) -> str:
     lvl, phrase = verdict(snap, st)
     status, _ = snap.official_for(st)
@@ -325,7 +346,7 @@ def _route_card(snap: Snapshot, st: RouteStatus) -> str:
     # suspensión": se dice desde cuándo, y el gráfico y las ventanas muestran cuándo baja el viento.
     line = _closed_phrase(snap, st, status) if closed else escape(phrase)
     return f"""
-<article class="card route lvl-{lvl}">
+<article class="card route lvl-{lvl}" id="cruce-{st.key}">
   <header>
     <div><h2>{escape(st.name)}</h2><p class="muted small">{escape(st.detail)}</p>{"" if closed else _official(snap, st)}</div>
     {"" if closed else _gauge_de(snap, st)}
@@ -738,6 +759,23 @@ h1{font-size:1.4rem;margin:0;letter-spacing:-.01em;line-height:1.15}h2{font-size
 .alert{background:var(--mid-bg);color:var(--mid);border-radius:12px;padding:10px 12px;font-weight:600;margin:12px 0}
 .info{display:flex;gap:10px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:12px;padding:10px 12px;font-size:.84rem;margin:12px 0;box-shadow:var(--shadow)}
 .info b{color:var(--brand)}
+html{scroll-behavior:smooth}.route{scroll-margin-top:12px}
+.vistazo{display:grid;gap:8px;margin:12px 0}
+.vistazo a{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--nd);border-radius:12px;padding:10px 14px;color:var(--fg);text-decoration:none;box-shadow:var(--shadow)}
+.vistazo a:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.vistazo i{width:14px;height:14px;border-radius:50%;background:var(--nd);flex:none}
+.vistazo span{display:flex;flex-direction:column;min-width:0}.vistazo b{font-size:.95rem}
+.vistazo em{font-style:normal;font-size:1.25rem;font-weight:750;line-height:1.2}.vistazo small{font-size:.76rem;color:var(--muted)}
+.vistazo .v-bajo{border-left-color:var(--ok)}.vistazo .v-bajo em{color:var(--ok)}.vistazo .v-bajo i{background:var(--ok)}
+.vistazo .v-medio{border-left-color:var(--mid)}.vistazo .v-medio em{color:var(--mid)}.vistazo .v-medio i{background:var(--mid)}
+.vistazo .v-alto{border-left-color:var(--hi)}.vistazo .v-alto em{color:var(--hi)}.vistazo .v-alto i{background:var(--hi)}
+@media (min-width:700px){.vistazo{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:1040px){
+  main{max-width:1120px}.hero .in{max-width:1120px}
+  .wrap>*:not(.cruces):not(.vistazo){max-width:760px;margin-left:auto;margin-right:auto}
+  .cruces{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}.cruces .card{margin:12px 0}
+  main>.card,main>section,main>p,main>p.muted.small,main>.actions,main>footer{max-width:760px;margin-left:auto;margin-right:auto}
+}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;box-shadow:var(--shadow)}
 .card.glow{border-color:var(--mid);box-shadow:0 0 0 3px var(--mid-bg)}
 .route{border-top:4px solid var(--nd)}.lvl-bajo{border-top-color:var(--ok)}.lvl-medio{border-top-color:var(--mid)}.lvl-alto{border-top-color:var(--hi)}
@@ -966,7 +1004,7 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -
     weather_credit = ('<a href="https://www.met.no/" rel="noopener">MET Norway</a> (CC BY 4.0)'
                       if (snap.forecast_source or config.WEATHER_SOURCE).startswith("met")
                       else '<a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a>')
-    cards = "".join(_route_card(snap, r) for r in snap.routes)
+    cards = '<div class="cruces">' + "".join(_route_card(snap, r) for r in snap.routes) + "</div>"
     # la imagen para compartir (tarjeta.jpg) solo se ofrece si de verdad se generó junto a la página
     img = ('<a class="btn" id="btn-img" href="tarjeta.jpg" download="corredor-austral.jpg">'
            'Descargar imagen para compartir</a>' if tarjeta else "")
@@ -995,6 +1033,7 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -
 <main>
 <div class="wrap">
   {stale}
+  {_vistazo(snap)}
   {_avisos_telegram()}
   {_envivo(snap)}
   <div class="info"><span aria-hidden="true">ℹ️</span><div>El <b>%</b> es la <b>probabilidad de que TABSA suspenda el

@@ -3,6 +3,11 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Web: los tres cruces de un vistazo y mejor en pantalla grande
+- Arriba de todo hay un panel con los tres cruces: color, estado (Normal / Suspendido) y probabilidad de suspensión, con el próximo zarpe en Punta Arenas ↔ Porvenir. Al tocar uno baja a su tarjeta. Antes había que bajar por toda la primera tarjeta para ver los otros dos.
+- En computadora (más de 1040 px) los tres cruces van lado a lado en vez de una columna angosta con el resto de la pantalla vacía. En el celular no cambia el orden ni el tamaño.
+- Los números salen de los mismos cálculos que el resto de la web. No cambia el modelo ni los datos.
+
 ## Ola estimada en sombra (Punta Arenas ↔ Porvenir)
 - Open-Meteo no mide olas en el interior del Estrecho (devuelve vacío en Punta Arenas y Porvenir), así que se **estima** con el viento medio y los km de mar abierto que recorre según de dónde sopla. Esos km salen de la costa de OpenStreetMap con el nuevo `scripts/calcular_fetch.py` (de 13 km con viento del este a 77 km del sudsudeste).
 - Entra al informe de `python -m corredor.sombra` (y de `corredor.evaluacion`): se compara el modelo con y sin la ola, con las mismas protecciones de siempre. **Solo informa**: no se muestra, no cambia ninguna predicción, no escribe datos.
