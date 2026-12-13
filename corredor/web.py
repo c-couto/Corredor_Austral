@@ -397,7 +397,7 @@ def _planner(snap: Snapshot) -> str:
                       for i, (n, _) in enumerate(config.PLANNER_ORIGINS))
     return f"""
 <section class="card" id="planificador">
-  <h2>¿A qué hora salgo?</h2>
+  <details class="sec" open><summary><h2>¿A qué hora salgo?</h2></summary>
   <p class="muted small">Elegí desde dónde salís: te mostramos la probabilidad de que {escape(st.name)}
   esté suspendido a la hora en que llegarías.</p>
   <div class="seg" role="group" aria-label="Origen">{buttons}</div>
@@ -406,6 +406,7 @@ def _planner(snap: Snapshot) -> str:
   <ol id="plan-grid" class="plan"></ol></details>
   <noscript><p class="small">Activá JavaScript para usar el planificador.</p></noscript>
   <script type="application/json" id="plan-data">{json.dumps(data)}</script>
+  </details>
 </section>"""
 
 
@@ -459,7 +460,7 @@ def _camion(snap: Snapshot) -> str:
     }
     return f"""
 <section class="card" id="camion">
-  <h2>Camión desde {escape(config.TRUCK_ORIGIN)} <span class="beta">BETA</span></h2>
+  <details class="sec"><summary><h2>Camión desde {escape(config.TRUCK_ORIGIN)} <span class="beta">BETA</span></h2></summary>
   <p class="muted small">Si un camión sale de {escape(config.TRUCK_ORIGIN)}, ¿llega a tiempo para cruzar {escape(st.name)}?
   Te decimos la probabilidad de que el cruce esté funcionando cuando llegue a Punta Delgada.</p>
   <div class="cam-form">
@@ -471,6 +472,7 @@ def _camion(snap: Snapshot) -> str:
   <div id="cam-res" class="best" role="status"></div>
   <script type="application/json" id="camion-data">{json.dumps(data)}</script>
   <script>{CAMION_JS % {"fn": CAMION_JS_FN}}</script>
+  </details>
 </section>"""
 
 
@@ -488,12 +490,13 @@ def _sailings(snap: Snapshot) -> str:
                f'<td><span class="off off-bad"><i></i>{escape(s.status)}</span></td>') +
             f'<td><span class="pill b-{_lvl(s.p)}">{pct(s.p)}</span></td></tr>')
     return f"""
-<section class="card">
-  <h2>Próximos zarpes Punta Arenas ↔ Porvenir</h2>
+<section class="card" id="zarpes">
+  <details class="sec" open><summary><h2>Próximos zarpes Punta Arenas ↔ Porvenir</h2></summary>
   <table><thead><tr><th>Zarpe</th><th>Sentido</th><th>TABSA</th><th>Prob. susp.</th></tr></thead>
   <tbody>{"".join(rows)}</tbody></table>
   <p class="muted small">✓ = TABSA lo informa normal. "Prob. susp.": nuestra estimación de que ese zarpe se
   suspenda por viento.</p>
+  </details>
 </section>"""
 
 
@@ -565,11 +568,12 @@ def _history(snap: Snapshot) -> str:
         heat = (f'<div class="progress"><span style="width:{min(100, round(snap.tabsa_days / 7 * 100))}%"></span></div>'
                 f'<p class="muted small">Construyendo el historial que TABSA no guarda: {snap.tabsa_days} de 7 días.</p>')
     return f"""
-<section class="card">
-  <h2>Historial</h2>
+<section class="card" id="historial">
+  <details class="sec"><summary><h2>Historial</h2></summary>
   {_operation(snap)}
   {episodes}
   {heat}
+  </details>
 </section>"""
 
 
@@ -642,8 +646,8 @@ def _como_nos_fue(res: list, now: datetime) -> str:
   <div class="tscroll"><table class="nf"><thead><tr><th>Día</th><th>TABSA suspendió</th><th>3 h</th><th>12 h</th><th>24 h</th></tr></thead>
   <tbody>{"".join(dias_rows)}</tbody></table></div></details>""")
     return f"""
-<section class="card">
-  <h2>Cómo nos fue</h2>
+<section class="card" id="como-nos-fue">
+  <details class="sec"><summary><h2>Cómo nos fue</h2></summary>
   <p class="small">Lo que predijimos <b>con anticipación</b>, guardado antes de cada hora, contra lo que
   después hizo TABSA. Llevamos {dias} día{"s" if dias != 1 else ""} midiendo (desde el {primero.strftime("%d/%m")}):
   todavía son pocos casos y puede cambiar mucho. Mostramos también los errores.</p>
@@ -652,6 +656,7 @@ def _como_nos_fue(res: list, now: datetime) -> str:
   <b>Falsa alarma</b>: dijimos 50 % o más y TABSA no suspendió. <b>"Sigue igual"</b>: decir que el cruce
   va a estar como estaba al hacer la predicción; si no le ganamos, el modelo no aporta. Cada hora (o zarpe)
   cuenta como un caso, así que un temporal largo suma varios.</p>
+  </details>
 </section>"""
 
 
@@ -683,8 +688,8 @@ def _method(snap: Snapshot) -> str:
             why = f"Regla base ({motivo}). Ráfaga de {center:.0f} km/h = 50 % de probabilidad."
         rows.append(f"<li><b>{escape(st.name)}</b> {tag}<br><span class='muted small'>{why}</span></li>")
     return f"""
-<section class="card">
-  <h2>Cómo calculamos la probabilidad</h2>
+<section class="card" id="metodo">
+  <details class="sec"><summary><h2>Cómo calculamos la probabilidad</h2></summary>
   <p class="small">Cada media hora guardamos el viento y el estado oficial de TABSA. Con ese historial, un modelo
   aprende <b>con cuánto viento se suspende cada cruce</b> y estima la probabilidad para las próximas horas.
   Se reentrena todos los días y solo reemplaza a la regla base si demuestra predecir mejor.</p>
@@ -692,6 +697,7 @@ def _method(snap: Snapshot) -> str:
   <p class="muted small">Normal: menos de 20 % · Puede suspenderse: desde 20 % · Probable suspensión: desde 50 %.</p>
   <p class="small"><b>Predicciones experimentales:</b> el modelo todavía tiene pocas semanas de datos y puede
   equivocarse. No reemplaza al estado oficial de TABSA.</p>
+  </details>
 </section>"""
 
 
@@ -712,8 +718,8 @@ def _business(snap: Snapshot) -> str:
     flota_cta = (f'<a class="btn primary" href="{contact}" rel="noopener">Quiero probarlo gratis</a>' if contact
                  else '<p class="muted small">Próximamente.</p>')
     return f"""{wait}
-<section class="card flota">
-  <h2>Plan Flota <span class="beta">empresas</span></h2>
+<section class="card flota" id="flota">
+  <details class="sec"><summary><h2>Plan Flota <span class="beta">empresas</span></h2></summary>
   <p class="small">Para transportistas que cruzan a Tierra del Fuego: menos camiones esperando en el cruce.</p>
   <ul class="checks">
     <li>Aviso por Telegram cuando cambia el estado de tu ruta (revisamos cada 30 minutos)</li>
@@ -721,6 +727,7 @@ def _business(snap: Snapshot) -> str:
     <li>Informe mensual: suspensiones, horas sin servicio y zarpes cancelados</li>
   </ul>
   {flota_cta}
+  </details>
 </section>"""
 
 
@@ -731,12 +738,12 @@ CSS = """
 --ok:#14915a;--ok-bg:#d9f6e7;--mid:#c27400;--mid-bg:#ffefcf;--hi:#d62839;--hi-bg:#ffe1e3;--nd:#7b8794;--nd-bg:#e8edf2;
 --shadow:0 1px 2px rgba(15,29,43,.06),0 8px 24px rgba(15,29,43,.06)}
 :root{color-scheme:dark;--bg:#07121c;--card:#0f1e2b;--fg:#e7eef5;--muted:#93a4b5;--line:#1f3344;
---brand:#5cc8ff;--brand2:#2fd0c6;--ok:#3ddc97;--ok-bg:#0d2c21;--mid:#f5b13d;--mid-bg:#33260b;--hi:#ff6b78;--hi-bg:#3a1418;
+--brand:#2ea8ff;--brand2:#ff8a1f;--ok:#3ddc97;--ok-bg:#0d2c21;--mid:#f5b13d;--mid-bg:#33260b;--hi:#ff6b78;--hi-bg:#3a1418;
 --nd:#8a99a8;--nd-bg:#1a2a38;--shadow:none}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:720px;margin:0 auto;padding:0 16px 24px}
-.hero{background:radial-gradient(120% 140% at 100% 0,#0e7490 0,#0c5f86 45%,#0b3d63 100%);color:#fff;padding:18px 16px 60px;position:relative;overflow:hidden}
+.hero{background:radial-gradient(90% 120% at 0 100%,rgba(255,138,31,.28),transparent 60%),radial-gradient(120% 140% at 100% 0,#1e85de 0,#0b4f9a 42%,#06203f 100%);color:#fff;padding:18px 16px 60px;position:relative;overflow:hidden}
 .hero:after{content:"";position:absolute;inset:auto -10% -30px -10%;height:90px;background:repeating-radial-gradient(ellipse at 50% 0,rgba(255,255,255,.07) 0 6px,transparent 6px 18px);pointer-events:none}
 .hero .in{max-width:720px;margin:0 auto;position:relative;z-index:1}
 .brand{display:flex;align-items:center;gap:12px}
@@ -772,18 +779,18 @@ html{scroll-behavior:smooth}.route{scroll-margin-top:12px}
 .vistazo .v-alto{border-left-color:var(--hi)}.vistazo .v-alto em{color:var(--hi)}.vistazo .v-alto i{background:var(--hi)}
 @media (min-width:700px){.vistazo{grid-template-columns:repeat(3,1fr)}}
 @media (min-width:1024px){
-  body{font-size:17px;background:radial-gradient(900px 520px at 8% 0,rgba(47,208,198,.10),transparent 62%),radial-gradient(1000px 640px at 96% 6%,rgba(124,92,255,.16),transparent 62%),#050d16}
+  body{font-size:17px;background:radial-gradient(900px 520px at 8% 0,rgba(30,133,222,.18),transparent 62%),radial-gradient(1000px 640px at 96% 6%,rgba(255,138,31,.10),transparent 62%),#050d16}
   main{max-width:1400px;padding:0 40px 64px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:stretch}
   main>.wrap,main>footer,main>p,main>.actions{grid-column:1/-1;margin-top:0;margin-bottom:0}
   main>.card,main>section{margin:0}
   .proto{font-size:.9rem}
-  .hero{padding:26px 40px 96px;background:radial-gradient(800px 420px at 100% 0,rgba(124,92,255,.40),transparent 60%),radial-gradient(700px 400px at 0 100%,rgba(20,163,184,.35),transparent 60%),linear-gradient(135deg,#06182b 0,#0a2b4d 55%,#1a1458 100%)}
+  .hero{padding:26px 40px 96px;background:radial-gradient(800px 420px at 100% 0,rgba(255,138,31,.30),transparent 60%),radial-gradient(700px 400px at 0 100%,rgba(30,133,222,.50),transparent 60%),linear-gradient(135deg,#031225 0,#06285a 60%,#0a1d45 100%)}
   .hero .in{max-width:1320px;display:grid;grid-template-columns:1fr auto;column-gap:40px;align-items:center}
   .hero .brand,.hero .wx-strip,.hero .upd{grid-column:1/-1}
   .flag{width:64px;height:43px}h1{font-size:1.9rem}.tag{font-size:1rem}
   .now{margin-top:14px;grid-column:1/-1;flex-wrap:nowrap}
   .clock b{font-size:4.2rem}.clock b small{font-size:1.6rem}.clock .date{font-size:1.2rem}.clock>small{font-size:.9rem}
-  .wx-main{padding:18px 26px;border-radius:22px;gap:18px;background:rgba(255,255,255,.08);border-color:rgba(130,220,255,.35);box-shadow:0 0 40px -8px rgba(47,208,198,.45)}
+  .wx-main{padding:18px 26px;border-radius:22px;gap:18px;background:rgba(255,255,255,.08);border-color:rgba(130,220,255,.35);box-shadow:0 0 40px -8px rgba(30,160,255,.55)}
   .wx-ico{font-size:3.6rem}.wx-main b{font-size:2.8rem}.wx-main span{font-size:1.1rem}.wx-main small{font-size:.9rem;max-width:300px}
   .wx-strip{grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}
   .wx-strip li{padding:14px 18px;border-radius:16px;font-size:.95rem;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
@@ -904,6 +911,42 @@ th{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.
 .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}.btn.wa{background:#25d366;border-color:#25d366;color:#06301a}
 footer{margin:24px 0 8px;font-size:.78rem;color:var(--muted)}a{color:var(--brand)}
 .proto{background:#ffd23f;color:#3a2a00;text-align:center;font-size:.8rem;line-height:1.35;padding:7px 16px}
+
+/* ---- Estética fueguina: azul y naranja fluor de la bandera, navegación fija y secciones plegables ---- */
+.snav{position:sticky;top:0;z-index:30;background:rgba(5,13,22,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:2px solid;border-image:linear-gradient(90deg,#1e85de 0,#1e85de 40%,#fff 50%,#ff8a1f 60%,#ff8a1f 100%) 1}
+.snav .in{max-width:1400px;margin:0 auto;display:flex;gap:6px;padding:8px 12px;overflow-x:auto;scrollbar-width:none}
+.snav .in::-webkit-scrollbar{display:none}
+.snav a{flex:none;color:#cfe3f5;text-decoration:none;font-weight:650;font-size:.82rem;padding:7px 13px;border-radius:99px;border:1px solid transparent;white-space:nowrap}
+.snav a:hover{border-color:rgba(46,168,255,.5);color:#fff}
+.snav a.on{background:#ff8a1f;color:#1a0d00;box-shadow:0 0 14px rgba(255,138,31,.65)}
+.snav a:focus-visible{outline:2px solid #2ea8ff;outline-offset:2px}
+html{scroll-padding-top:56px}
+details.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;font-size:inherit;font-weight:inherit}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::after{content:"+";flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:1.3rem;font-weight:700;line-height:1;
+  color:#ff8a1f;border:1.5px solid #ff8a1f;box-shadow:0 0 10px rgba(255,138,31,.45);transition:transform .2s}
+details.sec[open]>summary::after{content:"–";background:#ff8a1f;color:#1a0d00}
+details.sec[open]>summary{margin-bottom:12px}
+details.sec>summary:focus-visible{outline:2px solid #2ea8ff;outline-offset:4px;border-radius:8px}
+.card>details.sec>summary h2::before{content:"";display:inline-block;width:5px;height:1em;margin-right:10px;vertical-align:-.12em;border-radius:3px;
+  background:linear-gradient(#2ea8ff,#ff8a1f);box-shadow:0 0 10px rgba(46,168,255,.8)}
+.card{border-color:rgba(46,168,255,.22)}
+section.card:hover{border-color:rgba(46,168,255,.5)}
+.info{border-left-color:#ff8a1f}.info b{color:#ff9d3d}
+.avisos{border-color:#2ea8ff;box-shadow:0 0 18px -4px rgba(46,168,255,.6)}
+.btn:hover{border-color:#2ea8ff}
+.btn.primary{background:#ff8a1f;border-color:#ff8a1f;color:#1a0d00;box-shadow:0 0 16px rgba(255,138,31,.5)}
+.progress span{background:linear-gradient(90deg,#2ea8ff,#ff8a1f)}
+.heat td{background:color-mix(in srgb,#ff8a1f calc(var(--a)*100%),var(--nd-bg))}
+.seg button[aria-pressed=true]{background:#2ea8ff;border-color:#2ea8ff;color:#021524;box-shadow:0 0 12px rgba(46,168,255,.6)}
+.plan li.top{outline-color:#ff8a1f}
+@media (max-width:1023px){.card{padding:14px}.vistazo em{font-size:1.15rem}}
+.clock b{text-shadow:0 0 28px rgba(46,168,255,.75)}
+.clock .date{color:#ffb366;font-weight:650}
+.hero .beta{color:#ff9d3d;border-color:#ff8a1f;box-shadow:0 0 10px rgba(255,138,31,.5)}
+h1{text-shadow:0 0 22px rgba(46,168,255,.55)}
+@media (min-width:1024px){main>section.card{align-self:start}}
 """
 
 JS = """
@@ -1030,6 +1073,13 @@ var off=document.getElementById('offline');
 function red(){if(off)off.hidden=navigator.onLine!==false}
 addEventListener('online',red);addEventListener('offline',red);red();
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});
+function abrir(){var t=location.hash&&document.getElementById(location.hash.slice(1));
+var d=t&&t.querySelector('details.sec');if(d)d.open=true}
+addEventListener('hashchange',abrir);abrir();
+var nl=document.querySelectorAll('.snav a');
+if(nl.length&&'IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){
+if(e.isIntersecting)nl.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id)})})},{rootMargin:'-20% 0px -70% 0px'});
+nl.forEach(function(a){var t=document.getElementById(a.getAttribute('href').slice(1));if(t)io.observe(t)})}
 var btn=document.getElementById('btn-app'),ev=null;
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;if(btn)btn.hidden=false});
 if(btn)btn.addEventListener('click',function(){if(!ev)return;ev.prompt();ev.userChoice.finally(function(){ev=null;btn.hidden=true})});
@@ -1038,6 +1088,12 @@ var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent),standalone=navigator.stand
 var h=document.getElementById('hint-ios');if(h&&ios&&!standalone)h.hidden=false;
 })();
 """
+
+
+def _nav(items: list[tuple[str, str]], html: str) -> str:
+    """Barra fija con atajos a cada sección (solo las que existen en la página)."""
+    links = "".join(f'<a href="#{i}">{escape(t)}</a>' for i, t in items if f'id="{i}"' in html)
+    return f'<nav class="snav" aria-label="Secciones"><div class="in">{links}</div></nav>'
 
 
 def _avisos_telegram() -> str:
@@ -1071,7 +1127,12 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -
     weather_credit = ('<a href="https://www.met.no/" rel="noopener">MET Norway</a> (CC BY 4.0)'
                       if (snap.forecast_source or config.WEATHER_SOURCE).startswith("met")
                       else '<a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a>')
-    cards = '<div class="cruces">' + "".join(_route_card(snap, r) for r in snap.routes) + "</div>"
+    planner, camion, sailings = _planner(snap), _camion(snap), _sailings(snap)
+    history, nos_fue, method = _history(snap), _como_nos_fue(resultados.calcular(now), now), _method(snap)
+    nav = _nav([("cruces", "Cruces"), ("planificador", "Salir"), ("camion", "Camión"), ("zarpes", "Zarpes"),
+                ("historial", "Historial"), ("como-nos-fue", "Cómo nos fue"), ("metodo", "Método")],
+               planner + camion + sailings + history + nos_fue + method + "id=\"cruces\"")
+    cards = '<div class="cruces" id="cruces">' + "".join(_route_card(snap, r) for r in snap.routes) + "</div>"
     # la imagen para compartir (tarjeta.jpg) solo se ofrece si de verdad se generó junto a la página
     img = ('<a class="btn" id="btn-img" href="tarjeta.jpg" download="corredor-austral.jpg">'
            'Descargar imagen para compartir</a>' if tarjeta else "")
@@ -1103,6 +1164,7 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -
   celular. Puede estar vieja: confirmá con TABSA antes de viajar.</div>
 <div class="proto" role="note"><b>Prototipo – versión preliminar.</b> Las predicciones son experimentales:
   confirmá siempre con TABSA antes de viajar.</div>
+{nav}
 {_hero(snap)}
 <main>
 <div class="wrap">
@@ -1116,12 +1178,12 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -
 </div>
   <p class="muted small">El estado oficial lo publica <a href="{config.OFFICIAL_URL}" rel="noopener">TABSA</a>; la
   probabilidad es nuestra estimación. Ante la duda, confirmá con TABSA.</p>
-  {_planner(snap)}
-  {_camion(snap)}
-  {_sailings(snap)}
-  {_history(snap)}
-  {_como_nos_fue(resultados.calcular(now), now)}
-  {_method(snap)}
+  {planner}
+  {camion}
+  {sailings}
+  {history}
+  {nos_fue}
+  {method}
   {_business(snap)}
   <div class="actions">
     <a class="btn wa" href="{escape(wa)}" rel="noopener">Compartir por WhatsApp</a>
