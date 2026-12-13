@@ -52,8 +52,8 @@ class Vistazo(TempDataDir):
         add_run(NOW - timedelta(minutes=5), TODOS, "NORMAL")
         html, _ = pagina()
         self.assertIn('<div class="cruces">', html)
-        self.assertIn("@media (min-width:1040px)", html)
-        self.assertIn("grid-template-columns:repeat(3,1fr)", html)
+        self.assertIn("@media (min-width:1024px)", html)
+        self.assertIn("grid-template-columns:repeat(3,minmax(0,1fr))", html)
 
 
 if __name__ == "__main__":
