@@ -3,6 +3,11 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Web: planificador más corto cuando todo está tranquilo
+- Si en las próximas horas el riesgo es bajo (menos de 20 %), el planificador "¿A qué hora salgo?" muestra una frase ("Todo tranquilo… no pasa de X %") y la grilla hora por hora queda plegada en "Ver todas las horas".
+- Si hay riesgo medio o alto, sigue como antes: mejor salida y grilla abierta.
+- Es solo presentación: los porcentajes son los mismos.
+
 ## Web: los tres cruces de un vistazo y mejor en pantalla grande
 - Arriba de todo hay un panel con los tres cruces: color, estado (Normal / Suspendido) y probabilidad de suspensión, con el próximo zarpe en Punta Arenas ↔ Porvenir. Al tocar uno baja a su tarjeta. Antes había que bajar por toda la primera tarjeta para ver los otros dos.
 - En computadora (más de 1040 px) los tres cruces van lado a lado en vez de una columna angosta con el resto de la pantalla vacía. En el celular no cambia el orden ni el tamaño.

@@ -402,7 +402,8 @@ def _planner(snap: Snapshot) -> str:
   esté suspendido a la hora en que llegarías.</p>
   <div class="seg" role="group" aria-label="Origen">{buttons}</div>
   <p id="plan-best" class="best"></p>
-  <ol id="plan-grid" class="plan"></ol>
+  <details id="plan-det" class="plan-det"><summary>Ver todas las horas</summary>
+  <ol id="plan-grid" class="plan"></ol></details>
   <noscript><p class="small">Activá JavaScript para usar el planificador.</p></noscript>
   <script type="application/json" id="plan-data">{json.dumps(data)}</script>
 </section>"""
@@ -835,6 +836,7 @@ details summary{cursor:pointer;margin:8px 0;font-weight:600;font-size:.88rem}
 .plan li{border-radius:10px;padding:6px 4px;text-align:center;font-size:.78rem;line-height:1.2;font-variant-numeric:tabular-nums}
 .plan li b{display:block;font-size:.95rem}.plan li.top{outline:2px solid var(--brand);outline-offset:1px}
 .plan li.pday{grid-column:1/-1;text-align:left;padding:6px 2px 0;font-weight:700;font-size:.8rem;color:var(--muted)}
+.plan-det summary{cursor:pointer;color:var(--muted);font-size:.85rem;padding:6px 0}
 .plan li.pday::first-letter{text-transform:uppercase}
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:middle}
 th{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
@@ -870,15 +872,18 @@ e.textContent=m<60?m+' min':Math.floor(m/60)+' h '+p2(m%%60)+' min'});setTimeout
 if(c)tick();
 var cartel=document.getElementById('atrasado');if(cartel&&(Date.now()-Date.parse(cartel.dataset.ts))/6e4>+cartel.dataset.maxMin)cartel.hidden=false;
 var el=document.getElementById('plan-data');if(!el)return;var d=JSON.parse(el.textContent);
-var H=3600e3,btns=document.querySelectorAll('#planificador .seg button'),grid=document.getElementById('plan-grid'),best=document.getElementById('plan-best');
+var H=3600e3,btns=document.querySelectorAll('#planificador .seg button'),grid=document.getElementById('plan-grid'),best=document.getElementById('plan-best'),det=document.getElementById('plan-det');
 function lvl(p){for(var i=0;i<d.levels.length;i++)if(p>=d.levels[i][0])return d.levels[i][1];return'bajo'}
 function hhmm(ms){var t=new Date(ms+d.offset*H);return p2(t.getUTCHours())+':'+p2(t.getUTCMinutes())}
 function at(ms){var b=null,bd=1/0;d.hours.forEach(function(h){var x=Math.abs(h[0]-ms);if(x<bd){bd=x;b=h}});return bd<=H?b[1]:null}
 function show(i){btns.forEach(function(b,j){b.setAttribute('aria-pressed',j===i)});var drive=d.origins[i][1]*H;
 var start=Math.ceil(Date.now()/H)*H,opts=[];for(var k=0;k<24;k++){var dep=start+k*H,p=at(dep+drive);if(p!==null)opts.push([dep,p])}
-if(!opts.length){best.textContent='Sin pronóstico para ese horario.';grid.innerHTML='';return}
+if(!opts.length){best.textContent='Sin pronóstico para ese horario.';grid.innerHTML='';det.hidden=true;return}
+det.hidden=false;
 var top=opts.reduce(function(a,b){return b[1]<a[1]-0.02?b:a});
-best.innerHTML='Mejor salida desde '+d.origins[i][0]+': <b>'+dia(top[0])+' '+hhmm(top[0])+'</b> · llegás ~'+hhmm(top[0]+drive)+' · prob. de suspensión '+Math.round(top[1]*100)+' %%';
+var mx=opts.reduce(function(a,o){return Math.max(a,o[1])},0),calm=lvl(mx)==='bajo';det.open=!calm;
+if(calm)best.innerHTML='Todo tranquilo: saliendo desde '+d.origins[i][0]+' en cualquier momento de las próximas '+opts.length+' h, la probabilidad de suspensión no pasa de '+Math.max(1,Math.round(mx*100))+' %%. Salí cuando te quede cómodo.';
+else best.innerHTML='Mejor salida desde '+d.origins[i][0]+': <b>'+dia(top[0])+' '+hhmm(top[0])+'</b> · llegás ~'+hhmm(top[0]+drive)+' · prob. de suspensión '+Math.round(top[1]*100)+' %%';
 var html='',prev=null;opts.forEach(function(o){var k=dnum(o[0]);if(k!==prev){html+='<li class="pday">'+dia(o[0])+'</li>';prev=k}
 html+='<li class="b-'+lvl(o[1])+(o===top?' top':'')+'" title="Llegada ~'+hhmm(o[0]+drive)+'"><b>'+hhmm(o[0])+'</b>'+Math.round(o[1]*100)+' %%</li>'});grid.innerHTML=html}
 // Día local (hoy / mañana / nombre) de una hora: la mejor salida puede ser al día siguiente.
