@@ -3,6 +3,12 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## La web se puede instalar como app en el celular
+- Android/Chrome: aparece el botón "Instalar la app" abajo de todo. iPhone: se muestra la indicación "Compartir → Agregar a inicio". Queda un ícono propio y se abre sin la barra del navegador.
+- **Sin señal** (algo común en la ruta), la app muestra la última copia que se cargó y avisa arriba: "Sin conexión… puede estar vieja". Con señal, siempre intenta primero los datos nuevos.
+- Nuevo `corredor/pwa.py` (manifiesto, ícono PNG generado sin librerías y service worker). Se escriben solos al armar la web; no hace falta tocar `pages.yml`. La pantalla En vivo no se guarda: siempre va por la red.
+- Solo presentación: no cambia ningún dato ni el modelo.
+
 ## Web en computadora: diseño de pantalla completa, estilo neón
 - En pantallas de más de 1024 px la web usa todo el ancho (hasta 1400 px, y 1560 px en pantallas grandes) en vez de una columna angosta.
 - Fondo oscuro con brillos violeta y turquesa, tarjetas con borde luminoso del color del estado (verde, amarillo o rojo), medidores y números mucho más grandes, encabezado con reloj y clima grandes.

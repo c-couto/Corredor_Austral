@@ -20,7 +20,7 @@ from datetime import datetime, timedelta
 from html import escape
 from pathlib import Path
 
-from . import __version__, config, model, resultados
+from . import __version__, config, model, pwa, resultados
 from .conditions import (RouteStatus, Snapshot, avisos_zarpe_anterior, closure_windows, prob_mostrada, describe_weather, fmt_duration,
                          gust_threshold, is_normal, pct, snapshot, verdict)
 from .mensaje import tarjeta_jpg, whatsapp_text
@@ -896,6 +896,7 @@ th{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.
 .flota{background:linear-gradient(160deg,var(--card),var(--bg))}
 .checks{padding-left:0;list-style:none;margin:10px 0}.checks li{padding:3px 0 3px 24px;position:relative;font-size:.9rem}
 .checks li:before{content:"✓";position:absolute;left:4px;color:var(--ok);font-weight:800}
+.offline{text-align:center;margin:0;border-radius:0}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
 .avisos{display:flex;align-items:center;gap:12px;margin:12px 0;padding:12px 14px;border-radius:16px;min-height:48px;background:var(--card);border:1px solid var(--brand);color:var(--fg);text-decoration:none}
 .avisos>span:nth-child(2){flex:1;display:grid}.avisos small{color:var(--muted);font-size:.78rem}
@@ -1023,6 +1024,22 @@ b.addEventListener('click',function(e){
 """
 
 
+# App instalable (ver corredor/pwa.py): registra el service worker, ofrece instalar y avisa sin conexión.
+PWA_JS = """(function(){
+var off=document.getElementById('offline');
+function red(){if(off)off.hidden=navigator.onLine!==false}
+addEventListener('online',red);addEventListener('offline',red);red();
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});
+var btn=document.getElementById('btn-app'),ev=null;
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;if(btn)btn.hidden=false});
+if(btn)btn.addEventListener('click',function(){if(!ev)return;ev.prompt();ev.userChoice.finally(function(){ev=null;btn.hidden=true})});
+addEventListener('appinstalled',function(){if(btn)btn.hidden=true});
+var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent),standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+var h=document.getElementById('hint-ios');if(h&&ios&&!standalone)h.hidden=false;
+})();
+"""
+
+
 def _avisos_telegram() -> str:
     """Invitación a suscribirse, arriba de todo. Sin canal configurado no se muestra nada."""
     if not config.TELEGRAM_URL:
@@ -1070,6 +1087,11 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -
 <title>Corredor Austral</title>
 <meta name="description" content="¿Cruza o no cruza? Estado oficial y probabilidad de suspensión de los cruces del Estrecho de Magallanes: Primera Angostura, Punta Arenas–Porvenir y Río Verde.">
 <meta name="theme-color" content="#07121c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Corredor Austral">
 <meta name="color-scheme" content="dark">
 <meta property="og:title" content="Corredor Austral · el semáforo del Estrecho">
 <meta property="og:description" content="Estado oficial, probabilidad de suspensión por viento y la mejor hora para salir.">
@@ -1077,6 +1099,8 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -
 <style>{CSS}{ENVIVO_CSS}</style>
 </head>
 <body>
+<div class="alert offline" id="offline" role="status" hidden>Sin conexión: estás viendo la última copia guardada en tu
+  celular. Puede estar vieja: confirmá con TABSA antes de viajar.</div>
 <div class="proto" role="note"><b>Prototipo – versión preliminar.</b> Las predicciones son experimentales:
   confirmá siempre con TABSA antes de viajar.</div>
 {_hero(snap)}
@@ -1104,7 +1128,9 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -
     {img}
     {tg}
     <a class="btn" href="{config.OFFICIAL_URL}" rel="noopener">Estado oficial TABSA</a>
+    <button type="button" class="btn" id="btn-app" hidden>📲 Instalar la app</button>
   </div>
+  <p class="muted small" id="hint-ios" hidden>En iPhone: tocá <b>Compartir</b> y después <b>Agregar a inicio</b> para instalarla.</p>
   <footer>
     <p>Fuentes: estado de cruces de <a href="{config.OFFICIAL_URL}" rel="noopener">TABSA</a> (sitio público) ·
     clima {weather_credit}. Corredor Austral no es un canal oficial de TABSA ni del Gobierno de Tierra del Fuego.</p>
@@ -1112,6 +1138,7 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -
   </footer>
 </main>
 <script>{JS % {"offset": config.LOCAL_UTC_OFFSET_H}}</script>
+<script>{PWA_JS}</script>
 {img_js}
 </body>
 </html>
@@ -1129,4 +1156,5 @@ def build_site(out_dir: Path) -> Path:
         print(f"AVISO: no se pudo generar tarjeta.jpg ({str(e)[:150]}); la web sale sin ella.")
         hay_tarjeta = False
     path.write_text(render(snap, tarjeta=hay_tarjeta), encoding="utf-8", newline="\n")
+    pwa.escribir(out_dir)   # manifiesto, íconos y service worker: la web se puede instalar
     return path
