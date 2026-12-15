@@ -204,3 +204,4 @@ ts_utc,where_,error
 2026-12-15T06:37:09Z,tabsa,"Command '['/usr/bin/google-chrome', '--no-sandbox', '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--mute-audio', '--user-data-dir=/tmp/corredor-chrome-_ifh1pbf', '--virtual-time-budget=15000', '--dump-dom', 'https://www.tabsa.cl/estado-cruces']' timed out after 90 seconds"
 2026-12-15T08:02:24Z,tabsa,"Command '['/usr/bin/google-chrome', '--no-sandbox', '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--mute-audio', '--user-data-dir=/tmp/corredor-chrome-754n3kex', '--virtual-time-budget=15000', '--dump-dom', 'https://www.tabsa.cl/estado-cruces']' timed out after 90 seconds"
 2026-12-15T08:04:24Z,weather,HTTP Error 429: Too Many Requests
+2026-12-15T10:07:51Z,weather,HTTP Error 429: Too Many Requests
