@@ -3,6 +3,12 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Resumen "Hoy" (qué hacer y cuándo cruzar) + datos para Google
+- **Tarjeta "Hoy, martes 15 de diciembre"** arriba de todo: una frase por cruce con cómo está y **cuándo conviene cruzar** ("Conviene cruzar antes de las 17:00: después hay riesgo alto hasta las 22:00"; "Hay riesgo medio hasta las 22:00: si podés esperar, cruzá después"; "Sin riesgo relevante en las próximas 24 h"). Con un cruce suspendido dice cuándo aflojaría el viento según el pronóstico, aclarando que reabre cuando TABSA lo informe. Sale de los mismos cálculos que el resto (`corredor/resumen_hoy.py`); nuevo atajo "Hoy" en la barra.
+- **Google**: título "Estado de la barcaza hoy: Primera Angostura, Río Verde y Porvenir"; descripción que cambia a diario con la frase del día (ej. "Hoy, martes 15 de diciembre: Primera Angostura normal; …"); datos estructurados (schema.org), vista previa al compartir (Open Graph / Twitter), `robots.txt` y `sitemap.xml`. El `canonical` y el sitemap solo se generan si está cargada la variable `CORREDOR_SITE_URL` (en pages.yml ya se usa).
+- Solo presentación: no cambia datos ni modelo.
+
+
 ## Punta Arenas ↔ Porvenir: color, frase y porcentaje hablan del mismo zarpe
 - Antes el porcentaje era el del **próximo zarpe** (ej. 31 %) pero el color y la frase ("Probable suspensión") salían del viento **de este momento** (ej. 51 %): se contradecían.
 - Ahora los tres salen de la misma probabilidad (la del próximo zarpe). Vale para la web, Telegram y WhatsApp (`conditions.verdict`).
