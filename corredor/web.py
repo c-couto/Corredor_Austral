@@ -21,7 +21,7 @@ from html import escape
 from pathlib import Path
 
 from . import __version__, config, model, pwa, resultados
-from . import resumen_hoy
+from . import guia, resumen_hoy
 from .conditions import (RouteStatus, Snapshot, avisos_zarpe_anterior, closure_windows, prob_mostrada, nota_viento_ahora, describe_weather, fmt_duration,
                          gust_threshold, is_normal, pct, snapshot, verdict)
 from .mensaje import tarjeta_jpg, whatsapp_text
@@ -98,9 +98,7 @@ def _hero(snap: Snapshot) -> str:
     if pd:
         main = f"""<div class="wx-main">
       <span class="wx-ico" aria-hidden="true">{icon}</span>
-      <div><b>{_n(pd.get("temp_c"))}°</b><span>{escape(text)}</span>
-      <small>Primera Angostura · viento {_n(pd.get("wind_kmh"))} km/h {_cardinal(pd.get("wind_dir_deg"))}
-      · ráfagas {_n(pd.get("gust_kmh"))}</small></div></div>"""
+      <div><b>{_n(pd.get("temp_c"))}°</b><span>{escape(text)}</span></div></div>"""
     chips = []
     for key in STRIP_PLACES:
         w = snap.current_weather.get(key)
@@ -319,29 +317,29 @@ def _closed_phrase(snap: Snapshot, st: RouteStatus, status: str) -> str:
 
 
 def _vistazo(snap: Snapshot) -> str:
-    """Los tres cruces de un vistazo, arriba de todo: color, estado y probabilidad. Cada uno lleva a su tarjeta."""
+    """"Hoy": los tres cruces de un vistazo, arriba de todo. Cada uno dice cómo está (color y palabra) y
+    qué conviene hacer (cuándo cruzar); el porcentaje y el detalle van en su tarjeta, no acá. Lleva a su tarjeta."""
+    consejos = {i.key: i.consejo for i in resumen_hoy.items(snap)}
     items = []
     for st in snap.routes:
         lvl, _ = verdict(snap, st)
         status, _ = snap.official_for(st)
         cerrado = bool(status) and is_normal(status) is False
+        detalle = consejos.get(st.key, "")
         if cerrado:
-            estado, detalle = status.capitalize(), "Según TABSA"
+            estado = status.capitalize()
+            detalle = "Según TABSA · " + detalle
         else:
             # La palabra grande tiene que coincidir con el color: "Normal" solo si el riesgo es bajo.
             # Si TABSA dice normal pero nosotros vemos riesgo, se dice el riesgo y TABSA va en el detalle.
             riesgo = {"bajo": "Sin riesgo", "medio": "Puede suspenderse", "alto": "Probable suspensión"}
             estado = "Normal" if status and lvl in ("bajo", "nd") else riesgo.get(lvl, "Sin datos")
-            p, _ = prob_mostrada(snap, st)
-            detalle = f"Probabilidad de suspensión {pct(p)}" if p is not None else "Sin datos de viento"
             if status and lvl in ("medio", "alto"):
                 detalle = "TABSA: normal · " + detalle
-            nxt = snap.next_sailing() if config.ROUTES[st.key].get("scheduled") else None
-            if nxt:
-                detalle = f"Próx. zarpe {nxt.departure} · " + detalle
         items.append(f'<a class="v-{lvl}" href="#cruce-{st.key}"><i></i><span><b>{escape(st.name)}</b>'
                      f'<em>{escape(estado)}</em><small>{escape(detalle)}</small></span></a>')
-    return '<nav class="vistazo" aria-label="Estado de los cruces de un vistazo">' + "".join(items) + "</nav>"
+    return (f'<section class="hoy" id="hoy"><h2>Hoy, {escape(resumen_hoy.titulo_dia(snap))}</h2>'
+            '<nav class="vistazo" aria-label="Estado de los cruces de un vistazo">' + "".join(items) + "</nav></section>")
 
 
 def _route_card(snap: Snapshot, st: RouteStatus) -> str:
@@ -351,6 +349,7 @@ def _route_card(snap: Snapshot, st: RouteStatus) -> str:
     # Con el cruce ya suspendido por TABSA no se repite la palabra ni se muestra "probabilidad de
     # suspensión": se dice desde cuándo, y el gráfico y las ventanas muestran cuándo baja el viento.
     line = _closed_phrase(snap, st, status) if closed else escape(phrase)
+    veredicto = "" if lvl == "bajo" and not closed else f'<p class="verdict v-{lvl}"><i></i><span>{line}</span></p>'
     ahora = nota_viento_ahora(snap, st)
     nota = f'<p class="muted small nota-ahora">{escape(ahora)}</p>' if ahora else ""
     return f"""
@@ -359,11 +358,10 @@ def _route_card(snap: Snapshot, st: RouteStatus) -> str:
     <div><h2>{escape(st.name)}</h2><p class="muted small">{escape(st.detail)}</p>{"" if closed else _official(snap, st)}</div>
     {"" if closed else _gauge_de(snap, st)}
   </header>
-  <p class="verdict v-{lvl}"><i></i><span>{line}</span></p>
+  {veredicto}
   {nota}
   {_aviso_zarpe(snap, st)}
   {_wind(st)}
-  {_medido(snap)}
   {_chart(snap, st)}
   {_windows(snap, st)}
 </article>"""
@@ -950,15 +948,15 @@ section.card:hover{border-color:rgba(46,168,255,.5)}
 .heat td{background:color-mix(in srgb,#ff8a1f calc(var(--a)*100%),var(--nd-bg))}
 .seg button[aria-pressed=true]{background:#2ea8ff;border-color:#2ea8ff;color:#021524;box-shadow:0 0 12px rgba(46,168,255,.6)}
 .plan li.top{outline-color:#ff8a1f}
-section.hoy{border-color:rgba(255,138,31,.45);box-shadow:0 0 22px -8px rgba(255,138,31,.55)}
-.hoy h2{margin-bottom:8px}.hoy-lista{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:8px}
-.hoy-lista li{display:flex}.hoy-lista a{flex:1;display:flex;gap:12px;align-items:flex-start;color:var(--fg);text-decoration:none;padding:10px 12px;border-radius:12px;background:var(--bg);border-left:5px solid var(--nd)}
-.hoy-lista i{width:12px;height:12px;border-radius:50%;background:var(--nd);flex:none;margin-top:5px}
-.hoy-lista span{display:flex;flex-direction:column;min-width:0}.hoy-lista em{font-style:normal;font-weight:700}.hoy-lista small{font-size:.86rem;color:var(--muted)}
-.hoy-bajo a{border-left-color:var(--ok)}.hoy-bajo i,.hoy-bajo em{background:none;color:var(--ok)}.hoy-bajo i{background:var(--ok)}
-.hoy-medio a{border-left-color:var(--mid)}.hoy-medio em{color:var(--mid)}.hoy-medio i{background:var(--mid)}
-.hoy-alto a{border-left-color:var(--hi)}.hoy-alto em{color:var(--hi)}.hoy-alto i{background:var(--hi)}
-@media (min-width:1024px){.hoy-lista{grid-template-columns:repeat(3,1fr)}section.hoy{padding:24px}}
+section.hoy>h2{margin:0 0 10px;padding-top:6px;font-size:1.05rem;color:#ffb366}
+@media (min-width:1024px){section.hoy>h2{font-size:1.3rem}}
+.lista-viaje{list-style:none;padding:0;margin:6px 0;display:grid;gap:6px}
+.lista-viaje label{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:12px;background:var(--bg);cursor:pointer;font-size:.92rem}
+.lista-viaje input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:#ff8a1f}
+.lista-viaje input:checked+span{color:var(--muted);text-decoration:line-through}
+details.faq{border-bottom:1px solid var(--line)}details.faq summary{padding:11px 0;margin:0;font-size:.95rem}
+details.faq[open] summary{color:#ff9d3d}details.faq p{margin:0 0 12px}
+@media (min-width:1024px){.lista-viaje{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:1023px){.card{padding:14px}.vistazo em{font-size:1.15rem}}
 .clock b{text-shadow:0 0 28px rgba(46,168,255,.75)}
 .clock .date{color:#ffb366;font-weight:650}
@@ -1068,6 +1066,15 @@ def _datos_atrasados(snap: Snapshot, now: datetime) -> str:
 # El atributo "download" no alcanza (el celular abre la imagen en vez de bajarla). En el celular se abre el menú
 # de compartir con la imagen adjunta (ahí se elige WhatsApp); en la compu (aunque el navegador sepa compartir) se baja el archivo. Si algo falla,
 # queda el enlace común, que abre la imagen.
+GUIA_JS = """
+(function(){var ul=document.getElementById('lista-viaje');if(!ul)return;var K='corredor-lista-v1',st={},out=document.getElementById('lista-estado');
+try{st=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+var cb=ul.querySelectorAll('input');
+function resumen(){var n=0;cb.forEach(function(c){if(c.checked)n++});out.textContent=n===cb.length?'¡Todo listo para salir!':n+' de '+cb.length+' tildados'}
+cb.forEach(function(c){c.checked=!!st[c.dataset.k];c.addEventListener('change',function(){st[c.dataset.k]=c.checked;
+try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}resumen()})});resumen()})();
+"""
+
 TARJETA_JS = """
 (function(){var b=document.getElementById('btn-img');if(!b)return;
 b.addEventListener('click',function(e){
@@ -1108,16 +1115,28 @@ var h=document.getElementById('hint-ios');if(h&&ios&&!standalone)h.hidden=false;
 """
 
 
-def _hoy(snap: Snapshot) -> str:
-    """Tarjeta "Hoy": una frase por cruce con cómo está y cuándo conviene cruzar."""
-    filas = "".join(
-        f'<li class="hoy-{i.nivel}"><a href="#cruce-{i.key}"><i aria-hidden="true"></i><span><b>{escape(i.name)}</b>'
-        f'<em>{escape(i.corto.removeprefix(i.name).strip().capitalize())}</em><small>{escape(i.consejo)}</small></span></a></li>'
-        for i in resumen_hoy.items(snap))
-    return (f'<section class="card hoy" id="hoy"><h2>Hoy, {escape(resumen_hoy.titulo_dia(snap))}</h2>'
-            f'<ul class="hoy-lista">{filas}</ul>'
-            '<p class="muted small">Basado en el estado de TABSA y nuestro pronóstico de viento para las próximas 24 h. '
-            'Confirmá siempre con TABSA antes de viajar.</p></section>')
+def _guia(snap: Snapshot) -> str:
+    """Guía "Antes de cruzar": lista para tildar, preguntas frecuentes y enlaces oficiales."""
+    lista = "".join(f'<li><label><input type="checkbox" data-k="{k}"> <span>{escape(t)}</span></label></li>'
+                    for k, t in guia.LISTA)
+    preguntas = "".join(f'<details class="faq" id="faq-{p.id}"><summary>{escape(p.pregunta)}</summary>'
+                        f'<p class="small">{escape(p.respuesta)}</p></details>' for p in guia.preguntas(snap))
+    enlaces = "".join(f'<li><a href="{escape(u)}" rel="noopener">{escape(n)}</a> <span class="muted small">· {escape(d)}</span></li>'
+                      for n, u, d in guia.ENLACES)
+    return f"""
+<section class="card" id="antes-de-cruzar">
+  <details class="sec"><summary><h2>Antes de cruzar</h2></summary>
+  <p class="muted small">Lo que tenés que llevar y saber para viajar a Tierra del Fuego por tierra. Es una guía general:
+  las reglas las fijan las autoridades y cambian, así que confirmalas en las fuentes oficiales (abajo). Revisada el {guia.REVISION}.</p>
+  <h3>Tu lista de viaje</h3>
+  <ul class="lista-viaje" id="lista-viaje">{lista}</ul>
+  <p class="muted small" id="lista-estado" aria-live="polite"></p>
+  <h3>Preguntas frecuentes</h3>
+  {preguntas}
+  <h3>Fuentes oficiales</h3>
+  <ul class="method">{enlaces}</ul>
+  </details>
+</section>"""
 
 
 def _seo(snap: Snapshot, tarjeta: bool) -> str:
@@ -1139,7 +1158,8 @@ def _seo(snap: Snapshot, tarjeta: bool) -> str:
             f'<meta property="og:title" content="{escape(TITULO_SEO, quote=True)}">'
             f'<meta property="og:description" content="{desc}">'
             f'<meta name="twitter:card" content="{"summary_large_image" if tarjeta else "summary"}">'
-            f'<script type="application/ld+json">{json.dumps(datos, ensure_ascii=False).replace("</", "<\\/")}</script>')
+            + "".join(f'<script type="application/ld+json">{json.dumps(d, ensure_ascii=False).replace("</", "<\\/")}</script>'
+                      for d in (datos, guia.faq_jsonld(snap))))
 
 
 TITULO_SEO = "Estado de la barcaza hoy: Primera Angostura, Río Verde y Porvenir · Corredor Austral"
@@ -1182,12 +1202,13 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -
     weather_credit = ('<a href="https://www.met.no/" rel="noopener">MET Norway</a> (CC BY 4.0)'
                       if (snap.forecast_source or config.WEATHER_SOURCE).startswith("met")
                       else '<a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a>')
-    hoy = _hoy(snap)
+    hoy = _vistazo(snap)
+    antes = _guia(snap)
     planner, camion, sailings = _planner(snap), _camion(snap), _sailings(snap)
     history, nos_fue, method = _history(snap), _como_nos_fue(resultados.calcular(now), now), _method(snap)
-    nav = _nav([("hoy", "Hoy"), ("cruces", "Cruces"), ("planificador", "Salir"), ("camion", "Camión"), ("zarpes", "Zarpes"),
+    nav = _nav([("hoy", "Hoy"), ("cruces", "Cruces"), ("planificador", "Salir"), ("camion", "Camión"), ("zarpes", "Zarpes"), ("antes-de-cruzar", "Antes de cruzar"),
                 ("historial", "Historial"), ("como-nos-fue", "Cómo nos fue"), ("metodo", "Método")],
-               planner + camion + sailings + history + nos_fue + method + hoy + "id=\"cruces\"")
+               planner + camion + sailings + antes + history + nos_fue + method + hoy + "id=\"cruces\"")
     cards = '<div class="cruces" id="cruces">' + "".join(_route_card(snap, r) for r in snap.routes) + "</div>"
     # la imagen para compartir (tarjeta.jpg) solo se ofrece si de verdad se generó junto a la página
     img = ('<a class="btn" id="btn-img" href="tarjeta.jpg" download="corredor-austral.jpg">'
@@ -1223,7 +1244,6 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -
 <main>
 <div class="wrap">
   {stale}
-  {_vistazo(snap)}
   {hoy}
   {_avisos_telegram()}
   {_envivo(snap)}
@@ -1231,11 +1251,10 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -
   cruce</b> por viento. No mide el peligro de cruzar: eso lo deciden TABSA y la autoridad marítima.</div></div>
   {cards}
 </div>
-  <p class="muted small">El estado oficial lo publica <a href="{config.OFFICIAL_URL}" rel="noopener">TABSA</a>; la
-  probabilidad es nuestra estimación. Ante la duda, confirmá con TABSA.</p>
   {planner}
   {camion}
   {sailings}
+  {antes}
   {history}
   {nos_fue}
   {method}
@@ -1256,6 +1275,7 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -
 </main>
 <script>{JS % {"offset": config.LOCAL_UTC_OFFSET_H}}</script>
 <script>{PWA_JS}</script>
+<script>{GUIA_JS}</script>
 {img_js}
 </body>
 </html>

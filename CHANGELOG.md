@@ -3,6 +3,20 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Web más limpia: cada dato una sola vez
+- **Panel "Hoy" único**: el panel de los tres cruces y la tarjeta "Hoy" se unieron. Cada cruce muestra el color, la palabra (Normal / Puede suspenderse / Suspendido) y **una línea con qué hacer** ("Hay riesgo medio hasta las 22:00: si podés esperar, cruzá después"). El porcentaje queda solo en el medidor de cada tarjeta.
+- Encabezado sin el viento de Primera Angostura (está en su tarjeta). Se sacó el "Medido hace… (los mismos valores del encabezado)" de cada tarjeta y la frase "Se espera cruce normal" cuando todo está bien. Se sacó el segundo "confirmá con TABSA" (queda el cartel de arriba, el recuadro del % y el pie).
+- Solo presentación: no cambia datos ni modelo. Pruebas actualizadas.
+
+
+## Guía "Antes de cruzar"
+- Sección nueva (con atajo en la barra): **lista de viaje para tildar** (documentos, vehículo y seguro, menores, mascotas, alimentos, tanque y abrigo, mirar el estado, avisos de Telegram). Lo tildado queda guardado en el celular (no se envía a ningún lado).
+- **8 preguntas frecuentes** (documentos, vehículo, menores, mascotas, comida, horarios, cuándo llegar, qué hacer si suspenden, cómo saber si cruza) y enlaces a fuentes oficiales (TABSA, SAG, Migraciones, ChileAtiende). Las respuestas son generales y mandan a confirmar con las autoridades.
+- Dos respuestas usan datos propios: el horario de servicio de cada cruce (`config.SERVICE_HOURS`) y cuánto duraron las suspensiones que registramos.
+- Las mismas preguntas van como datos estructurados (FAQPage) para Google. Texto en `corredor/guia.py`; **revisar el contenido con el equipo antes de publicar** (reglas de frontera y sanidad cambian).
+- Solo presentación: no cambia datos ni modelo.
+
+
 ## Resumen "Hoy" (qué hacer y cuándo cruzar) + datos para Google
 - **Tarjeta "Hoy, martes 15 de diciembre"** arriba de todo: una frase por cruce con cómo está y **cuándo conviene cruzar** ("Conviene cruzar antes de las 17:00: después hay riesgo alto hasta las 22:00"; "Hay riesgo medio hasta las 22:00: si podés esperar, cruzá después"; "Sin riesgo relevante en las próximas 24 h"). Con un cruce suspendido dice cuándo aflojaría el viento según el pronóstico, aclarando que reabre cuando TABSA lo informe. Sale de los mismos cálculos que el resto (`corredor/resumen_hoy.py`); nuevo atajo "Hoy" en la barra.
 - **Google**: título "Estado de la barcaza hoy: Primera Angostura, Río Verde y Porvenir"; descripción que cambia a diario con la frase del día (ej. "Hoy, martes 15 de diciembre: Primera Angostura normal; …"); datos estructurados (schema.org), vista previa al compartir (Open Graph / Twitter), `robots.txt` y `sitemap.xml`. El `canonical` y el sitemap solo se generan si está cargada la variable `CORREDOR_SITE_URL` (en pages.yml ya se usa).
