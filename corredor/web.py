@@ -327,9 +327,14 @@ def _vistazo(snap: Snapshot) -> str:
         if cerrado:
             estado, detalle = status.capitalize(), "Según TABSA"
         else:
-            estado = "Normal" if status else {"bajo": "Sin riesgo", "medio": "Riesgo medio", "alto": "Riesgo alto"}.get(lvl, "Sin datos")
+            # La palabra grande tiene que coincidir con el color: "Normal" solo si el riesgo es bajo.
+            # Si TABSA dice normal pero nosotros vemos riesgo, se dice el riesgo y TABSA va en el detalle.
+            riesgo = {"bajo": "Sin riesgo", "medio": "Puede suspenderse", "alto": "Probable suspensión"}
+            estado = "Normal" if status and lvl in ("bajo", "nd") else riesgo.get(lvl, "Sin datos")
             p, _ = prob_mostrada(snap, st)
             detalle = f"Probabilidad de suspensión {pct(p)}" if p is not None else "Sin datos de viento"
+            if status and lvl in ("medio", "alto"):
+                detalle = "TABSA: normal · " + detalle
             nxt = snap.next_sailing() if config.ROUTES[st.key].get("scheduled") else None
             if nxt:
                 detalle = f"Próx. zarpe {nxt.departure} · " + detalle
