@@ -7,7 +7,7 @@ from datetime import timedelta
 from corredor import conditions, web
 
 from .helpers import TempDataDir
-from .test_web_alerts import NOW, add_run
+from .test_web_alerts import NOW, add_forecast, add_run
 
 CRUCES = ("primera_angostura", "punta_arenas_porvenir", "rio_verde")
 TODOS = {"punta_delgada": 30, "bahia_azul": 30, "punta_arenas": 30, "porvenir": 30, "rio_verde": 30}
@@ -31,13 +31,17 @@ class Vistazo(TempDataDir):
         for destino in enlaces:
             self.assertEqual(html.count(f'id="{destino}"'), 1)
 
-    def test_el_panel_muestra_la_misma_probabilidad_que_el_resto(self):
+    def test_el_panel_dice_que_hacer_y_el_porcentaje_va_solo_en_la_tarjeta(self):
         add_run(NOW - timedelta(minutes=5), TODOS, "NORMAL")
+        add_forecast(NOW, [30] * 48)
         html, snap = pagina()
+        self.assertIn("Normal", panel(html))
+        self.assertIn("Sin riesgo relevante", panel(html))
+        self.assertNotIn("Probabilidad de suspensión", panel(html))   # no repetir el % del medidor
         for st in snap.routes:
             p, _ = conditions.prob_mostrada(snap, st)
-            self.assertIn(f"Probabilidad de suspensión {conditions.pct(p)}", panel(html))
-        self.assertIn("Normal", panel(html))
+            self.assertIn(f'aria-label="Probabilidad de suspensión', html)
+            self.assertIn(conditions.pct(p), html)
 
     def test_cruce_suspendido_se_marca_en_rojo_y_sin_probabilidad(self):
         add_run(NOW - timedelta(minutes=5), {**TODOS, "punta_delgada": 100}, "SUSPENDIDO")
@@ -47,6 +51,7 @@ class Vistazo(TempDataDir):
         self.assertIn("Suspendido", primero)
         self.assertIn("Según TABSA", primero)
         self.assertNotIn("Probabilidad", primero)
+        self.assertNotIn("Sin riesgo relevante", primero)
 
     def test_pantalla_grande_en_columnas_y_celular_en_una(self):
         add_run(NOW - timedelta(minutes=5), TODOS, "NORMAL")

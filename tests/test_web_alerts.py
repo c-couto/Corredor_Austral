@@ -204,10 +204,13 @@ class WebTest(TempDataDir):
         snap = conditions.snapshot(now=NOW, fetch_forecast=False)
         snap.current_weather["punta_delgada"] = {"temp_c": 9, "wind_kmh": 34, "gust_kmh": 99}
         html = web.render(snap, now=NOW)
-        hero = html.split("</header>")[0]
-        self.assertIn("ráfagas 60", hero)       # el máximo de la tarjeta (60), no 54 ni 99
-        self.assertNotIn("ráfagas 99", hero)
-        self.assertIn("Medido hace", html)
+        hero = html.split('<header class="hero"')[1].split("</header>")[0]
+        # Un solo lugar por dato: el viento está en las tarjetas de cruce, no repetido en el encabezado.
+        self.assertNotIn("ráfagas", hero)
+        self.assertNotIn("99", hero)
+        self.assertIn("Datos de hace", hero)
+        self.assertNotIn("los mismos valores del encabezado", html)
+        self.assertIn(">60<", html)             # la ráfaga de la tarjeta (60), no 54 ni 99
 
     def test_contraste_del_encabezado_y_botones_activos(self):
         css = web.CSS
