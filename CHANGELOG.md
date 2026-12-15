@@ -3,6 +3,12 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Web: el panel de arriba ya no dice "Normal" en rojo
+- Antes, si TABSA informaba el cruce normal pero nuestro cálculo veía riesgo alto, el recuadro mostraba "Normal" pintado de rojo (dos mensajes distintos en uno).
+- Ahora "Normal" aparece solo cuando el riesgo es bajo. Con riesgo medio dice "Puede suspenderse" y con riesgo alto "Probable suspensión", y debajo aclara "TABSA: normal · …".
+- Solo presentación: no cambia ningún dato ni el modelo.
+
+
 ## Web más ordenada y con los colores de la bandera (azul y naranja fluor)
 - **Menos para leer de un golpe**: barra fija arriba con atajos (Cruces, Salir, Camión, Zarpes, Historial, Cómo nos fue, Método). Al tocar un atajo baja a la sección y la abre. El atajo de la sección en pantalla se marca en naranja.
 - **Secciones plegables** (botón + / –): abiertas "¿A qué hora salgo?" y "Próximos zarpes"; cerradas Camión, Historial, Cómo nos fue, Método y Plan Flota. Todo el contenido sigue ahí, solo que a un toque.

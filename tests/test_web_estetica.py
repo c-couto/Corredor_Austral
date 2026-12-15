@@ -36,3 +36,20 @@ class EsteticaTest(TempDataDir):
         for color in ("#2ea8ff", "#ff8a1f"):
             self.assertIn(color, web.CSS)
         self.assertNotIn("124,92,255", web.CSS)   # se fue el violeta
+
+
+class PanelSinContradiccionTest(TempDataDir):
+    def _panel(self, rafaga):
+        add_run(NOW - timedelta(minutes=5), {"punta_delgada": rafaga}, "NORMAL")
+        add_forecast(NOW, [rafaga] * 48)
+        html = web.render(conditions.snapshot(now=NOW, fetch_forecast=False), now=NOW)
+        return html.split('<nav class="vistazo"')[1].split("</nav>")[0]
+
+    def test_normal_solo_con_riesgo_bajo(self):
+        self.assertIn("<em>Normal</em>", self._panel(30))
+
+    def test_con_riesgo_alto_y_tabsa_normal_no_dice_normal(self):
+        panel = self._panel(110)
+        self.assertNotIn("<em>Normal</em>", panel)
+        self.assertIn("Probable suspensión", panel)
+        self.assertIn("TABSA: normal", panel)
