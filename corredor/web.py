@@ -16,11 +16,12 @@ from __future__ import annotations
 import json
 import math
 import urllib.parse
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
 
 from . import __version__, config, model, pwa, resultados
+from . import resumen_hoy
 from .conditions import (RouteStatus, Snapshot, avisos_zarpe_anterior, closure_windows, prob_mostrada, nota_viento_ahora, describe_weather, fmt_duration,
                          gust_threshold, is_normal, pct, snapshot, verdict)
 from .mensaje import tarjeta_jpg, whatsapp_text
@@ -949,6 +950,15 @@ section.card:hover{border-color:rgba(46,168,255,.5)}
 .heat td{background:color-mix(in srgb,#ff8a1f calc(var(--a)*100%),var(--nd-bg))}
 .seg button[aria-pressed=true]{background:#2ea8ff;border-color:#2ea8ff;color:#021524;box-shadow:0 0 12px rgba(46,168,255,.6)}
 .plan li.top{outline-color:#ff8a1f}
+section.hoy{border-color:rgba(255,138,31,.45);box-shadow:0 0 22px -8px rgba(255,138,31,.55)}
+.hoy h2{margin-bottom:8px}.hoy-lista{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:8px}
+.hoy-lista li{display:flex}.hoy-lista a{flex:1;display:flex;gap:12px;align-items:flex-start;color:var(--fg);text-decoration:none;padding:10px 12px;border-radius:12px;background:var(--bg);border-left:5px solid var(--nd)}
+.hoy-lista i{width:12px;height:12px;border-radius:50%;background:var(--nd);flex:none;margin-top:5px}
+.hoy-lista span{display:flex;flex-direction:column;min-width:0}.hoy-lista em{font-style:normal;font-weight:700}.hoy-lista small{font-size:.86rem;color:var(--muted)}
+.hoy-bajo a{border-left-color:var(--ok)}.hoy-bajo i,.hoy-bajo em{background:none;color:var(--ok)}.hoy-bajo i{background:var(--ok)}
+.hoy-medio a{border-left-color:var(--mid)}.hoy-medio em{color:var(--mid)}.hoy-medio i{background:var(--mid)}
+.hoy-alto a{border-left-color:var(--hi)}.hoy-alto em{color:var(--hi)}.hoy-alto i{background:var(--hi)}
+@media (min-width:1024px){.hoy-lista{grid-template-columns:repeat(3,1fr)}section.hoy{padding:24px}}
 @media (max-width:1023px){.card{padding:14px}.vistazo em{font-size:1.15rem}}
 .clock b{text-shadow:0 0 28px rgba(46,168,255,.75)}
 .clock .date{color:#ffb366;font-weight:650}
@@ -1098,6 +1108,43 @@ var h=document.getElementById('hint-ios');if(h&&ios&&!standalone)h.hidden=false;
 """
 
 
+def _hoy(snap: Snapshot) -> str:
+    """Tarjeta "Hoy": una frase por cruce con cómo está y cuándo conviene cruzar."""
+    filas = "".join(
+        f'<li class="hoy-{i.nivel}"><a href="#cruce-{i.key}"><i aria-hidden="true"></i><span><b>{escape(i.name)}</b>'
+        f'<em>{escape(i.corto.removeprefix(i.name).strip().capitalize())}</em><small>{escape(i.consejo)}</small></span></a></li>'
+        for i in resumen_hoy.items(snap))
+    return (f'<section class="card hoy" id="hoy"><h2>Hoy, {escape(resumen_hoy.titulo_dia(snap))}</h2>'
+            f'<ul class="hoy-lista">{filas}</ul>'
+            '<p class="muted small">Basado en el estado de TABSA y nuestro pronóstico de viento para las próximas 24 h. '
+            'Confirmá siempre con TABSA antes de viajar.</p></section>')
+
+
+def _seo(snap: Snapshot, tarjeta: bool) -> str:
+    """Título, descripción y datos estructurados para buscadores y para compartir en redes."""
+    desc = escape(resumen_hoy.meta_description(snap), quote=True)
+    url = config.SITE_URL.rstrip("/") + "/" if config.SITE_URL else ""
+    canon = f'<link rel="canonical" href="{escape(url)}">' if url else ""
+    og_url = f'<meta property="og:url" content="{escape(url)}">' if url else ""
+    datos = {"@context": "https://schema.org", "@type": "WebApplication", "name": "Corredor Austral",
+             "description": resumen_hoy.meta_description(snap), "inLanguage": "es",
+             "applicationCategory": "TravelApplication", "operatingSystem": "Web",
+             "areaServed": "Estrecho de Magallanes (Primera Angostura, Río Verde, Punta Arenas–Porvenir)",
+             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "ARS"}}
+    if url:
+        datos["url"] = url
+    return (f'<meta name="description" content="{desc}">{canon}<meta name="robots" content="index,follow,max-image-preview:large">'
+            f'<meta property="og:type" content="website"><meta property="og:locale" content="es_AR">'
+            f'<meta property="og:site_name" content="Corredor Austral">{og_url}'
+            f'<meta property="og:title" content="{escape(TITULO_SEO, quote=True)}">'
+            f'<meta property="og:description" content="{desc}">'
+            f'<meta name="twitter:card" content="{"summary_large_image" if tarjeta else "summary"}">'
+            f'<script type="application/ld+json">{json.dumps(datos, ensure_ascii=False).replace("</", "<\\/")}</script>')
+
+
+TITULO_SEO = "Estado de la barcaza hoy: Primera Angostura, Río Verde y Porvenir · Corredor Austral"
+
+
 def _nav(items: list[tuple[str, str]], html: str) -> str:
     """Barra fija con atajos a cada sección (solo las que existen en la página)."""
     links = "".join(f'<a href="#{i}">{escape(t)}</a>' for i, t in items if f'id="{i}"' in html)
@@ -1135,11 +1182,12 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -
     weather_credit = ('<a href="https://www.met.no/" rel="noopener">MET Norway</a> (CC BY 4.0)'
                       if (snap.forecast_source or config.WEATHER_SOURCE).startswith("met")
                       else '<a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a>')
+    hoy = _hoy(snap)
     planner, camion, sailings = _planner(snap), _camion(snap), _sailings(snap)
     history, nos_fue, method = _history(snap), _como_nos_fue(resultados.calcular(now), now), _method(snap)
-    nav = _nav([("cruces", "Cruces"), ("planificador", "Salir"), ("camion", "Camión"), ("zarpes", "Zarpes"),
+    nav = _nav([("hoy", "Hoy"), ("cruces", "Cruces"), ("planificador", "Salir"), ("camion", "Camión"), ("zarpes", "Zarpes"),
                 ("historial", "Historial"), ("como-nos-fue", "Cómo nos fue"), ("metodo", "Método")],
-               planner + camion + sailings + history + nos_fue + method + "id=\"cruces\"")
+               planner + camion + sailings + history + nos_fue + method + hoy + "id=\"cruces\"")
     cards = '<div class="cruces" id="cruces">' + "".join(_route_card(snap, r) for r in snap.routes) + "</div>"
     # la imagen para compartir (tarjeta.jpg) solo se ofrece si de verdad se generó junto a la página
     img = ('<a class="btn" id="btn-img" href="tarjeta.jpg" download="corredor-austral.jpg">'
@@ -1153,8 +1201,8 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="refresh" content="900">
-<title>Corredor Austral</title>
-<meta name="description" content="¿Cruza o no cruza? Estado oficial y probabilidad de suspensión de los cruces del Estrecho de Magallanes: Primera Angostura, Punta Arenas–Porvenir y Río Verde.">
+<title>{TITULO_SEO}</title>
+{_seo(snap, tarjeta)}
 <meta name="theme-color" content="#07121c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -1162,8 +1210,6 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Corredor Austral">
 <meta name="color-scheme" content="dark">
-<meta property="og:title" content="Corredor Austral · el semáforo del Estrecho">
-<meta property="og:description" content="Estado oficial, probabilidad de suspensión por viento y la mejor hora para salir.">
 {og_img}
 <style>{CSS}{ENVIVO_CSS}</style>
 </head>
@@ -1178,6 +1224,7 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -
 <div class="wrap">
   {stale}
   {_vistazo(snap)}
+  {hoy}
   {_avisos_telegram()}
   {_envivo(snap)}
   <div class="info"><span aria-hidden="true">ℹ️</span><div>El <b>%</b> es la <b>probabilidad de que TABSA suspenda el
@@ -1215,6 +1262,20 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -
 """
 
 
+def escribir_robots_y_sitemap(out_dir: Path) -> None:
+    """robots.txt (siempre) y sitemap.xml (solo si se conoce la dirección pública, CORREDOR_SITE_URL)."""
+    base = config.SITE_URL.rstrip("/") + "/" if config.SITE_URL else ""
+    robots = "User-agent: *\nAllow: /\n" + (f"Sitemap: {base}sitemap.xml\n" if base else "")
+    (out_dir / "robots.txt").write_text(robots, encoding="utf-8", newline="\n")
+    if base:
+        hoy = to_local(datetime.now(timezone.utc)).strftime("%Y-%m-%d")
+        urls = "".join(f"<url><loc>{escape(base + p)}</loc><lastmod>{hoy}</lastmod><changefreq>hourly</changefreq></url>"
+                       for p in ("", "en-vivo/"))
+        (out_dir / "sitemap.xml").write_text(
+            '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+            f"{urls}</urlset>\n", encoding="utf-8", newline="\n")
+
+
 def build_site(out_dir: Path) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "index.html"
@@ -1227,4 +1288,5 @@ def build_site(out_dir: Path) -> Path:
         hay_tarjeta = False
     path.write_text(render(snap, tarjeta=hay_tarjeta), encoding="utf-8", newline="\n")
     pwa.escribir(out_dir)   # manifiesto, íconos y service worker: la web se puede instalar
+    escribir_robots_y_sitemap(out_dir)
     return path
