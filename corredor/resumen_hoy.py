@@ -105,3 +105,15 @@ def meta_description(snap: Snapshot, limite: int = 300) -> str:
     if len(texto) <= limite:
         return texto
     return texto[:limite].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+
+
+def meta_description_ruta(snap: Snapshot, key: str, limite: int = 300) -> str:
+    """Descripción para Google de la página de UN cruce: su estado de hoy y qué conviene hacer."""
+    item = next((i for i in items(snap) if i.key == key), None)
+    if item is None:
+        return meta_description(snap, limite)
+    texto = (f"Hoy, {titulo_dia(snap)}: {item.corto}. {item.consejo} Probabilidad de suspensión por viento, "
+             "pronóstico y avisos gratis. Confirmá siempre con TABSA.")
+    if len(texto) <= limite:
+        return texto
+    return texto[:limite].rsplit(" ", 1)[0].rstrip(",;:") + "…"

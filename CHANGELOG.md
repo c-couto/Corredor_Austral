@@ -3,6 +3,13 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Una página por cruce (para que Google nos encuentre por cada búsqueda)
+- Tres páginas nuevas: `/primera-angostura/`, `/punta-arenas-porvenir/` y `/rio-verde/`. Cada una tiene su **título** ("Estado de la barcaza Primera Angostura hoy", "Estado del ferry Punta Arenas–Porvenir hoy y próximos zarpes"…), su **descripción diaria** (cómo está hoy ese cruce y qué conviene hacer), migas de pan y datos estructurados.
+- Cada página lleva solo lo suyo: el estado "Hoy", el medidor y el gráfico del cruce, el planificador y el camión (Primera Angostura), los próximos zarpes (Punta Arenas ↔ Porvenir), la guía "Antes de cruzar" y "Cómo calculamos", más enlaces a los otros cruces y a la portada.
+- En la portada, cada tarjeta tiene "Ver el cruce completo →". El `sitemap.xml` incluye las tres páginas (con `CORREDOR_SITE_URL` cargada).
+- La portada no cambia. Solo presentación: no cambia datos ni modelo.
+
+
 ## Web más limpia: cada dato una sola vez
 - **Panel "Hoy" único**: el panel de los tres cruces y la tarjeta "Hoy" se unieron. Cada cruce muestra el color, la palabra (Normal / Puede suspenderse / Suspendido) y **una línea con qué hacer** ("Hay riesgo medio hasta las 22:00: si podés esperar, cruzá después"). El porcentaje queda solo en el medidor de cada tarjeta.
 - Encabezado sin el viento de Primera Angostura (está en su tarjeta). Se sacó el "Medido hace… (los mismos valores del encabezado)" de cada tarjeta y la frase "Se espera cruce normal" cuando todo está bien. Se sacó el segundo "confirmá con TABSA" (queda el cartel de arriba, el recuadro del % y el pie).

@@ -316,12 +316,12 @@ def _closed_phrase(snap: Snapshot, st: RouteStatus, status: str) -> str:
             f'<small>(hace <span data-ago="{format_ts(ep.start)}">{fmt_duration(snap.now - ep.start)}</span>)</small>')
 
 
-def _vistazo(snap: Snapshot) -> str:
+def _vistazo(snap: Snapshot, solo: str | None = None) -> str:
     """"Hoy": los tres cruces de un vistazo, arriba de todo. Cada uno dice cómo está (color y palabra) y
     qué conviene hacer (cuándo cruzar); el porcentaje y el detalle van en su tarjeta, no acá. Lleva a su tarjeta."""
     consejos = {i.key: i.consejo for i in resumen_hoy.items(snap)}
     items = []
-    for st in snap.routes:
+    for st in (r for r in snap.routes if solo in (None, r.key)):
         lvl, _ = verdict(snap, st)
         status, _ = snap.official_for(st)
         cerrado = bool(status) and is_normal(status) is False
@@ -339,10 +339,10 @@ def _vistazo(snap: Snapshot) -> str:
         items.append(f'<a class="v-{lvl}" href="#cruce-{st.key}"><i></i><span><b>{escape(st.name)}</b>'
                      f'<em>{escape(estado)}</em><small>{escape(detalle)}</small></span></a>')
     return (f'<section class="hoy" id="hoy"><h2>Hoy, {escape(resumen_hoy.titulo_dia(snap))}</h2>'
-            '<nav class="vistazo" aria-label="Estado de los cruces de un vistazo">' + "".join(items) + "</nav></section>")
+            f'<nav class="vistazo{" uno" if solo else ""}" aria-label="Estado de los cruces de un vistazo">' + "".join(items) + "</nav></section>")
 
 
-def _route_card(snap: Snapshot, st: RouteStatus) -> str:
+def _route_card(snap: Snapshot, st: RouteStatus, enlace: bool = False) -> str:
     lvl, phrase = verdict(snap, st)
     status, _ = snap.official_for(st)
     closed = bool(status) and is_normal(status) is False
@@ -350,6 +350,7 @@ def _route_card(snap: Snapshot, st: RouteStatus) -> str:
     # suspensión": se dice desde cuándo, y el gráfico y las ventanas muestran cuándo baja el viento.
     line = _closed_phrase(snap, st, status) if closed else escape(phrase)
     veredicto = "" if lvl == "bajo" and not closed else f'<p class="verdict v-{lvl}"><i></i><span>{line}</span></p>'
+    mas = (f'<a class="ver-mas" href="{RUTA_SLUG[st.key]}/">Ver el cruce completo →</a>' if enlace else "")
     ahora = nota_viento_ahora(snap, st)
     nota = f'<p class="muted small nota-ahora">{escape(ahora)}</p>' if ahora else ""
     return f"""
@@ -364,6 +365,7 @@ def _route_card(snap: Snapshot, st: RouteStatus) -> str:
   {_wind(st)}
   {_chart(snap, st)}
   {_windows(snap, st)}
+  {mas}
 </article>"""
 
 
@@ -957,6 +959,14 @@ section.hoy>h2{margin:0 0 10px;padding-top:6px;font-size:1.05rem;color:#ffb366}
 details.faq{border-bottom:1px solid var(--line)}details.faq summary{padding:11px 0;margin:0;font-size:.95rem}
 details.faq[open] summary{color:#ff9d3d}details.faq p{margin:0 0 12px}
 @media (min-width:1024px){.lista-viaje{grid-template-columns:repeat(2,1fr)}}
+.migas{margin:0 0 10px;font-size:.85rem;color:var(--muted)}.migas a{color:#ff9d3d}
+a.ver-mas{display:inline-block;margin-top:12px;font-weight:700;color:#ff9d3d;text-decoration:none}a.ver-mas:hover{text-decoration:underline}
+.otros-lista{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.otros-lista a{display:inline-block;padding:9px 14px;border-radius:99px;border:1px solid #2ea8ff;color:#e7eef5;text-decoration:none;font-weight:650}
+.otros-lista a:hover{background:#2ea8ff;color:#021524}
+@media (min-width:700px){.vistazo.uno{grid-template-columns:1fr}}
+@media (min-width:1024px){.cruces.uno{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:1024px){main>.wrap.uno{max-width:900px;margin-left:auto;margin-right:auto;width:100%}}
 @media (max-width:1023px){.card{padding:14px}.vistazo em{font-size:1.15rem}}
 .clock b{text-shadow:0 0 28px rgba(46,168,255,.75)}
 .clock .date{color:#ffb366;font-weight:650}
@@ -1139,27 +1149,50 @@ def _guia(snap: Snapshot) -> str:
 </section>"""
 
 
-def _seo(snap: Snapshot, tarjeta: bool) -> str:
+def _seo(snap: Snapshot, tarjeta: bool, ruta: str | None = None) -> str:
     """Título, descripción y datos estructurados para buscadores y para compartir en redes."""
-    desc = escape(resumen_hoy.meta_description(snap), quote=True)
-    url = config.SITE_URL.rstrip("/") + "/" if config.SITE_URL else ""
+    texto = resumen_hoy.meta_description_ruta(snap, ruta) if ruta else resumen_hoy.meta_description(snap)
+    desc = escape(texto, quote=True)
+    base = config.SITE_URL.rstrip("/") + "/" if config.SITE_URL else ""
+    url = base + (RUTA_SLUG[ruta] + "/" if ruta else "")
     canon = f'<link rel="canonical" href="{escape(url)}">' if url else ""
     og_url = f'<meta property="og:url" content="{escape(url)}">' if url else ""
     datos = {"@context": "https://schema.org", "@type": "WebApplication", "name": "Corredor Austral",
-             "description": resumen_hoy.meta_description(snap), "inLanguage": "es",
+             "description": texto, "inLanguage": "es",
              "applicationCategory": "TravelApplication", "operatingSystem": "Web",
              "areaServed": "Estrecho de Magallanes (Primera Angostura, Río Verde, Punta Arenas–Porvenir)",
              "offers": {"@type": "Offer", "price": "0", "priceCurrency": "ARS"}}
     if url:
         datos["url"] = url
+    extra = []
+    if ruta:   # la página de un cruce: es una página dentro del sitio, con migas de pan
+        nombre = snap.route(ruta).name
+        datos = {"@context": "https://schema.org", "@type": "WebPage", "name": _titulo(ruta), "description": texto,
+                 "inLanguage": "es", "isPartOf": {"@type": "WebSite", "name": "Corredor Austral"}, **({"url": url} if url else {})}
+        if base:
+            extra.append({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Corredor Austral", "item": base},
+                {"@type": "ListItem", "position": 2, "name": nombre, "item": url}]})
     return (f'<meta name="description" content="{desc}">{canon}<meta name="robots" content="index,follow,max-image-preview:large">'
             f'<meta property="og:type" content="website"><meta property="og:locale" content="es_AR">'
             f'<meta property="og:site_name" content="Corredor Austral">{og_url}'
-            f'<meta property="og:title" content="{escape(TITULO_SEO, quote=True)}">'
+            f'<meta property="og:title" content="{escape(_titulo(ruta), quote=True)}">'
             f'<meta property="og:description" content="{desc}">'
             f'<meta name="twitter:card" content="{"summary_large_image" if tarjeta else "summary"}">'
             + "".join(f'<script type="application/ld+json">{json.dumps(d, ensure_ascii=False).replace("</", "<\\/")}</script>'
-                      for d in (datos, guia.faq_jsonld(snap))))
+                      for d in (datos, guia.faq_jsonld(snap), *extra)))
+
+
+RUTA_SLUG = {"primera_angostura": "primera-angostura", "punta_arenas_porvenir": "punta-arenas-porvenir",
+             "rio_verde": "rio-verde"}
+# Cómo busca la gente cada cruce (va en el título de su página).
+RUTA_TITULO = {"primera_angostura": "Estado de la barcaza Primera Angostura hoy",
+               "punta_arenas_porvenir": "Estado del ferry Punta Arenas–Porvenir hoy y próximos zarpes",
+               "rio_verde": "Estado de la barcaza Río Verde hoy"}
+
+
+def _titulo(ruta: str | None) -> str:
+    return f"{RUTA_TITULO[ruta]} · Corredor Austral" if ruta else TITULO_SEO
 
 
 TITULO_SEO = "Estado de la barcaza hoy: Primera Angostura, Río Verde y Porvenir · Corredor Austral"
@@ -1193,8 +1226,18 @@ def _envivo(snap: Snapshot) -> str:
             .replace("{etiqueta}", "DEMO · hay un cruce suspendido" if parado else "EN VIVO · demo"))
 
 
-def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -> str:
+def _otros_cruces(snap: Snapshot, ruta: str) -> str:
+    """Enlaces a las otras páginas de cruce y a la portada (sirven al visitante y a Google)."""
+    otros = "".join(f'<li><a href="../{RUTA_SLUG[r.key]}/">{escape(r.name)}</a></li>' for r in snap.routes if r.key != ruta)
+    return ('<section class="card otros" id="otros-cruces"><h2>Otros cruces</h2>'
+            f'<ul class="otros-lista">{otros}<li><a href="../">Ver todos los cruces</a></li></ul></section>')
+
+
+def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False, ruta: str | None = None) -> str:
+    """La web. Con `ruta` (clave de un cruce) arma la página de ese cruce, más corta y con su propio título;
+    sale en una subcarpeta, por eso los archivos de la portada se piden con "../"."""
     now = now or snap.now
+    pre = "../" if ruta else ""
     stale = _datos_atrasados(snap, now)
     wa = "https://wa.me/?text=" + urllib.parse.quote(whatsapp_text(snap))
     tg = (f'<a class="btn" href="{escape(config.TELEGRAM_URL)}" rel="noopener">Avisos por Telegram</a>'
@@ -1202,18 +1245,29 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -
     weather_credit = ('<a href="https://www.met.no/" rel="noopener">MET Norway</a> (CC BY 4.0)'
                       if (snap.forecast_source or config.WEATHER_SOURCE).startswith("met")
                       else '<a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a>')
-    hoy = _vistazo(snap)
+    hoy = _vistazo(snap, ruta)
     antes = _guia(snap)
     planner, camion, sailings = _planner(snap), _camion(snap), _sailings(snap)
     history, nos_fue, method = _history(snap), _como_nos_fue(resultados.calcular(now), now), _method(snap)
-    nav = _nav([("hoy", "Hoy"), ("cruces", "Cruces"), ("planificador", "Salir"), ("camion", "Camión"), ("zarpes", "Zarpes"), ("antes-de-cruzar", "Antes de cruzar"),
+    if ruta:   # cada página de cruce lleva solo lo suyo
+        if ruta != config.PLANNER_ROUTE:
+            planner = camion = ""
+        if ruta != "punta_arenas_porvenir":
+            sailings = ""
+        history = nos_fue = ""
+    nav = _nav([("hoy", "Hoy"), ("cruces", "Cruce" if ruta else "Cruces"), ("planificador", "Salir"), ("camion", "Camión"), ("zarpes", "Zarpes"), ("antes-de-cruzar", "Antes de cruzar"),
                 ("historial", "Historial"), ("como-nos-fue", "Cómo nos fue"), ("metodo", "Método")],
                planner + camion + sailings + antes + history + nos_fue + method + hoy + "id=\"cruces\"")
-    cards = '<div class="cruces" id="cruces">' + "".join(_route_card(snap, r) for r in snap.routes) + "</div>"
+    cards = (f'<div class="cruces{" uno" if ruta else ""}" id="cruces">'
+             + "".join(_route_card(snap, r, enlace=not ruta) for r in snap.routes if ruta in (None, r.key)) + "</div>")
+    migas = (f'<p class="migas"><a href="../">Corredor Austral</a> › {escape(snap.route(ruta).name)}</p>' if ruta else "")
+    otros = _otros_cruces(snap, ruta) if ruta else ""
+    negocio = "" if ruta else _business(snap)
+    envivo = "" if ruta else _envivo(snap)
     # la imagen para compartir (tarjeta.jpg) solo se ofrece si de verdad se generó junto a la página
-    img = ('<a class="btn" id="btn-img" href="tarjeta.jpg" download="corredor-austral.jpg">'
+    img = (f'<a class="btn" id="btn-img" href="{pre}tarjeta.jpg" download="corredor-austral.jpg">'
            'Descargar imagen para compartir</a>' if tarjeta else "")
-    img_js = f"<script>{TARJETA_JS}</script>" if tarjeta else ""
+    img_js = (f"<script>{TARJETA_JS.replace('tarjeta.jpg', pre + 'tarjeta.jpg')}</script>" if tarjeta else "")
     og_img = (f'<meta property="og:image" content="{escape(config.SITE_URL.rstrip("/"))}/tarjeta.jpg">'
               if tarjeta and config.SITE_URL else "")
     return f"""<!doctype html>
@@ -1222,12 +1276,12 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="refresh" content="900">
-<title>{TITULO_SEO}</title>
-{_seo(snap, tarjeta)}
+<title>{_titulo(ruta)}</title>
+{_seo(snap, tarjeta, ruta)}
 <meta name="theme-color" content="#07121c">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="{pre}manifest.webmanifest">
+<link rel="icon" type="image/png" href="{pre}icon-192.png">
+<link rel="apple-touch-icon" href="{pre}apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Corredor Austral">
 <meta name="color-scheme" content="dark">
@@ -1242,11 +1296,12 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -
 {nav}
 {_hero(snap)}
 <main>
-<div class="wrap">
+<div class="wrap{" uno" if ruta else ""}">
   {stale}
+  {migas}
   {hoy}
   {_avisos_telegram()}
-  {_envivo(snap)}
+  {envivo}
   <div class="info"><span aria-hidden="true">ℹ️</span><div>El <b>%</b> es la <b>probabilidad de que TABSA suspenda el
   cruce</b> por viento. No mide el peligro de cruzar: eso lo deciden TABSA y la autoridad marítima.</div></div>
   {cards}
@@ -1258,7 +1313,8 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -
   {history}
   {nos_fue}
   {method}
-  {_business(snap)}
+  {otros}
+  {negocio}
   <div class="actions">
     <a class="btn wa" href="{escape(wa)}" rel="noopener">Compartir por WhatsApp</a>
     {img}
@@ -1274,7 +1330,7 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False) -
   </footer>
 </main>
 <script>{JS % {"offset": config.LOCAL_UTC_OFFSET_H}}</script>
-<script>{PWA_JS}</script>
+<script>{PWA_JS.replace("register('sw.js')", "register('" + pre + "sw.js')")}</script>
 <script>{GUIA_JS}</script>
 {img_js}
 </body>
@@ -1290,7 +1346,7 @@ def escribir_robots_y_sitemap(out_dir: Path) -> None:
     if base:
         hoy = to_local(datetime.now(timezone.utc)).strftime("%Y-%m-%d")
         urls = "".join(f"<url><loc>{escape(base + p)}</loc><lastmod>{hoy}</lastmod><changefreq>hourly</changefreq></url>"
-                       for p in ("", "en-vivo/"))
+                       for p in ("", *(s + "/" for s in RUTA_SLUG.values()), "en-vivo/"))
         (out_dir / "sitemap.xml").write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
             f"{urls}</urlset>\n", encoding="utf-8", newline="\n")
@@ -1307,6 +1363,10 @@ def build_site(out_dir: Path) -> Path:
         print(f"AVISO: no se pudo generar tarjeta.jpg ({str(e)[:150]}); la web sale sin ella.")
         hay_tarjeta = False
     path.write_text(render(snap, tarjeta=hay_tarjeta), encoding="utf-8", newline="\n")
+    for clave, slug in RUTA_SLUG.items():   # una página por cruce: /primera-angostura/, etc.
+        sub = out_dir / slug
+        sub.mkdir(parents=True, exist_ok=True)
+        (sub / "index.html").write_text(render(snap, tarjeta=hay_tarjeta, ruta=clave), encoding="utf-8", newline="\n")
     pwa.escribir(out_dir)   # manifiesto, íconos y service worker: la web se puede instalar
     escribir_robots_y_sitemap(out_dir)
     return path
