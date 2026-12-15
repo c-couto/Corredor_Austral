@@ -21,7 +21,7 @@ from html import escape
 from pathlib import Path
 
 from . import __version__, config, model, pwa, resultados
-from .conditions import (RouteStatus, Snapshot, avisos_zarpe_anterior, closure_windows, prob_mostrada, describe_weather, fmt_duration,
+from .conditions import (RouteStatus, Snapshot, avisos_zarpe_anterior, closure_windows, prob_mostrada, nota_viento_ahora, describe_weather, fmt_duration,
                          gust_threshold, is_normal, pct, snapshot, verdict)
 from .mensaje import tarjeta_jpg, whatsapp_text
 from .timeutil import fmt_local, format_ts, to_local
@@ -350,6 +350,8 @@ def _route_card(snap: Snapshot, st: RouteStatus) -> str:
     # Con el cruce ya suspendido por TABSA no se repite la palabra ni se muestra "probabilidad de
     # suspensión": se dice desde cuándo, y el gráfico y las ventanas muestran cuándo baja el viento.
     line = _closed_phrase(snap, st, status) if closed else escape(phrase)
+    ahora = nota_viento_ahora(snap, st)
+    nota = f'<p class="muted small nota-ahora">{escape(ahora)}</p>' if ahora else ""
     return f"""
 <article class="card route lvl-{lvl}" id="cruce-{st.key}">
   <header>
@@ -357,6 +359,7 @@ def _route_card(snap: Snapshot, st: RouteStatus) -> str:
     {"" if closed else _gauge_de(snap, st)}
   </header>
   <p class="verdict v-{lvl}"><i></i><span>{line}</span></p>
+  {nota}
   {_aviso_zarpe(snap, st)}
   {_wind(st)}
   {_medido(snap)}

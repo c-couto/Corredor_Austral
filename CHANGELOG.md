@@ -3,6 +3,13 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Punta Arenas ↔ Porvenir: color, frase y porcentaje hablan del mismo zarpe
+- Antes el porcentaje era el del **próximo zarpe** (ej. 31 %) pero el color y la frase ("Probable suspensión") salían del viento **de este momento** (ej. 51 %): se contradecían.
+- Ahora los tres salen de la misma probabilidad (la del próximo zarpe). Vale para la web, Telegram y WhatsApp (`conditions.verdict`).
+- Si el viento de ahora da más riesgo que el zarpe, aparece una línea chica: "Ahora el viento es más fuerte: ráfagas de 71 km/h (probabilidad en este momento 51 %)."
+- Los otros dos cruces no cambian. Solo presentación: no cambia el modelo ni los datos.
+
+
 ## Web: el panel de arriba ya no dice "Normal" en rojo
 - Antes, si TABSA informaba el cruce normal pero nuestro cálculo veía riesgo alto, el recuadro mostraba "Normal" pintado de rojo (dos mensajes distintos en uno).
 - Ahora "Normal" aparece solo cuando el riesgo es bajo. Con riesgo medio dice "Puede suspenderse" y con riesgo alto "Probable suspensión", y debajo aclara "TABSA: normal · …".

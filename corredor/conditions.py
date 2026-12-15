@@ -371,7 +371,29 @@ def verdict(snap: "Snapshot", st: RouteStatus) -> tuple[str, str]:
     status, _ = snap.official_for(st)
     if status and is_normal(status) is False:
         return "alto", f"Suspendido según TABSA ({status.lower()})"
-    return (st.level or "nd"), VERDICT[st.level]
+    # Cruce con horario: el nivel (color y frase) sigue a la MISMA probabilidad que se muestra (la del
+    # próximo zarpe), para que el número, el color y la frase no se contradigan.
+    p, proximo = prob_mostrada(snap, st)
+    nivel = model.level_for_prob(p) if proximo else st.level
+    return (nivel or "nd"), VERDICT[nivel]
+
+
+_ORDEN_NIVEL = {"bajo": 0, "medio": 1, "alto": 2}
+
+
+def nota_viento_ahora(snap: "Snapshot", st: RouteStatus) -> str | None:
+    """Línea chica para los cruces con horario: si AHORA el viento da más riesgo que el próximo zarpe,
+    se avisa (el nivel mostrado es el del zarpe). Sin zarpe, cruce suspendido o riesgo igual: None."""
+    status, _ = snap.official_for(st)
+    if status and is_normal(status) is False:
+        return None
+    p, proximo = prob_mostrada(snap, st)
+    if not proximo or st.p_now is None or st.gust_kmh is None:
+        return None
+    if _ORDEN_NIVEL.get(st.level, -1) <= _ORDEN_NIVEL.get(model.level_for_prob(p), -1):
+        return None
+    return (f"Ahora el viento es más fuerte: ráfagas de {st.gust_kmh:.0f} km/h "
+            f"(probabilidad en este momento {pct(st.p_now)}).")
 
 
 def closure_windows(st: RouteStatus, min_level: str = "medio",
