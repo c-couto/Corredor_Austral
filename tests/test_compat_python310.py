@@ -3,6 +3,7 @@ avisan si alguien escribe algo que solo existe desde 3.12: una barra invertida d
 (PEP 701). En 3.10 eso es un error de sintaxis y se caen TODAS las pruebas de la web (pasó el 15/12/2026)."""
 
 import ast
+import sys
 import unittest
 from pathlib import Path
 
@@ -30,9 +31,14 @@ class CompatibilidadTest(unittest.TestCase):
 
     def test_el_detector_encuentra_el_error(self):
         from tempfile import TemporaryDirectory
+        malo = "x = 1\ny = f'{x.replace(\"a\", \"\\\\n\")}'\n"   # barra invertida dentro de {}
         with TemporaryDirectory() as d:
             f = Path(d) / "x.py"
-            f.write_text("x = 1\ny = f'{x.replace(\"a\", \"\\\\n\")}'\n", encoding="utf-8")
+            f.write_text(malo, encoding="utf-8")
+            if sys.version_info < (3, 12):   # 3.10/3.11 ya lo rechazan solas: es justamente el error
+                with self.assertRaises(SyntaxError):
+                    ast.parse(malo)
+                return
             global RAIZ
             viejo, RAIZ = RAIZ, Path(d)
             try:
