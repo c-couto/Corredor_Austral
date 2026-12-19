@@ -3,6 +3,14 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Semáforo incrustable para otras webs
+- Cuatro semáforos chicos para pegar con un `<iframe>`: `/embed/primera-angostura/`, `/embed/punta-arenas-porvenir/`, `/embed/rio-verde/` y `/embed/todos/`. Muestran el mismo estado, color y consejo que la portada (una sola función decide: `_estado_cruce`), la hora del dato y un enlace a Corredor Austral. Con `?tema=claro` salen en fondo blanco.
+- **Nunca muestran un dato viejo como si fuera actual**: si pasan más de 90 min desde el último dato (la recolección se cortó) se atenúan y avisan "Datos desactualizados: confirmá el estado en TABSA". Un cruce suspendido nunca dice "Normal".
+- Sección nueva en la portada, "Poné el semáforo en tu web": se elige cruce y tema, se ve cómo queda y se copia el código con un botón. Gratis y sin registro; se pide dejar el enlace.
+- Los semáforos no se indexan en Google (`noindex`) ni están en el sitemap, para no competir con las páginas reales; el enlace de vuelta sí cuenta como enlace hacia nosotros.
+- Solo presentación: no cambia datos ni modelo. Pruebas nuevas.
+
+
 ## Web pulida: menos repetición y secciones sin huecos
 - **Una sola leyenda** para los tres gráficos de la portada (antes se repetía en cada tarjeta). La página de un cruce conserva la suya.
 - Se sacó la línea verde "✓ Próximas 48 h: sin riesgo relevante…" de cada tarjeta: ya lo dice el panel "Hoy" de arriba. Cuando hay riesgo, la lista de horarios sigue apareciendo.

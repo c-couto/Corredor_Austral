@@ -321,26 +321,28 @@ def _closed_phrase(snap: Snapshot, st: RouteStatus, status: str) -> str:
             f'<small>(hace <span data-ago="{format_ts(ep.start)}">{fmt_duration(snap.now - ep.start)}</span>)</small>')
 
 
+def _estado_cruce(snap: Snapshot, st: RouteStatus, consejo: str) -> tuple[str, str, str]:
+    """(nivel, palabra grande, detalle) de un cruce. Única fuente del panel "Hoy" y del semáforo incrustable."""
+    lvl, _ = verdict(snap, st)
+    status, _ = snap.official_for(st)
+    if status and is_normal(status) is False:
+        return lvl, status.capitalize(), "Según TABSA · " + consejo
+    # La palabra grande tiene que coincidir con el color: "Normal" solo si el riesgo es bajo.
+    # Si TABSA dice normal pero nosotros vemos riesgo, se dice el riesgo y TABSA va en el detalle.
+    riesgo = {"bajo": "Sin riesgo", "medio": "Puede suspenderse", "alto": "Probable suspensión"}
+    estado = "Normal" if status and lvl in ("bajo", "nd") else riesgo.get(lvl, "Sin datos")
+    if status and lvl in ("medio", "alto"):
+        consejo = "TABSA: normal · " + consejo
+    return lvl, estado, consejo
+
+
 def _vistazo(snap: Snapshot, solo: str | None = None) -> str:
     """"Hoy": los tres cruces de un vistazo, arriba de todo. Cada uno dice cómo está (color y palabra) y
     qué conviene hacer (cuándo cruzar); el porcentaje y el detalle van en su tarjeta, no acá. Lleva a su tarjeta."""
     consejos = {i.key: i.consejo for i in resumen_hoy.items(snap)}
     items = []
     for st in (r for r in snap.routes if solo in (None, r.key)):
-        lvl, _ = verdict(snap, st)
-        status, _ = snap.official_for(st)
-        cerrado = bool(status) and is_normal(status) is False
-        detalle = consejos.get(st.key, "")
-        if cerrado:
-            estado = status.capitalize()
-            detalle = "Según TABSA · " + detalle
-        else:
-            # La palabra grande tiene que coincidir con el color: "Normal" solo si el riesgo es bajo.
-            # Si TABSA dice normal pero nosotros vemos riesgo, se dice el riesgo y TABSA va en el detalle.
-            riesgo = {"bajo": "Sin riesgo", "medio": "Puede suspenderse", "alto": "Probable suspensión"}
-            estado = "Normal" if status and lvl in ("bajo", "nd") else riesgo.get(lvl, "Sin datos")
-            if status and lvl in ("medio", "alto"):
-                detalle = "TABSA: normal · " + detalle
+        lvl, estado, detalle = _estado_cruce(snap, st, consejos.get(st.key, ""))
         items.append(f'<a class="v-{lvl}" href="#cruce-{st.key}"><i></i><span><b>{escape(st.name)}</b>'
                      f'<em>{escape(estado)}</em><small>{escape(detalle)}</small></span></a>')
     return (f'<section class="hoy" id="hoy"><h2>Hoy, {escape(resumen_hoy.titulo_dia(snap))}</h2>'
@@ -715,6 +717,120 @@ def _method(snap: Snapshot) -> str:
 </section>"""
 
 
+EMBED_ALTO = {"todos": 330}   # alto sugerido del iframe (px); un cruce solo: EMBED_ALTO_UNO
+EMBED_ALTO_UNO = 150
+
+
+def render_embed(snap: Snapshot, now: datetime | None = None, clave: str = "todos") -> str:
+    """Semáforo chico para pegar en otra web con un iframe: estado de un cruce (o de los tres), la misma
+    palabra y color que la portada, la hora del dato y un enlace de vuelta. Si el dato queda viejo
+    (la recolección se cortó) se avisa solo en el navegador: nunca muestra "Normal" con un dato de hace horas."""
+    now = now or snap.now
+    consejos = {i.key: i.consejo for i in resumen_hoy.items(snap)}
+    filas = []
+    for st in (r for r in snap.routes if clave in ("todos", r.key)):
+        lvl, estado, detalle = _estado_cruce(snap, st, consejos.get(st.key, ""))
+        filas.append(f'<li class="v-{lvl}"><i></i><span><b>{escape(st.name)}</b><em>{escape(estado)}</em>'
+                     f'<small>{escape(detalle)}</small></span></li>')
+    fechas = [x for x in (snap.latest, snap.tabsa_latest) if x]
+    mas_viejo = min(fechas) if fechas else None
+    ts = format_ts(mas_viejo) if mas_viejo else ""
+    hora = fmt_local(mas_viejo, "%H:%M") if mas_viejo else "sin datos"
+    home = config.SITE_URL.rstrip("/") + "/" if config.SITE_URL else "../../"
+    titulo = "Estado de los cruces del Estrecho" if clave == "todos" else f"Estado de {snap.route(clave).name}"
+    return f"""<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="900">
+<meta name="robots" content="noindex,follow">
+<title>{escape(titulo)} · Corredor Austral</title>
+<style>{EMBED_CSS}</style>
+</head>
+<body>
+<main class="sem" id="sem" data-ts="{ts}" data-max-min="{config.CLIMA_ATRASADO_MIN}">
+  <ul>{"".join(filas)}</ul>
+  <p class="viejo" id="viejo" hidden>Datos desactualizados: confirmá el estado en <a href="{config.OFFICIAL_URL}" target="_blank" rel="noopener">TABSA</a>.</p>
+  <footer><span>Datos de las {hora} (hora local)</span>
+    <a href="{escape(home)}" target="_blank" rel="noopener">Corredor Austral</a></footer>
+</main>
+<script>{EMBED_JS}</script>
+</body>
+</html>
+"""
+
+
+EMBED_CSS = """
+*{box-sizing:border-box}html,body{margin:0}
+body{font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0b1a28;color:#e7eef5;--mut:#9fb2c4;--card:#10263a;--line:#1f3a52;--ok:#3ddc97;--mid:#f5b13d;--hi:#ff6b78;--nd:#8a99a8}
+body.claro{background:#fff;color:#0f1d2b;--mut:#4d5f70;--card:#f1f6fa;--line:#d4e0ea;--ok:#0f8a55;--mid:#a86400;--hi:#c8283a;--nd:#5d6b78}
+.sem{padding:8px}ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--nd);border-radius:12px;padding:9px 12px}
+li i{width:12px;height:12px;border-radius:50%;background:var(--nd);flex:none;margin-top:6px}
+li span{display:flex;flex-direction:column;min-width:0}li b{font-size:.92rem}li em{font-style:normal;font-size:1.3rem;font-weight:750;line-height:1.2}li small{font-size:.78rem;color:var(--mut)}
+.v-bajo{border-left-color:var(--ok)}.v-bajo i,.v-bajo em{color:var(--ok)}.v-bajo i{background:var(--ok)}
+.v-medio{border-left-color:var(--mid)}.v-medio em{color:var(--mid)}.v-medio i{background:var(--mid)}
+.v-alto{border-left-color:var(--hi)}.v-alto em{color:var(--hi)}.v-alto i{background:var(--hi)}
+.viejo{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--mid);font-size:.82rem;font-weight:600}
+a{color:#ff8a1f;font-weight:650}body.claro a{color:#b45a00}
+footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:.72rem;color:var(--mut)}
+"""
+
+EMBED_JS = """(function(){if(/[?&]tema=claro/.test(location.search))document.body.classList.add('claro');
+var m=document.getElementById('sem'),ts=m&&m.dataset.ts;
+if(!ts||(Date.now()-Date.parse(ts))/6e4>+m.dataset.maxMin){document.getElementById('viejo').hidden=false;
+document.querySelectorAll('li').forEach(function(l){l.style.opacity='.55'})}})();
+"""
+
+
+def _embed_ui(snap: Snapshot) -> str:
+    """Sección "Poné el semáforo en tu web": elegir cruce y tema, ver cómo queda y copiar el código."""
+    opciones = "".join(f'<option value="{s}">{escape(snap.route(k).name if k != "todos" else "Los tres cruces")}</option>'
+                       for k, s in EMBED_SLUGS.items())
+    base = config.SITE_URL.rstrip("/") + "/" if config.SITE_URL else ""
+    datos = json.dumps({"base": base, "alto": EMBED_ALTO, "alto_uno": EMBED_ALTO_UNO,
+                        "nombres": {s: (snap.route(k).name if k != "todos" else "los cruces del Estrecho")
+                                    for k, s in EMBED_SLUGS.items()}}, ensure_ascii=False).replace("</", "<\\/")
+    return f"""
+<section class="card" id="para-tu-web">
+  <details class="sec"><summary><h2>Poné el semáforo en tu web</h2></summary>
+  <p class="muted small">¿Tenés un hotel, una agencia, un negocio o un medio en la zona? Copiá este código y tus clientes
+  verán el estado del cruce siempre actualizado. Es gratis y sin registro; solo pedimos que dejes el enlace a Corredor Austral.</p>
+  <div class="cam-form">
+    <label>Cruce<select id="emb-cruce">{opciones}</select></label>
+    <label>Tema<select id="emb-tema"><option value="">Oscuro</option><option value="claro">Claro</option></select></label>
+  </div>
+  <iframe id="emb-prev" title="Vista previa del semáforo" loading="lazy" style="border:0;width:100%;max-width:360px"></iframe>
+  <label class="emb-cod">Código para pegar en tu página
+    <textarea id="emb-codigo" rows="4" readonly></textarea></label>
+  <button type="button" class="btn" id="emb-copiar">Copiar código</button>
+  <span class="muted small" id="emb-ok" role="status"></span>
+  <p class="muted small">Se actualiza solo cada 15 minutos. Si por algún motivo los datos quedan viejos, el semáforo lo avisa en vez de mostrar un estado desactualizado.
+  El estado oficial siempre es el de TABSA.</p>
+  <script type="application/json" id="emb-datos">{datos}</script>
+  </details>
+</section>"""
+
+
+EMBED_UI_JS = """
+(function(){var d=document.getElementById('emb-datos');if(!d)return;var D=JSON.parse(d.textContent),
+c=document.getElementById('emb-cruce'),t=document.getElementById('emb-tema'),p=document.getElementById('emb-prev'),
+cod=document.getElementById('emb-codigo'),ok=document.getElementById('emb-ok');
+function base(){return D.base||location.href.replace(/[#?].*$/,'').replace(/[^\/]*$/,'')}
+function url(s,tema){return base()+'embed/'+s+'/'+(tema?'?tema='+tema:'')}
+function act(){var s=c.value,tema=t.value,alto=s==='todos'?D.alto.todos:D.alto_uno,u=url(s,tema);
+p.src=u;p.style.height=alto+'px';
+cod.value='<iframe src="'+u+'" width="320" height="'+alto+'" style="border:0;max-width:100%" loading="lazy" title="Estado de '+D.nombres[s]+' - Corredor Austral"></iframe>';ok.textContent=''}
+c.addEventListener('change',act);t.addEventListener('change',act);
+document.getElementById('emb-copiar').addEventListener('click',function(){cod.select();
+var fin=function(){ok.textContent='¡Copiado!'};
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(cod.value).then(fin,function(){document.execCommand('copy');fin()});
+else{document.execCommand('copy');fin()}});
+var vis=new IntersectionObserver(function(es){if(es[0].isIntersecting){act();vis.disconnect()}});vis.observe(d.closest('section'));})();
+"""
+
+
 def _business(snap: Snapshot) -> str:
     high = any(verdict(snap, r)[0] == "alto" for r in snap.routes)
     contact = escape(config.CONTACT_URL)
@@ -973,6 +1089,9 @@ a.ver-mas{display:inline-block;margin-top:12px;font-weight:700;color:#ff9d3d;tex
 @media (min-width:700px){.vistazo.uno{grid-template-columns:1fr}}
 @media (min-width:1024px){.cruces.uno{grid-template-columns:minmax(0,1fr)}}
 @media (min-width:1024px){main>.wrap.uno{max-width:900px;margin-left:auto;margin-right:auto;width:100%}}
+.emb-cod{display:grid;gap:4px;margin:12px 0 8px;font-size:.8rem;color:var(--muted)}
+.emb-cod textarea{font:12px/1.4 ui-monospace,Consolas,monospace;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;resize:vertical}
+.cam-form select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 @media (max-width:1023px){.card{padding:14px}.vistazo em{font-size:1.15rem}}
 .clock b{text-shadow:0 0 28px rgba(46,168,255,.75)}
 .clock .date{color:#ffb366;font-weight:650}
@@ -1191,6 +1310,7 @@ def _seo(snap: Snapshot, tarjeta: bool, ruta: str | None = None) -> str:
 
 RUTA_SLUG = {"primera_angostura": "primera-angostura", "punta_arenas_porvenir": "punta-arenas-porvenir",
              "rio_verde": "rio-verde"}
+EMBED_SLUGS = {**RUTA_SLUG, "todos": "todos"}   # /embed/<cruce>/ y /embed/todos/
 # Cómo busca la gente cada cruce (va en el título de su página).
 RUTA_TITULO = {"primera_angostura": "Estado de la barcaza Primera Angostura hoy",
                "punta_arenas_porvenir": "Estado del ferry Punta Arenas–Porvenir hoy y próximos zarpes",
@@ -1272,6 +1392,7 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False, r
     migas = (f'<p class="migas"><a href="../">Corredor Austral</a> › {escape(snap.route(ruta).name)}</p>' if ruta else "")
     otros = _otros_cruces(snap, ruta) if ruta else ""
     negocio = "" if ruta else _business(snap)
+    embed_ui = "" if ruta else _embed_ui(snap)
     envivo = "" if ruta else _envivo(snap)
     # la imagen para compartir (tarjeta.jpg) solo se ofrece si de verdad se generó junto a la página
     img = (f'<a class="btn" id="btn-img" href="{pre}tarjeta.jpg" download="corredor-austral.jpg">'
@@ -1322,6 +1443,7 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False, r
   {history}
   {nos_fue}
   {method}
+  {embed_ui}
   {otros}
   {negocio}
   <div class="actions">
@@ -1341,6 +1463,7 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False, r
 <script>{JS % {"offset": config.LOCAL_UTC_OFFSET_H}}</script>
 <script>{PWA_JS.replace("register('sw.js')", "register('" + pre + "sw.js')")}</script>
 <script>{GUIA_JS}</script>
+{'<script>' + EMBED_UI_JS + '</script>' if embed_ui else ''}
 {img_js}
 </body>
 </html>
@@ -1372,6 +1495,10 @@ def build_site(out_dir: Path) -> Path:
         print(f"AVISO: no se pudo generar tarjeta.jpg ({str(e)[:150]}); la web sale sin ella.")
         hay_tarjeta = False
     path.write_text(render(snap, tarjeta=hay_tarjeta), encoding="utf-8", newline="\n")
+    for clave, slug in EMBED_SLUGS.items():   # semáforos para incrustar: /embed/<cruce>/ y /embed/todos/
+        sub = out_dir / "embed" / slug
+        sub.mkdir(parents=True, exist_ok=True)
+        (sub / "index.html").write_text(render_embed(snap, clave=clave), encoding="utf-8", newline="\n")
     for clave, slug in RUTA_SLUG.items():   # una página por cruce: /primera-angostura/, etc.
         sub = out_dir / slug
         sub.mkdir(parents=True, exist_ok=True)
