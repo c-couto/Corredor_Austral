@@ -893,14 +893,25 @@ def _embed_ui(snap: Snapshot) -> str:
     opciones = "".join(f'<option value="{s}">{escape(snap.route(k).name if k != "todos" else "Los tres cruces")}</option>'
                        for k, s in EMBED_SLUGS.items())
     base = config.SITE_URL.rstrip("/") + "/" if config.SITE_URL else ""
-    datos = json.dumps({"base": base, "alto": EMBED_ALTO, "alto_uno": EMBED_ALTO_UNO,
+    # "raiz": cómo llegar a la portada desde esta página (/semaforo/ -> ../). Sin dirección pública configurada, la vista
+    # previa y el código usan la carpeta de la portada; antes tomaban la de esta página y daban 404 (…/semaforo/embed/…).
+    datos = json.dumps({"base": base, "raiz": "../", "alto": EMBED_ALTO, "alto_uno": EMBED_ALTO_UNO,
                         "nombres": {s: (snap.route(k).name if k != "todos" else "los cruces del Estrecho")
                                     for k, s in EMBED_SLUGS.items()}}, ensure_ascii=False).replace("</", "<\\/")
     return f"""
 <section class="card" id="para-tu-web">
   <details class="sec"><summary><h2>Poné el semáforo en tu web</h2></summary>
-  <p class="muted small">¿Tenés un hotel, una agencia, un negocio o un medio en la zona? Copiá este código y tus clientes
-  verán el estado del cruce siempre actualizado. Es gratis y sin registro; solo pedimos que dejes el enlace a Corredor Austral.</p>
+  <div class="emb-que">
+    <p><b>¿Qué es?</b> Un cartel chico que muestra, siempre actualizado, si un cruce del Estrecho está <b>normal</b>,
+    <b>puede suspenderse</b> o <b>suspendido</b>. Lo pegás en la página de tu hotel, agencia, negocio o medio, y tus clientes ven
+    el estado sin tener que preguntarte.</p>
+    <ol class="emb-pasos">
+      <li><b>Elegí</b> el cruce y el color.</li>
+      <li><b>Copiá</b> el código de abajo.</li>
+      <li><b>Pegalo</b> en tu página (sirve en WordPress, Wix, Google Sites…; si no sabés cómo, dáselo a quien te hace la web).</li>
+    </ol>
+    <p class="muted small">Es gratis y sin registro; solo pedimos que dejes el enlace a Corredor Austral.</p>
+  </div>
   <div class="cam-form">
     <label>Cruce<select id="emb-cruce">{opciones}</select></label>
     <label>Tema<select id="emb-tema"><option value="">Oscuro</option><option value="claro">Claro</option></select></label>
@@ -921,11 +932,12 @@ EMBED_UI_JS = """
 (function(){var d=document.getElementById('emb-datos');if(!d)return;var D=JSON.parse(d.textContent),
 c=document.getElementById('emb-cruce'),t=document.getElementById('emb-tema'),p=document.getElementById('emb-prev'),
 cod=document.getElementById('emb-codigo'),ok=document.getElementById('emb-ok');
-function base(){return D.base||location.href.replace(/[#?].*$/,'').replace(/[^\\/]*$/,'')}
+function base(){return D.base||new URL(D.raiz||'./',location.href).href}
 function url(s,tema){return base()+'embed/'+s+'/'+(tema?'?tema='+tema:'')}
 function act(){var s=c.value,tema=t.value,alto=s==='todos'?D.alto.todos:D.alto_uno,u=url(s,tema);
 p.src=u;p.style.height=alto+'px';
-cod.value='<iframe src="'+u+'" width="320" height="'+alto+'" style="border:0;max-width:100%" loading="lazy" title="Estado de '+D.nombres[s]+' - Corredor Austral"></iframe>';ok.textContent=''}
+cod.value='<iframe src="'+u+'" width="320" height="'+alto+'" style="border:0;max-width:100%" loading="lazy" title="Estado de '+D.nombres[s]+' - Corredor Austral"></iframe>';ok.textContent='';aviso()}
+function aviso(){if(!/^https?:/.test(base()))ok.textContent='Abrí esta página desde la web publicada para copiar un código que funcione.'}
 c.addEventListener('change',act);t.addEventListener('change',act);
 document.getElementById('emb-copiar').addEventListener('click',function(){cod.select();
 var fin=function(){ok.textContent='¡Copiado!'};
@@ -1198,6 +1210,8 @@ a.ver-mas{display:inline-block;margin-top:12px;font-weight:700;color:#ff9d3d;tex
 @media (min-width:700px){.vistazo.uno{grid-template-columns:1fr}}
 @media (min-width:1024px){.cruces.uno{grid-template-columns:minmax(0,1fr)}}
 @media (min-width:1024px){main>.wrap.uno{max-width:900px;margin-left:auto;margin-right:auto;width:100%}}
+.emb-que{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:var(--bg);border-left:4px solid #ff8a1f}
+.emb-que p{margin:0 0 8px}.emb-pasos{margin:0 0 8px;padding-left:22px;display:grid;gap:4px}.emb-pasos li::marker{color:#ff8a1f;font-weight:800}
 .emb-cod{display:grid;gap:4px;margin:12px 0 8px;font-size:.8rem;color:var(--muted)}
 .sec.plano>h2{margin:0 0 12px}
 .cruces.uno .chartbox{max-width:720px;margin-left:auto;margin-right:auto}
