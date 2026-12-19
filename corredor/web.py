@@ -1431,6 +1431,10 @@ PWA_JS = """(function(){
 var off=document.getElementById('offline');
 function red(){if(off)off.hidden=navigator.onLine!==false}
 addEventListener('online',red);addEventListener('offline',red);red();
+var t0=Date.now();
+function fresco(){if(document.visibilityState==='visible'&&navigator.onLine!==false&&Date.now()-t0>3e5)location.reload()}
+document.addEventListener('visibilitychange',fresco);addEventListener('pageshow',fresco);addEventListener('online',fresco);
+addEventListener('focus',fresco);setInterval(fresco,6e4);
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});
 function abrir(){var t=location.hash&&document.getElementById(location.hash.slice(1));
 var d=t&&t.querySelector('details.sec');if(d)d.open=true}

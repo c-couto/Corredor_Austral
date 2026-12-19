@@ -15,7 +15,7 @@ from pathlib import Path
 
 NOMBRE = "Corredor Austral"
 COLOR_FONDO = "#07121c"
-VERSION_CACHE = "corredor-v1"   # subirla si cambia qué archivos se guardan
+VERSION_CACHE = "corredor-v2"   # subirla si cambia qué archivos se guardan
 
 ARCHIVOS = ("manifest.webmanifest", "sw.js", "icon-192.png", "icon-512.png", "apple-touch-icon.png")
 
@@ -39,7 +39,7 @@ def manifest() -> dict:
 
 
 def service_worker() -> str:
-    """Primero la red (datos frescos, con 5 s de paciencia); sin red, la última copia guardada."""
+    """Primero la red, saltando la copia del navegador (datos frescos, con 5 s de paciencia); sin red, la última copia guardada."""
     return f"""// Generado por corredor/pwa.py
 const CACHE = '{VERSION_CACHE}';
 const BASE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png'];
@@ -57,7 +57,7 @@ self.addEventListener('fetch', e => {{
   e.respondWith((async () => {{
     const cache = await caches.open(CACHE);
     try {{
-      const r = await Promise.race([fetch(req), new Promise((_, no) => setTimeout(no, 5000))]);
+      const r = await Promise.race([fetch(req, {{cache: 'no-cache'}}), new Promise((_, no) => setTimeout(no, 5000))]);
       if (r && r.ok) cache.put(req, r.clone());
       return r;
     }} catch (err) {{

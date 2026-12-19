@@ -3,6 +3,16 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## La web se actualiza sola en el celular (se acabó "Datos atrasados de hace 4 h")
+- **Qué pasaba**: los datos sí se recolectaban y publicaban, pero la página abierta en el celular (pestaña o app instalada) se
+  congela en segundo plano y su refresco automático (cada 15 min) no corre. Al volver, mostraba la lectura de hace horas y el
+  cartel "Datos atrasados" aparecía aunque la web publicada estuviera al día.
+- **Arreglo**: al volver a la pantalla (o recuperar la conexión), si la página lleva más de 5 minutos cargada, **se recarga sola**
+  con datos nuevos. Lo mismo en la pantalla En vivo. En segundo plano o sin conexión no recarga.
+- El service worker ahora pide siempre la versión nueva a la red (saltando la copia que GitHub Pages deja guardada 10 min) y
+  cambió de versión de caché (`corredor-v2`) para limpiar las copias viejas del celular.
+- Los datos, el modelo y los avisos no se tocaron.
+
 ## En vivo de Primera Angostura: viento y mar medidos, en vez de una pantalla vacía
 - Antes se entraba a En vivo en Primera Angostura y no había nada que ver (sin ferris, porque no hay AIS ni horario fijo y
   se dejó de simular). Ahora hay un panel con **datos reales y gratuitos** que el recolector ya guarda: viento de Punta Delgada
