@@ -3,6 +3,14 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Leyenda de los gráficos más clara
+- Se acabó "Medido" y "probable" sin contexto. Ahora la leyenda dice, en tres renglones: cada barra es la ráfaga de una hora;
+  **llena = ya pasó (medida)**, **solo contorno = por venir (pronóstico)**; el color es el riesgo de que TABSA suspenda el cruce:
+  verde bajo (menos de 20 %), amarillo puede suspenderse (20 a 50 %), rojo suspensión probable (más de 50 %). Los cortes salen de
+  `config.RISK_LEVELS`, así que no se desfasan.
+- El pronóstico dejó de ser "otro verde": ahora es la misma barra con el color del riesgo, pero solo contorno. Ya no hay dos verdes
+  casi iguales. Solo cambió la presentación: el modelo y los datos no se tocaron.
+
 ## Semáforo para tu web: se acabó el 404 y ahora se explica solo
 - **Arreglo del error 404**: en la página `/semaforo/` la vista previa y el código para copiar se armaban con la dirección de esa
   página (`…/semaforo/embed/…`), que no existe. Ahora se arman desde la portada (`…/embed/…`). **El código que se copiaba también
