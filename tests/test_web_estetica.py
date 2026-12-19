@@ -89,3 +89,31 @@ class UnSoloNivelPorCruceTest(TempDataDir):
         snap, st = self._snap(0.31)
         html = web.render(snap, now=NOW)
         self.assertIn("nota-ahora", html)
+
+
+class SinRepeticionesTest(TempDataDir):
+    """Cada cosa una sola vez: leyenda de los gráficos, aviso de 'sin riesgo' y orden de las secciones."""
+
+    def setUp(self):
+        super().setUp()
+        add_run(NOW - timedelta(minutes=5), {"punta_delgada": 30, "punta_arenas": 30, "porvenir": 30, "rio_verde": 30}, "NORMAL")
+        add_forecast(NOW, [30] * 48)
+        self.snap = conditions.snapshot(now=NOW, fetch_forecast=False)
+
+    def test_la_portada_tiene_una_sola_leyenda(self):
+        html = web.render(self.snap, now=NOW)
+        self.assertEqual(html.count('<figcaption class="legend">'), 1)
+        self.assertEqual(html.count('<svg class="chart"'), 3)
+
+    def test_la_pagina_de_un_cruce_conserva_su_leyenda(self):
+        html = web.render(self.snap, now=NOW, ruta="rio_verde")
+        self.assertEqual(html.count('<figcaption class="legend">'), 1)
+
+    def test_sin_el_aviso_verde_repetido_en_cada_tarjeta(self):
+        html = web.render(self.snap, now=NOW)
+        self.assertNotIn("Próximas 48 h: sin riesgo relevante", html)
+
+    def test_lo_abierto_primero_y_lo_plegado_despues(self):
+        html = web.render(self.snap, now=NOW)
+        orden = [html.index(f'id="{i}"') for i in ("planificador", "camion", "antes-de-cruzar", "historial")]
+        self.assertEqual(orden, sorted(orden))
