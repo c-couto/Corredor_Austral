@@ -43,7 +43,7 @@ class PaginasPorCruceTest(TempDataDir):
         self.assertIn('id="planificador"', self.pagina("primera_angostura"))
         self.assertNotIn('id="planificador"', self.pagina("rio_verde"))
         self.assertNotIn('id="historial"', self.pagina("primera_angostura"))
-        self.assertIn('id="antes-de-cruzar"', self.pagina("rio_verde"))
+        self.assertNotIn('id="antes-de-cruzar"', self.pagina("rio_verde"))   # la guía tiene su propia página
 
     def test_rutas_relativas_a_la_portada(self):
         html = self.pagina("primera_angostura")
@@ -66,7 +66,8 @@ class PaginasPorCruceTest(TempDataDir):
         self.assertIn('<link rel="canonical" href="https://ejemplo.test/web/rio-verde/">', html)
         bloques = [json.loads(b) for b in re.findall(r'application/ld\+json">(.*?)</script>', html, re.S)]
         tipos = {b["@type"] for b in bloques}
-        self.assertTrue({"WebPage", "BreadcrumbList", "FAQPage"} <= tipos)
+        self.assertTrue({"WebPage", "BreadcrumbList"} <= tipos)
+        self.assertNotIn("FAQPage", tipos)   # las preguntas están en "Antes de cruzar", no acá
 
     def test_build_site_escribe_las_tres_paginas_y_el_sitemap(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.object(config, "SITE_URL", "https://ejemplo.test/web"), \

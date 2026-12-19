@@ -18,16 +18,22 @@ class EsteticaTest(TempDataDir):
 
     def test_cada_atajo_apunta_a_una_seccion_que_existe(self):
         nav = self.html.split('<nav class="snav"')[1].split("</nav>")[0]
-        destinos = re.findall(r'href="#([^"]+)"', nav)
-        self.assertIn("cruces", destinos)
-        self.assertIn("planificador", destinos)
-        for d in destinos:
+        for d in re.findall(r'href="#([^"]+)"', nav):   # los saltos dentro de la portada
             self.assertIn(f'id="{d}"', self.html, f"el atajo #{d} no lleva a ningún lado")
+        # y las páginas: la barra lleva a cada herramienta, con la portada marcada como actual
+        self.assertIn('<a href="./" aria-current="page">Inicio</a>', nav)
+        for k in ("a-que-hora-salgo", "antes-de-cruzar", "historial", "como-nos-fue", "metodo"):
+            if k in web._paginas_disponibles(conditions.snapshot(now=NOW, fetch_forecast=False), []):
+                self.assertIn(f'href="{k}/"', nav)
 
-    def test_secciones_secundarias_plegadas_y_planificador_abierto(self):
-        self.assertIn('<details class="sec" open><summary><h2>¿A qué hora salgo?</h2>', self.html)
-        self.assertIn('<details class="sec"><summary><h2>Historial</h2>', self.html)
-        self.assertIn('<details class="sec"><summary><h2>Cómo calculamos la probabilidad</h2>', self.html)
+    def test_paginas_de_herramientas_con_la_seccion_a_la_vista_y_sin_plegar(self):
+        snap = conditions.snapshot(now=NOW, fetch_forecast=False)
+        for k, titulo in (("a-que-hora-salgo", "¿A qué hora salgo?"), ("historial", "Historial"),
+                          ("metodo", "Cómo calculamos la probabilidad"), ("antes-de-cruzar", "Antes de cruzar")):
+            html = web.render(snap, now=NOW, pagina=k)
+            self.assertIn(f'<div class="sec plano"><h2>{titulo}</h2>', html)
+            self.assertNotIn(f'<summary><h2>{titulo}</h2>', html)
+            self.assertEqual(html.count("<details"), html.count("</details>"))
 
     def test_cada_details_se_cierra(self):
         self.assertEqual(self.html.count("<details"), self.html.count("</details>"))
@@ -114,6 +120,8 @@ class SinRepeticionesTest(TempDataDir):
         self.assertNotIn("Próximas 48 h: sin riesgo relevante", html)
 
     def test_lo_abierto_primero_y_lo_plegado_despues(self):
-        html = web.render(self.snap, now=NOW)
-        orden = [html.index(f'id="{i}"') for i in ("planificador", "camion", "antes-de-cruzar", "historial")]
+        html = web.render(self.snap, now=NOW)   # la portada: cruces, después los zarpes y después los enlaces
+        orden = [html.index(f'id="{i}"') for i in ("cruces", "mas-info")]
         self.assertEqual(orden, sorted(orden))
+        for i in ("planificador", "camion", "antes-de-cruzar", "historial", "como-nos-fue", "metodo", "para-tu-web"):
+            self.assertNotIn(f'id="{i}"', html)   # cada una vive en su página

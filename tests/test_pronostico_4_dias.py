@@ -52,7 +52,8 @@ class WebTest(TempDataDir):
         forecast.save(forecast.format_ts(NOW), "test", {"punta_delgada": {"hourly": [
             {"t": forecast.format_ts(NOW + timedelta(hours=i)), "wind": 20, "gust": 40, "dir": 270} for i in range(horas)]}})
         snap = conditions.snapshot(now=NOW, fetch_forecast=False)
-        return snap, web.render(snap, now=NOW)
+        # el planificador y el camión viven en páginas distintas: se juntan para revisar los dos
+        return snap, web.render(snap, now=NOW, pagina="a-que-hora-salgo") + web.render(snap, now=NOW, pagina="camion")
 
     def test_el_pronostico_llega_a_96_horas_pero_el_planificador_sigue_con_48(self):
         snap, html = self.pagina(96)

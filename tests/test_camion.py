@@ -19,7 +19,7 @@ class SeccionCamionTest(TempDataDir):
     def pagina(self):
         add_run(NOW - timedelta(minutes=5), {"punta_delgada": 40, "bahia_azul": 40, "punta_arenas": 20}, "NORMAL")
         add_forecast(NOW, [40 + i for i in range(48)])
-        return web.render(conditions.snapshot(now=NOW, fetch_forecast=False), now=NOW)
+        return web.render(conditions.snapshot(now=NOW, fetch_forecast=False), now=NOW, pagina="camion")
 
     def test_aparece_con_pronostico_y_aclara_el_supuesto(self):
         html = self.pagina()
@@ -32,8 +32,10 @@ class SeccionCamionTest(TempDataDir):
 
     def test_sin_pronostico_no_se_muestra(self):
         add_run(NOW - timedelta(minutes=5), {"punta_delgada": 40}, "NORMAL")
-        html = web.render(conditions.snapshot(now=NOW, fetch_forecast=False), now=NOW)
+        snap = conditions.snapshot(now=NOW, fetch_forecast=False)
+        html = web.render(snap, now=NOW)
         self.assertNotIn('id="camion"', html)
+        self.assertNotIn("camion/", html)            # sin pronóstico tampoco hay enlace a la página
 
 
 @unittest.skipUnless(NODE, "hace falta node")

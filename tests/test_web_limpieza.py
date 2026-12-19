@@ -38,7 +38,8 @@ class TarjetaSuspendidaTest(TempDataDir):
         self.assertIn("Suspendido (TABSA)", self.html)  # se explica en la leyenda
 
     def test_historial_sin_repetir_la_palabra(self):
-        hist = self.html.split("<h2>Historial</h2>")[1].split("</section>")[0]
+        pagina = web.render(self.snap, now=NOW, pagina="historial")
+        hist = pagina.split("<h2>Historial</h2>")[1].split("</section>")[0]
         self.assertNotIn("SUSPENDIDO", hist)
         self.assertIn("sigue", hist)
 
@@ -65,7 +66,7 @@ class OperacionTest(TempDataDir):
         snap = conditions.snapshot(now=NOW, fetch_forecast=False)
         op = next(o for o in snap.operation if o.key == "punta_arenas_porvenir")
         self.assertEqual((op.total, op.events), (2, 1))
-        self.assertIn("1 de 2 · 1 cancelado", web.render(snap, now=NOW))
+        self.assertIn("1 de 2 · 1 cancelado", web.render(snap, now=NOW, pagina="historial"))
 
 
 class VentanasTest(TempDataDir):
@@ -81,17 +82,18 @@ class MetodoHonestoTest(TempDataDir):
         add_run(NOW - timedelta(hours=3), {"punta_delgada": 40}, "NORMAL")
         add_run(NOW - timedelta(minutes=5), {"punta_delgada": 40}, "NORMAL")
         html = web.render(conditions.snapshot(now=NOW, fetch_forecast=False), now=NOW)
-        met = html.split("Cómo calculamos la probabilidad")[1].split("</section>")[0]
+        met = web.render(conditions.snapshot(now=NOW, fetch_forecast=False), now=NOW, pagina="metodo")
+        met = met.split("Cómo calculamos la probabilidad</h2>")[1].split("</section>")[0]
         self.assertIn("Regla base (hacen falta 8 temporales; hay 0)", met)
         self.assertIn("hacen falta 8 zarpes cancelados", met)
-        self.assertNotIn("acierta el orden", html)
+        self.assertNotIn("acierta el orden", met)
 
     def test_aprendido_muestra_cuanto_mejora_con_datos_nuevos(self):
         snap = conditions.snapshot(now=NOW, fetch_forecast=False)
         m = snap.routes[0].model
         m.kind, m.n_events = "trained", 9
         m.metrics = {"brier_modelo": 0.03, "brier_regla_base": 0.06, "auc_modelo": 0.98}
-        met = web.render(snap, now=NOW).split("Cómo calculamos la probabilidad")[1].split("</section>")[0]
+        met = web.render(snap, now=NOW, pagina="metodo").split("Cómo calculamos la probabilidad</h2>")[1].split("</section>")[0]
         self.assertIn("Aprendido con 9 temporales; probado con datos nuevos: 50 % menos error que la regla base", met)
         self.assertNotIn("98 %", met)
 

@@ -68,7 +68,7 @@ class SeoTest(TempDataDir):
     def test_tarjeta_hoy_y_atajo(self):
         html = self.html()
         self.assertIn('id="hoy"', html)
-        self.assertIn('<a href="#hoy">Hoy</a>', html)
+        self.assertIn('aria-current="page">Inicio</a>', html)
 
     def test_datos_estructurados_son_json_valido(self):
         html = self.html("https://ejemplo.test/web")
