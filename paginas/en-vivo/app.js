@@ -409,6 +409,15 @@ async function iniciar() {
   requestAnimationFrame(cuadro);
 }
 
+// En el celular la pestaña (o la app instalada) se congela en segundo plano y los relojes se detienen:
+// al volver, si pasaron más de 5 min desde que se cargó, se recarga para leer datos nuevos.
+const cargadaA = Date.now();
+const alVolver = () => { if (document.visibilityState === "visible" && navigator.onLine !== false && Date.now() - cargadaA > 3e5) location.reload(); };
+document.addEventListener("visibilitychange", alVolver);
+addEventListener("pageshow", alVolver);
+addEventListener("online", alVolver);
+addEventListener("focus", alVolver);
+
 iniciar().catch((e) => {
   console.error(e);
   const t = $("#estado-txt");
