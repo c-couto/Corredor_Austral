@@ -107,6 +107,8 @@ class Snapshot:
     now: datetime
     current_weather: dict[str, dict] = field(default_factory=dict)  # clima del momento por lugar
     operation: list["Operation"] = field(default_factory=list)      # cómo operó cada cruce (7 días)
+    susp_dias: dict[str, dict[str, int]] = field(default_factory=dict)  # día local -> {cruce: suspensiones}
+    tabsa_first: datetime | None = None      # primera lectura de TABSA que guardamos
 
     def is_stale(self, now: datetime | None = None) -> bool:
         if self.latest is None:
@@ -247,6 +249,37 @@ def _operation(now: datetime, state_rows: list[dict], sailing_rows: list[dict],
     return out
 
 
+def suspension_days(episodes: list[Episode], sailing_rows: list[dict]) -> dict[str, dict[str, int]]:
+    """Suspensiones REALES por día local y por cruce, según TABSA (solo cuenta lo que ya pasó).
+    Mismo criterio que `model.events_for`: un temporal = 1 aunque dure horas, y cada zarpe cancelado = 1
+    (se toma su último estado leído; se dejan afuera los que no fueron por clima)."""
+    out: dict[str, dict[str, int]] = {}
+
+    def sumar(dia: str, key: str) -> None:
+        d = out.setdefault(dia, {})
+        d[key] = d.get(key, 0) + 1
+
+    por_tabsa = {cfg["tabsa"]: key for key, cfg in config.ROUTES.items() if cfg.get("tabsa")}
+    for e in episodes:
+        if e.subject in por_tabsa:
+            sumar(to_local(e.start).date().isoformat(), por_tabsa[e.subject])
+    excluidos = model.non_weather_sailings()
+    for key, cfg in config.ROUTES.items():
+        if not cfg.get("scheduled"):
+            continue
+        last: dict[tuple[str, str, str], tuple[str, str]] = {}
+        for r in sailing_rows:
+            if (r.get("status") and r.get("date") and r.get("departure") and model.is_route_sailing(r, key)
+                    and model.sailing_key(r["date"], r["departure"], r["origin"]) not in excluidos):
+                k = (r["date"], r["departure"], r["origin"])
+                if k not in last or r["ts_utc"] >= last[k][0]:
+                    last[k] = (r["ts_utc"], r["status"])
+        for (fecha, _, _), (_, status) in last.items():
+            if model.is_disrupted(status):
+                sumar(fecha, key)
+    return out
+
+
 def snapshot(now: datetime | None = None, fetch_forecast: bool = True) -> Snapshot:
     now = now or datetime.now(timezone.utc)
     models = model.load()
@@ -347,6 +380,8 @@ def snapshot(now: datetime | None = None, fetch_forecast: bool = True) -> Snapsh
         sailings=sailings,
         episodes=episodes,
         operation=_operation(now, state_rows, sailing_rows, episodes),
+        susp_dias=suspension_days(episodes, sailing_rows),
+        tabsa_first=parse_ts(state_rows[0]["ts_utc"]) if state_rows else None,
         heat=dict(heat),
         tabsa_days=len(days),
         tabsa_samples=sum(c[0] for c in heat.values()),
