@@ -3,6 +3,13 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Web pulida: menos repetición y secciones sin huecos
+- **Una sola leyenda** para los tres gráficos de la portada (antes se repetía en cada tarjeta). La página de un cruce conserva la suya.
+- Se sacó la línea verde "✓ Próximas 48 h: sin riesgo relevante…" de cada tarjeta: ya lo dice el panel "Hoy" de arriba. Cuando hay riesgo, la lista de horarios sigue apareciendo.
+- **Orden de las secciones**: primero las abiertas (¿A qué hora salgo?, Próximos zarpes) y después las plegadas (Camión, Antes de cruzar, Historial, Cómo nos fue, Método, Plan Flota). Se acabaron los huecos en pantalla grande. El menú de arriba sigue el mismo orden.
+- Solo presentación: no cambia datos ni modelo. Pruebas nuevas.
+
+
 ## Una página por cruce (para que Google nos encuentre por cada búsqueda)
 - Tres páginas nuevas: `/primera-angostura/`, `/punta-arenas-porvenir/` y `/rio-verde/`. Cada una tiene su **título** ("Estado de la barcaza Primera Angostura hoy", "Estado del ferry Punta Arenas–Porvenir hoy y próximos zarpes"…), su **descripción diaria** (cómo está hoy ese cruce y qué conviene hacer), migas de pan y datos estructurados.
 - Cada página lleva solo lo suyo: el estado "Hoy", el medidor y el gráfico del cruce, el planificador y el camión (Primera Angostura), los próximos zarpes (Punta Arenas ↔ Porvenir), la guía "Antes de cruzar" y "Cómo calculamos", más enlaces a los otros cruces y a la portada.

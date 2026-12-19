@@ -176,7 +176,7 @@ def _wind(st: RouteStatus) -> str:
       {wave}</dl>"""
 
 
-def _chart(snap: Snapshot, st: RouteStatus) -> str:
+def _chart(snap: Snapshot, st: RouteStatus, leyenda: bool = True) -> str:
     """Barras de ráfagas por hora: últimas 24 h (medidas) + próximas 48 h (pronóstico),
     sobre zonas de color según la probabilidad de suspensión que implica cada ráfaga."""
     now = snap.now
@@ -268,12 +268,17 @@ def _chart(snap: Snapshot, st: RouteStatus) -> str:
              f"en kilómetros por hora")
     return f"""<figure class="chartbox">
     <svg class="chart" viewBox="0 0 {W} {H}" role="img" aria-label="{escape(label)}">{"".join(parts)}</svg>
-    <figcaption class="legend">
+    {_leyenda(had_closure) if leyenda else ""}</figure>"""
+
+
+def _leyenda(con_cierre: bool = False) -> str:
+    """Referencias del gráfico. Con varios gráficos juntos se muestra una sola vez, debajo de todos."""
+    return f"""<figcaption class="legend">
       <span><i class="lg lg-past"></i>Medido</span><span><i class="lg lg-fc"></i>Pronóstico</span>
-      {'<span><i class="lg lg-susp"></i>Suspendido (TABSA)</span>' if had_closure else ""}
+      {'<span><i class="lg lg-susp"></i>Suspendido (TABSA)</span>' if con_cierre else ""}
       <span class="lg-colors"><i class="dot d-bajo"></i>normal <i class="dot d-medio"></i>puede suspenderse
       <i class="dot d-alto"></i>probable</span>
-    </figcaption></figure>"""
+    </figcaption>"""
 
 
 def _windows(snap: Snapshot, st: RouteStatus) -> str:
@@ -281,7 +286,7 @@ def _windows(snap: Snapshot, st: RouteStatus) -> str:
         return ""
     wins = closure_windows(st, "medio", 48)
     if not wins:
-        return '<p class="win win-ok">✓ Próximas 48 h: sin riesgo relevante de suspensión por viento.</p>'
+        return ""   # sin riesgo no hay nada que listar: ya lo dice el panel de arriba
     items = []
     for first, last, worst in wins[:3]:
         end = last.t + timedelta(hours=1)
@@ -342,7 +347,7 @@ def _vistazo(snap: Snapshot, solo: str | None = None) -> str:
             f'<nav class="vistazo{" uno" if solo else ""}" aria-label="Estado de los cruces de un vistazo">' + "".join(items) + "</nav></section>")
 
 
-def _route_card(snap: Snapshot, st: RouteStatus, enlace: bool = False) -> str:
+def _route_card(snap: Snapshot, st: RouteStatus, enlace: bool = False, leyenda: bool = True) -> str:
     lvl, phrase = verdict(snap, st)
     status, _ = snap.official_for(st)
     closed = bool(status) and is_normal(status) is False
@@ -363,7 +368,7 @@ def _route_card(snap: Snapshot, st: RouteStatus, enlace: bool = False) -> str:
   {nota}
   {_aviso_zarpe(snap, st)}
   {_wind(st)}
-  {_chart(snap, st)}
+  {_chart(snap, st, leyenda)}
   {_windows(snap, st)}
   {mas}
 </article>"""
@@ -867,6 +872,7 @@ dd{margin:0;font-size:1.45rem;font-weight:750;font-variant-numeric:tabular-nums;
 .tick{stroke:var(--line)}.daysep{stroke:var(--muted);stroke-width:.8;stroke-dasharray:2 3;opacity:.6}.nowl{stroke:var(--fg);stroke-width:1.2;stroke-dasharray:3 2;opacity:.7}.now-t{fill:var(--fg);font-weight:700}
 .legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.7rem;color:var(--muted);margin-top:4px}
 .legend span{display:inline-flex;align-items:center;gap:5px}
+.cruces+.legend{justify-content:center;margin:10px 0 0}
 .lg{width:10px;height:10px;border-radius:2px;display:inline-block}.lg-past{background:var(--ok)}.lg-fc{background:var(--ok);opacity:.45}
 .lg-susp{background:var(--hi);opacity:.3}.tick-ok{color:var(--ok);font-weight:800;font-size:1.1rem}
 .lg-colors{gap:4px!important}.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:4px}
@@ -1255,11 +1261,14 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False, r
         if ruta != "punta_arenas_porvenir":
             sailings = ""
         history = nos_fue = ""
-    nav = _nav([("hoy", "Hoy"), ("cruces", "Cruce" if ruta else "Cruces"), ("planificador", "Salir"), ("camion", "Camión"), ("zarpes", "Zarpes"), ("antes-de-cruzar", "Antes de cruzar"),
+    nav = _nav([("hoy", "Hoy"), ("cruces", "Cruce" if ruta else "Cruces"), ("planificador", "Salir"), ("zarpes", "Zarpes"), ("camion", "Camión"), ("antes-de-cruzar", "Antes de cruzar"),
                 ("historial", "Historial"), ("como-nos-fue", "Cómo nos fue"), ("metodo", "Método")],
                planner + camion + sailings + antes + history + nos_fue + method + hoy + "id=\"cruces\"")
     cards = (f'<div class="cruces{" uno" if ruta else ""}" id="cruces">'
-             + "".join(_route_card(snap, r, enlace=not ruta) for r in snap.routes if ruta in (None, r.key)) + "</div>")
+             + "".join(_route_card(snap, r, enlace=not ruta, leyenda=bool(ruta)) for r in snap.routes if ruta in (None, r.key))
+             + "</div>")
+    if not ruta:   # tres gráficos juntos: una sola leyenda, debajo de todos
+        cards += _leyenda('class="susp"' in cards)
     migas = (f'<p class="migas"><a href="../">Corredor Austral</a> › {escape(snap.route(ruta).name)}</p>' if ruta else "")
     otros = _otros_cruces(snap, ruta) if ruta else ""
     negocio = "" if ruta else _business(snap)
@@ -1307,8 +1316,8 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False, r
   {cards}
 </div>
   {planner}
-  {camion}
   {sailings}
+  {camion}
   {antes}
   {history}
   {nos_fue}
