@@ -3,6 +3,19 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Gráfico de suspensiones reales y temporizador del próximo zarpe
+- **Historial: gráfico "Suspensiones por día"** con lo que TABSA registró de verdad (hasta los últimos 90 días), apilado por
+  cruce. Cuenta igual que el modelo: un temporal = 1 aunque dure horas, y cada zarpe cancelado = 1 (los totales coinciden con
+  `model.events_for`; hay una prueba que lo exige). Cada barra tiene su detalle al pasar el mouse o el dedo, y debajo hay un
+  resumen en texto. Dato nuevo en `Snapshot`: `susp_dias` y `tabsa_first` (solo lectura, no toca los CSV).
+- **Próximos zarpes: temporizador** con cuenta regresiva hasta el próximo zarpe Punta Arenas ↔ Porvenir, según el horario que
+  publica TABSA, con el ferri en su puerto y una línea hasta el destino. Al llegar a cero dice "¡Zarpó!".
+  **Si TABSA lo da por suspendido o cancelado no hay cuenta regresiva ni ferri en camino** (regla del proyecto): muestra el estado.
+  Aparece en la portada y en la página de Punta Arenas–Porvenir. Primera Angostura y Río Verde no tienen temporizador:
+  TABSA no publica sus zarpes en esa lista.
+- Solo presentación y lectura de datos: no cambia el modelo ni los CSV. Pruebas nuevas.
+
+
 ## Cada herramienta en su página (la portada deja de ser "una sola página larga")
 - **La portada queda corta**: "Hoy", los tres cruces y los **Próximos zarpes** (ahora siempre a la vista, sin plegar).
   Debajo del panel "Hoy" hay **cuatro botones**: ¿A qué hora salgo?, Antes de cruzar, Próximos zarpes y Semáforo para tu web.

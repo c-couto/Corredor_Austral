@@ -493,6 +493,39 @@ def _camion(snap: Snapshot) -> str:
 </section>"""
 
 
+PROX_JS = """(function(){var e=document.getElementById('prox-zarpe');if(!e||e.dataset.parado)return;
+var t=+e.dataset.t,r=document.getElementById('prox-t'),f=e.querySelector('.prox-linea i');
+function dos(n){return(n<10?'0':'')+n}
+function tic(){var s=Math.round((t-Date.now())/1000);
+if(s<=0){r.textContent='¡Zarpó!';e.classList.add('zarpo');if(f)f.title='Posición estimada';return false}
+var h=Math.floor(s/3600),m=Math.floor(s%3600/60);
+r.textContent=h?h+' h '+dos(m)+' min':dos(m)+':'+dos(s%60);return true}
+if(tic()){var i=setInterval(function(){if(!tic())clearInterval(i)},1000)}})();
+"""
+
+
+def _proximo_zarpe(snap: Snapshot) -> str:
+    """Temporizador del próximo zarpe Punta Arenas ↔ Porvenir, con el horario que publica TABSA.
+    Si TABSA lo da por suspendido o cancelado no hay cuenta regresiva ni ferri en camino."""
+    s = snap.next_sailing()
+    if not s:
+        return ""
+    parado = not is_normal(s.status)
+    cuando = f"{_day_label(s.departure_utc, snap.now)} {escape(s.departure)}"
+    leido = (f' · horario leído de TABSA a las {fmt_local(snap.tabsa_latest, "%H:%M")}' if snap.tabsa_latest else "")
+    if parado:
+        reloj = (f'<b id="prox-t">{escape(s.status.capitalize())}</b>'
+                 f'<small>Zarpe de las {escape(s.departure)} ({escape(s.origin)} → {escape(s.destination)}), según TABSA{leido}</small>')
+    else:
+        reloj = (f'<b id="prox-t">{fmt_duration(s.departure_utc - snap.now)}</b>'
+                 f'<small>Próximo zarpe: {cuando} · {escape(s.origin)} → {escape(s.destination)}{leido}</small>')
+    return (f'<div class="prox{" parado" if parado else ""}" id="prox-zarpe" data-t="{int(s.departure_utc.timestamp() * 1000)}"'
+            f'{" data-parado=1" if parado else ""} role="timer" aria-live="off">'
+            f'<div class="prox-ruta"><span>{escape(s.origin)}</span><div class="prox-linea"><i aria-hidden="true">⛴️</i></div>'
+            f'<span>{escape(s.destination)}</span></div>'
+            f'<div class="prox-reloj">{reloj}</div></div><script>{PROX_JS}</script>')
+
+
 def _sailings(snap: Snapshot) -> str:
     if not snap.sailings:
         return ""
@@ -509,6 +542,7 @@ def _sailings(snap: Snapshot) -> str:
     return f"""
 <section class="card" id="zarpes">
   <details class="sec" open><summary><h2>Próximos zarpes Punta Arenas ↔ Porvenir</h2></summary>
+  {_proximo_zarpe(snap)}
   <table><thead><tr><th>Zarpe</th><th>Sentido</th><th>TABSA</th><th>Prob. susp.</th></tr></thead>
   <tbody>{"".join(rows)}</tbody></table>
   <p class="muted small">✓ = TABSA lo informa normal. "Prob. susp.": nuestra estimación de que ese zarpe se
@@ -553,6 +587,68 @@ def _operation(snap: Snapshot) -> str:
             f'pueden ser por cualquier motivo, no solo viento.</p>')
 
 
+CRUCE_COLOR = {"primera_angostura": "#2ea8ff", "punta_arenas_porvenir": "#ff8a1f", "rio_verde": "#e7eef5"}
+GRAFICO_MAX_DIAS = 90
+
+
+def _grafico_suspensiones(snap: Snapshot) -> str:
+    """Barras por día con las suspensiones REALES que registró TABSA (un temporal = 1; en Punta Arenas–Porvenir,
+    cada zarpe cancelado = 1), apiladas por cruce. Mismo criterio que usa el modelo para aprender."""
+    if not snap.tabsa_first:
+        return ""
+    hoy = to_local(snap.now).date()
+    desde = max(to_local(snap.tabsa_first).date(), hoy - timedelta(days=GRAFICO_MAX_DIAS - 1))
+    dias = [desde + timedelta(days=i) for i in range((hoy - desde).days + 1)]
+    claves = list(CRUCE_COLOR)
+    por_dia = [{k: snap.susp_dias.get(d.isoformat(), {}).get(k, 0) for k in claves} for d in dias]
+    totales = {k: sum(p[k] for p in por_dia) for k in claves}
+    if not sum(totales.values()):
+        return ('<h3>Suspensiones por día</h3><p class="muted small">Sin suspensiones registradas desde que empezamos a '
+                f'medir ({_fecha_corta(desde)}).</p>')
+    pico = max(sum(p.values()) for p in por_dia)
+    ymax = max(pico, 3)
+    paso = 1 if ymax <= 6 else math.ceil(ymax / 4)
+    ymax = math.ceil(ymax / paso) * paso
+    W, H, ml, mb, mt = 640, 200, 26, 24, 8
+    ancho = (W - ml - 6) / len(dias)
+    alto = H - mb - mt
+    svg = []
+    for v in range(0, ymax + 1, paso):
+        y = mt + alto - alto * v / ymax
+        svg.append(f'<line class="gl" x1="{ml}" x2="{W - 6}" y1="{y:.1f}" y2="{y:.1f}"/><text x="{ml - 5}" y="{y + 3:.1f}" text-anchor="end">{v}</text>')
+    for i, (d, p) in enumerate(zip(dias, por_dia)):
+        x = ml + i * ancho
+        base = mt + alto
+        partes = []
+        for k in claves:
+            if not p[k]:
+                continue
+            h = alto * p[k] / ymax
+            base -= h
+            partes.append(f'<rect x="{x + ancho * 0.12:.1f}" y="{base:.1f}" width="{max(ancho * 0.76, 1):.1f}" height="{h:.1f}" '
+                          f'rx="1.5" fill="{CRUCE_COLOR[k]}"/>')
+        detalle = ", ".join(f"{snap.route(k).name}: {p[k]}" for k in claves if p[k]) or "sin suspensiones"
+        svg.append(f'<g><title>{WEEKDAYS[d.weekday()]} {_fecha_corta(d)} · {escape(detalle)}</title>{"".join(partes)}'
+                   f'<rect x="{x:.1f}" y="{mt}" width="{ancho:.1f}" height="{alto}" fill="transparent"/></g>')
+    cada = 1 if len(dias) <= 10 else math.ceil(len(dias) / 6)
+    for i, d in enumerate(dias):
+        if i % cada == 0:
+            svg.append(f'<text x="{ml + i * ancho + ancho / 2:.1f}" y="{H - 8}" text-anchor="middle">{_fecha_corta(d)}</text>')
+    total = sum(totales.values())
+    resumen = " · ".join(f"{escape(snap.route(k).name)}: {totales[k]}" for k in claves if snap.route(k))
+    leyenda = "".join(f'<li><i style="background:{CRUCE_COLOR[k]}"></i>{escape(snap.route(k).name)}</li>' for k in claves if snap.route(k))
+    return (f'<h3>Suspensiones por día</h3>'
+            f'<svg class="gsus" viewBox="0 0 {W} {H}" role="img" aria-label="Suspensiones por día: {total} entre el {_fecha_corta(desde)} y el {_fecha_corta(hoy)}. {resumen}">'
+            f'{"".join(svg)}</svg>'
+            f'<ul class="gsus-leyenda">{leyenda}</ul>'
+            f'<p class="muted small">{total} suspensiones en {len(dias)} días según TABSA ({resumen}). Un temporal cuenta como 1 aunque '
+            f'dure horas; en Punta Arenas–Porvenir cuenta cada zarpe cancelado. Pasá el dedo o el mouse sobre una barra para ver el detalle.</p>')
+
+
+def _fecha_corta(d) -> str:
+    return f"{d.day:02d}/{d.month:02d}"
+
+
 def _history(snap: Snapshot) -> str:
     items = []
     for e in snap.episodes[:6]:
@@ -588,6 +684,7 @@ def _history(snap: Snapshot) -> str:
 <section class="card" id="historial">
   <details class="sec"><summary><h2>Historial</h2></summary>
   {_operation(snap)}
+  {_grafico_suspensiones(snap)}
   {episodes}
   {heat}
   </details>
@@ -1111,6 +1208,22 @@ a.ver-mas{display:inline-block;margin-top:12px;font-weight:700;color:#ff9d3d;tex
 .mas-lista a small{display:block;font-weight:400;color:var(--muted);font-size:.8rem}
 .mas-lista a:hover{border-color:#2ea8ff}
 @media (min-width:700px){.mas-lista{grid-template-columns:repeat(3,1fr)}}
+.gsus{width:100%;height:auto;display:block;margin:6px 0}
+.gsus text{fill:var(--muted);font-size:10px}.gsus .gl{stroke:var(--line);stroke-width:1}
+.gsus-leyenda{list-style:none;padding:0;margin:6px 0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.82rem}
+.gsus-leyenda i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.prox{display:grid;gap:10px;margin:4px 0 14px;padding:14px;border-radius:14px;border:1px solid rgba(46,168,255,.35);
+  background:linear-gradient(160deg,rgba(18,40,60,.9),rgba(8,20,32,.95))}
+.prox-ruta{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;font-weight:650;font-size:.9rem}
+.prox-linea{position:relative;height:26px;border-bottom:2px dashed rgba(46,168,255,.55)}
+.prox-linea i{position:absolute;left:0;bottom:-6px;font-style:normal;font-size:1.5rem;line-height:1;transition:left 2.5s ease-in-out;filter:drop-shadow(0 0 6px rgba(46,168,255,.7))}
+.prox.zarpo .prox-linea i{left:calc(50% - 12px)}
+.prox.parado .prox-linea{border-bottom-color:rgba(255,107,120,.6)}.prox.parado .prox-linea i{filter:grayscale(1);opacity:.6}
+.prox-reloj{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.prox-reloj b{font-size:2rem;font-weight:800;letter-spacing:-.02em;color:#ff9d3d;text-shadow:0 0 18px rgba(255,138,31,.5);font-variant-numeric:tabular-nums}
+.prox.parado .prox-reloj b{color:var(--hi);text-shadow:none;font-size:1.4rem}
+.prox-reloj small{color:var(--muted);font-size:.8rem}
+@media (prefers-reduced-motion:reduce){.prox-linea i{transition:none}}
 .snav a[aria-current=page]{background:#ff8a1f;color:#1a0d00;box-shadow:0 0 14px rgba(255,138,31,.65)}
 .emb-cod textarea{font:12px/1.4 ui-monospace,Consolas,monospace;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;resize:vertical}
 .cam-form select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
