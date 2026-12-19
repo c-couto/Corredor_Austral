@@ -9,7 +9,7 @@
 //                   ferris cruzando de noche, cuando con el horario real están en rampa)
 //   ?cruce=pap      Punta Arenas – Porvenir (zarpes reales que publica TABSA)
 //   ?cruce=rv       Río Verde – Isla Riesco (horario oficial fijo de TABSA + estado de TABSA)
-//   sin ?cruce      Primera Angostura (simulación: TABSA no publica un horario)
+//   sin ?cruce      Primera Angostura (solo estado oficial: no se muestra posición, no hay datos reales)
 
 import { Ruta } from "./ruta.js";
 import { crearFuenteSimulada, hoyALas } from "./fuente-simulada.js";
@@ -27,8 +27,14 @@ const reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const CRUCES = {
   pa: {
     datos: "datos/cruce-primera-angostura.json",
-    chip: "Simulación · datos de ejemplo",
+    chip: "Solo estado oficial · sin posición",
     viento: "punta_delgada",
+    // Sin AIS ni horario fijo no hay forma honesta de ubicar los ferris: se dejó de simular
+    // (la simulación mostraba ferris navegando cuando estaban en rampa, y al revés).
+    sinPosicion: true,
+    nota: "Los ferris de Primera Angostura (Pionero y Kawéskar, de TABSA) no tienen horario fijo y en esta zona " +
+      "no hay señal AIS: por eso no mostramos su posición ni tiempos de llegada. Lo que sí es real: el estado " +
+      "oficial de TABSA, el viento y el pronóstico. Ante la duda, confirmá con TABSA: (61) 272 8100.",
   },
   pap: {
     datos: "datos/cruce-punta-arenas-porvenir.json",
@@ -252,6 +258,9 @@ async function iniciar() {
       const nuevos = await leer(fuente.ahora());
       if (nuevos) { fuente.zarpes.splice(0, fuente.zarpes.length, ...nuevos.zarpes); fuente.leido = nuevos.leido; }
     }, 5 * 60 * 1000);
+  } else if (cfg.sinPosicion) {
+    // Fuente vacía: sin ferris en el mapa. Mantiene la forma que espera el resto de la pantalla.
+    fuente = { simulada: false, velocidad: 1, suspendido: false, setVelocidad() {}, ahora: (t = Date.now()) => t, leer: () => [] };
   } else {
     fuente = crearFuenteSimulada(ruta, opciones);
   }
@@ -269,6 +278,11 @@ async function iniciar() {
   });
   $("#btn-centrar").addEventListener("click", () => mapa.volverAlCruce());
 
+  if (cfg.sinPosicion) {
+    $("#btn-vel").hidden = true;                       // no hay nada que acelerar
+    document.querySelector(".chip.vivo").hidden = true; // y no hay posición en vivo
+    $("#lista").innerHTML = "<li class='nota'>Posición de los ferris no disponible en este cruce (ver nota).</li>";
+  }
   const btnVel = $("#btn-vel");
   const pintarVel = () => {
     btnVel.textContent = fuente.velocidad > 1 ? `×${fuente.velocidad} · volver a ×1` : "Demo ×20";

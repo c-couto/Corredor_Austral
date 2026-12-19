@@ -3,6 +3,15 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## En vivo: Primera Angostura deja de inventar posiciones
+- La simulación mostraba los ferris navegando cuando estaban en rampa y al revés (dos capturas del 28/11
+  lo mostraron). Sin AIS ni horario fijo no hay forma honesta de ubicarlos, así que **Primera Angostura ya no
+  muestra ferris en el mapa ni tiempos de llegada**: solo el estado oficial de TABSA, el viento y la ruta, con
+  una nota que explica por qué. Se quitó el cartel "EN VIVO" y el botón "Demo x20" de ese cruce.
+- Punta Arenas–Porvenir y Río Verde no cambian (siguen los horarios reales de TABSA). No se usó ningún dato
+  de terceros. `fuente-simulada.js` queda en el repo por si se consigue una fuente real.
+
+
 ## Semáforo incrustable para otras webs
 - Cuatro semáforos chicos para pegar con un `<iframe>`: `/embed/primera-angostura/`, `/embed/punta-arenas-porvenir/`, `/embed/rio-verde/` y `/embed/todos/`. Muestran el mismo estado, color y consejo que la portada (una sola función decide: `_estado_cruce`), la hora del dato y un enlace a Corredor Austral. Con `?tema=claro` salen en fondo blanco.
 - **Nunca muestran un dato viejo como si fuera actual**: si pasan más de 90 min desde el último dato (la recolección se cortó) se atenúan y avisan "Datos desactualizados: confirmá el estado en TABSA". Un cruce suspendido nunca dice "Normal".
