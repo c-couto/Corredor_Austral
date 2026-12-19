@@ -3,6 +3,15 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## En vivo de Primera Angostura: viento y mar medidos, en vez de una pantalla vacía
+- Antes se entraba a En vivo en Primera Angostura y no había nada que ver (sin ferris, porque no hay AIS ni horario fijo y
+  se dejó de simular). Ahora hay un panel con **datos reales y gratuitos** que el recolector ya guarda: viento de Punta Delgada
+  (velocidad, ráfaga y una flecha con hacia dónde sopla), altura y período de las olas, el gráfico de ráfagas de las últimas 24 h
+  con la línea de 79 km/h, la franja del estado oficial de TABSA de las últimas 24 h (verde normal, rojo suspendido) y un
+  enlace al pronóstico completo. El mapa sigue con el oleaje animado según el viento.
+- **No se inventa nada**: no hay ferris ni posiciones, y la nota lo explica. No cuesta nada (lee los CSV públicos del repo).
+- Punta Arenas–Porvenir y Río Verde quedan como estaban. El modelo y los datos no se tocaron.
+
 ## Leyenda de los gráficos más clara
 - Se acabó "Medido" y "probable" sin contexto. Ahora la leyenda dice, en tres renglones: cada barra es la ráfaga de una hora;
   **llena = ya pasó (medida)**, **solo contorno = por venir (pronóstico)**; el color es el riesgo de que TABSA suspenda el cruce:

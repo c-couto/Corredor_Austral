@@ -70,7 +70,42 @@ if (location.protocol === "file:") {
     <i class="punto" aria-hidden="true"></i><span id="estado-txt">Cargando estado del cruce…</span>
   </div>
 
-  <h2 class="titulo-lista">Ferris en el cruce</h2>
+  <section class="panel-mar" id="panel-mar" aria-labelledby="mar-titulo" hidden>
+    <h2 class="titulo-lista" id="mar-titulo">Viento y mar ahora en Primera Angostura</h2>
+    <div class="mar-grid">
+      <div class="mar-caja viento-caja">
+        <svg class="brujula" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/>
+          <text x="50" y="14" text-anchor="middle">N</text>
+          <g id="flecha-viento"><path d="M50 78 V26 M50 26 l-10 14 M50 26 l10 14" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+        </svg>
+        <div>
+          <p class="mar-num"><b id="mar-kmh">–</b> <small>km/h</small></p>
+          <p class="mar-sub" id="mar-desde">Leyendo viento…</p>
+          <p class="mar-sub" id="mar-rafaga"></p>
+        </div>
+      </div>
+      <div class="mar-caja">
+        <p class="mar-etq">Olas</p>
+        <p class="mar-num"><b id="mar-ola">–</b> <small>m</small></p>
+        <p class="mar-sub" id="mar-ola-txt"></p>
+      </div>
+    </div>
+    <div class="mar-caja mar-serie">
+      <p class="mar-etq">Ráfagas de las últimas 24 horas (km/h)</p>
+      <svg id="mar-spark" viewBox="0 0 300 70" preserveAspectRatio="none" role="img" aria-label="Ráfagas de viento de las últimas 24 horas"></svg>
+      <p class="mar-sub" id="mar-spark-txt"></p>
+    </div>
+    <div class="mar-caja mar-hoy">
+      <p class="mar-etq">Estado oficial de TABSA, últimas 24 horas</p>
+      <div class="franja" id="franja-tabsa" role="img" aria-label="Estado del cruce en las últimas 24 horas"></div>
+      <p class="mar-sub" id="franja-txt"></p>
+    </div>
+    <p class="mar-enlace"><a href="../primera-angostura/">Ver el pronóstico completo de Primera Angostura →</a></p>
+    <p class="mar-fuente">Datos medidos en Punta Delgada (Open-Meteo) y estado de TABSA, guardados cada 30 minutos por Corredor Austral.</p>
+  </section>
+
+  <h2 class="titulo-lista" id="titulo-lista">Ferris en el cruce</h2>
   <ul class="ferris" id="lista"></ul>
   <p class="nota" id="nota">Sin señal AIS en la zona: las posiciones son estimadas según el horario de TABSA. El estado del cruce
     es el oficial de TABSA; ante la duda, confirmá con TABSA.</p>

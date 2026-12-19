@@ -105,3 +105,31 @@ export async function vientoPuntaDelgada(lugar = "punta_delgada") {
     return null;
   }
 }
+
+/**
+ * Condiciones medidas en un lugar (por defecto Punta Delgada, junto a Primera Angostura):
+ * { viento: {desde_deg, kmh, rafaga, ts}, serie: [{ts, rafaga}] (últimas ~24 h), ola: {altura_m, periodo_s, ts} | null }
+ * o null si no se pudo leer. Todo medido/modelado por Open-Meteo y guardado por el recolector; nada inventado.
+ */
+export async function condicionesLugar(lugar = "punta_delgada") {
+  try {
+    const clima = (await ultimasFilas("weather_obs.csv", 60000)).filter((f) => f.place === lugar && f.gust_kmh !== "");
+    if (!clima.length) return null;
+    const u = clima[clima.length - 1];
+    const corte = Date.parse(u.ts_utc) - 24 * 3600000;
+    const serie = clima.map((f) => ({ ts: Date.parse(f.ts_utc), rafaga: Number(f.gust_kmh) }))
+      .filter((p) => p.ts >= corte && !Number.isNaN(p.rafaga));
+    let ola = null;
+    try {
+      const m = (await ultimasFilas("marine_obs.csv", 4000)).filter((f) => f.place === lugar && f.wave_height_m !== "");
+      const o = m[m.length - 1];
+      if (o) ola = { altura_m: Number(o.wave_height_m), periodo_s: Number(o.wave_period_s), ts: Date.parse(o.ts_utc) };
+    } catch { /* sin oleaje: se muestra el resto */ }
+    return {
+      viento: { desde_deg: Number(u.wind_dir_deg), kmh: Number(u.wind_kmh), rafaga: Number(u.gust_kmh), ts: Date.parse(u.ts_utc) },
+      serie, ola,
+    };
+  } catch {
+    return null;
+  }
+}
