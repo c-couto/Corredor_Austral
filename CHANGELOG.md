@@ -3,6 +3,18 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Semáforo para tu web: se acabó el 404 y ahora se explica solo
+- **Arreglo del error 404**: en la página `/semaforo/` la vista previa y el código para copiar se armaban con la dirección de esa
+  página (`…/semaforo/embed/…`), que no existe. Ahora se arman desde la portada (`…/embed/…`). **El código que se copiaba también
+  salía con la dirección rota**, así que quien lo pegaba en su web veía el error. Pasaba porque en GitHub falta definir la variable
+  `CORREDOR_SITE_URL`; con ella definida se usa esa dirección, y sin ella, ahora, también funciona.
+- **Explicación breve arriba de todo**: "¿Qué es?" en dos líneas (un cartel que muestra si el cruce está normal, puede suspenderse o
+  suspendido, para pegar en tu hotel, agencia o negocio) y 3 pasos: elegí, copiá, pegá.
+- Si la página se abre como archivo (sin estar publicada), avisa que el código solo sirve desde la web publicada.
+- Solo presentación: no cambia datos ni modelo. Pruebas nuevas (una ejecuta el script con un navegador de mentira parado en
+  `…/semaforo/` y comprueba la dirección; con el script viejo falla).
+
+
 ## Orden visual en pantalla grande: cuadros parejos y sin huecos
 - **Una sola grilla de botones**: los 4 botones (¿A qué hora salgo?, Antes de cruzar, Próximos zarpes, Semáforo para tu web),
   los avisos de Telegram y "Ver ferris en vivo" tienen el mismo tamaño y forma. En escritorio son 3 columnas, las mismas del panel
