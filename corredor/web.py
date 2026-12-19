@@ -273,12 +273,21 @@ def _chart(snap: Snapshot, st: RouteStatus, leyenda: bool = True) -> str:
 
 
 def _leyenda(con_cierre: bool = False) -> str:
-    """Referencias del gráfico. Con varios gráficos juntos se muestra una sola vez, debajo de todos."""
+    """Referencias del gráfico, en palabras simples y en tres renglones: qué es cada barra (llena = ya pasó, contorno = por
+    venir), qué significa su color (riesgo de que TABSA suspenda) y qué son las líneas punteadas. Las dos formas de las barras
+    NO usan verde para distinguirse (el verde ya es "riesgo bajo"). Con varios gráficos juntos se muestra una sola vez."""
+    medio, alto = (round(lim * 100) for lim, _ in sorted(config.RISK_LEVELS))
+    franja = ('<p><span><i class="lg lg-susp"></i>Franja de fondo: Suspendido (TABSA)</span></p>' if con_cierre else "")
     return f"""<figcaption class="legend">
-      <span><i class="lg lg-past"></i>Medido</span><span><i class="lg lg-fc"></i>Pronóstico</span>
-      {'<span><i class="lg lg-susp"></i>Suspendido (TABSA)</span>' if con_cierre else ""}
-      <span class="lg-colors"><i class="dot d-bajo"></i>normal <i class="dot d-medio"></i>puede suspenderse
-      <i class="dot d-alto"></i>probable</span>
+      <p><b>Cada barra es la ráfaga de viento de una hora (km/h):</b>
+        <span><i class="lg lg-past"></i>llena = ya pasó (medida)</span>
+        <span><i class="lg lg-fc"></i>solo contorno = por venir (pronóstico)</span></p>
+      <p><b>El color dice el riesgo de que TABSA suspenda el cruce:</b>
+        <span><i class="dot d-bajo"></i>verde: bajo (menos de {medio} %)</span>
+        <span><i class="dot d-medio"></i>amarillo: puede suspenderse ({medio} a {alto} %)</span>
+        <span><i class="dot d-alto"></i>rojo: suspensión probable (más de {alto} %)</span></p>
+      <p><span><i class="lg lg-linea"></i>Líneas punteadas: la ráfaga desde la que la barra cambia de color</span></p>
+      {franja}
     </figcaption>"""
 
 
@@ -1103,16 +1112,21 @@ dd{margin:0;font-size:1.45rem;font-weight:750;font-variant-numeric:tabular-nums;
 .arrow{width:24px;height:24px;fill:var(--brand)}
 .chartbox{margin:8px 0 0}.chart{width:100%;height:auto;display:block;overflow:visible}
 .thl{stroke-width:1;stroke-dasharray:3 3}.t-medio{stroke:var(--mid)}.t-alto{stroke:var(--hi)}
-.bar.l-bajo{fill:var(--ok)}.bar.l-medio{fill:var(--mid)}.bar.l-alto{fill:var(--hi)}.bar.l-nd{fill:var(--nd)}.bar.fc{opacity:.45}
+.bar.l-bajo{fill:var(--ok)}.bar.l-medio{fill:var(--mid)}.bar.l-alto{fill:var(--hi)}.bar.l-nd{fill:var(--nd)}
+.bar.fc{fill-opacity:.22;stroke-width:1.3}
+.bar.fc.l-bajo{stroke:var(--ok)}.bar.fc.l-medio{stroke:var(--mid)}.bar.fc.l-alto{stroke:var(--hi)}.bar.fc.l-nd{stroke:var(--nd)}
 .susp{fill:var(--hi);opacity:.14}
 .ax{font-size:10px;fill:var(--muted)}.ax-day{font-weight:700;fill:var(--fg)}.ax-medio{fill:var(--mid);font-weight:700}.ax-alto{fill:var(--hi);font-weight:700}
 .tick{stroke:var(--line)}.daysep{stroke:var(--muted);stroke-width:.8;stroke-dasharray:2 3;opacity:.6}.nowl{stroke:var(--fg);stroke-width:1.2;stroke-dasharray:3 2;opacity:.7}.now-t{fill:var(--fg);font-weight:700}
-.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.7rem;color:var(--muted);margin-top:4px}
-.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend{display:grid;gap:6px;font-size:.78rem;color:var(--muted);margin-top:8px;line-height:1.4}
+.legend p{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:3px 14px}.legend b{color:var(--fg);font-weight:650}
+.legend span{display:inline-flex;align-items:center;gap:6px}
 .cruces+.legend{justify-content:center;margin:10px 0 0}
-.lg{width:10px;height:10px;border-radius:2px;display:inline-block}.lg-past{background:var(--ok)}.lg-fc{background:var(--ok);opacity:.45}
+.lg{width:12px;height:12px;border-radius:2px;display:inline-block;flex:none}.lg-past{background:#cfe3f5}
+.lg-fc{background:rgba(207,227,245,.22);border:1.5px solid #cfe3f5}
+.lg-linea{width:16px;height:0;border-top:2px dashed var(--mid);border-radius:0}
 .lg-susp{background:var(--hi);opacity:.3}.tick-ok{color:var(--ok);font-weight:800;font-size:1.1rem}
-.lg-colors{gap:4px!important}.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:4px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
 .d-bajo{background:var(--ok)}.d-medio{background:var(--mid)}.d-alto{background:var(--hi)}
 .verdict small{font-weight:500;font-size:.82rem;opacity:.85}
 .nf{font-size:.84rem}.nf th{font-size:.74rem;color:var(--muted)}.nf-ok{color:var(--ok)}.nf-mal{color:var(--hi)}
