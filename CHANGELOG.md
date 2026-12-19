@@ -29,6 +29,10 @@ Una entrada por bloque de mejoras. Lo más nuevo arriba.
 - Las preguntas frecuentes para Google (FAQPage) ahora van solo en la página donde se ven ("Antes de cruzar").
 - Las páginas de cada cruce siguen igual. Solo presentación: no cambia datos ni modelo. Pruebas nuevas
   (`tests/test_paginas_herramientas.py`, incluida una que revisa que ningún enlace interno quede roto).
+- **Arreglo de compatibilidad con Python 3.10** (las pruebas automáticas de GitHub estaban en rojo en esa versión desde el 15/12):
+  una línea de los datos estructurados para Google usaba una barra invertida dentro de una f-string, que solo acepta Python 3.12 en
+  adelante. Se movió a una función (`_jsonld`). El sitio publicado no fallaba (GitHub Pages usa 3.12); fallaba la prueba de 3.10.
+  Prueba nueva (`tests/test_compat_python310.py`) que avisa si vuelve a pasar.
 
 
 ## En vivo: Primera Angostura deja de inventar posiciones

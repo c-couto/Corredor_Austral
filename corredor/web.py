@@ -1405,6 +1405,13 @@ def _guia(snap: Snapshot) -> str:
 </section>"""
 
 
+def _jsonld(datos: dict) -> str:
+    """Datos estructurados para Google en un <script>. ("</" se escapa para que nada cierre el script antes de tiempo.)
+    Va en una función aparte: Python 3.10 no acepta una barra invertida dentro de una f-string."""
+    texto = json.dumps(datos, ensure_ascii=False).replace("</", "<\\/")
+    return f'<script type="application/ld+json">{texto}</script>'
+
+
 def _seo(snap: Snapshot, tarjeta: bool, ruta: str | None = None, pagina: str | None = None) -> str:
     """Título, descripción y datos estructurados para buscadores y para compartir en redes."""
     texto = (PAGINAS[pagina]["desc"] if pagina else
@@ -1436,8 +1443,7 @@ def _seo(snap: Snapshot, tarjeta: bool, ruta: str | None = None, pagina: str | N
             f'<meta property="og:title" content="{escape(_titulo(ruta, pagina), quote=True)}">'
             f'<meta property="og:description" content="{desc}">'
             f'<meta name="twitter:card" content="{"summary_large_image" if tarjeta else "summary"}">'
-            + "".join(f'<script type="application/ld+json">{json.dumps(d, ensure_ascii=False).replace("</", "<\\/")}</script>'
-                      for d in (datos, *([guia.faq_jsonld(snap)] if pagina == "antes-de-cruzar" else []), *extra)))
+            + "".join(_jsonld(d) for d in (datos, *([guia.faq_jsonld(snap)] if pagina == "antes-de-cruzar" else []), *extra)))
 
 
 RUTA_SLUG = {"primera_angostura": "primera-angostura", "punta_arenas_porvenir": "punta-arenas-porvenir",
