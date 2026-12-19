@@ -409,6 +409,30 @@ async function iniciar() {
   requestAnimationFrame(cuadro);
 }
 
+// App instalada (sin barra del navegador): botones "Volver" e "Inicio" para moverse más fácil.
+(function barraApp() {
+  if (!(navigator.standalone || matchMedia("(display-mode: standalone)").matches)) return;
+  const css = document.createElement("style");
+  css.textContent = ".barra-app{position:fixed;left:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:8px}" +
+    ".barra-app a,.barra-app button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:22px;" +
+    "border:1px solid rgba(255,255,255,.22);background:rgba(8,22,36,.92);color:#fff;font:600 .92rem system-ui,sans-serif;" +
+    "text-decoration:none;box-shadow:0 4px 18px rgba(0,0,0,.45);cursor:pointer}.barra-app svg{width:18px;height:18px}";
+  document.head.append(css);
+  const caja = document.createElement("div");
+  caja.className = "barra-app";
+  caja.setAttribute("role", "navigation");
+  caja.setAttribute("aria-label", "Moverse por la app");
+  const volver = document.createElement("button");
+  volver.type = "button";
+  volver.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Volver';
+  volver.addEventListener("click", () => { if (history.length > 1) history.back(); else location.href = "../"; });
+  const inicio = document.createElement("a");
+  inicio.href = "../";
+  inicio.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Inicio';
+  caja.append(volver, inicio);
+  document.body.append(caja);
+})();
+
 // En el celular la pestaña (o la app instalada) se congela en segundo plano y los relojes se detienen:
 // al volver, si pasaron más de 5 min desde que se cargó, se recarga para leer datos nuevos.
 const cargadaA = Date.now();

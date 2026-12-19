@@ -1431,6 +1431,23 @@ PWA_JS = """(function(){
 var off=document.getElementById('offline');
 function red(){if(off)off.hidden=navigator.onLine!==false}
 addEventListener('online',red);addEventListener('offline',red);red();
+/*BARRA_APP*/
+(function(){var st=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(!st)return;
+var ini=new URL('__INICIO__',location.href),aqui=location.pathname.replace(/index\\.html$/,''),casa=aqui===ini.pathname.replace(/index\\.html$/,'');
+var css=document.createElement('style');css.textContent='.barra-app{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:8px}'
++'.barra-app a,.barra-app button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid rgba(255,255,255,.22);'
++'background:rgba(8,22,36,.92);color:#fff;font:600 .92rem system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 18px rgba(0,0,0,.45);cursor:pointer}'
++'.barra-app svg{width:18px;height:18px}';document.head.appendChild(css);
+var b=document.createElement('div');b.className='barra-app';b.setAttribute('role','navigation');b.setAttribute('aria-label','Moverse por la app');
+if(!casa){var v=document.createElement('button');v.type='button';
+v.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Volver';
+v.addEventListener('click',function(){if(history.length>1)history.back();else location.href=ini.href});b.appendChild(v);
+var h=document.createElement('a');h.href=ini.href;
+h.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Inicio';b.appendChild(h)}
+else{var r=document.createElement('button');r.type='button';
+r.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/></svg>Actualizar';
+r.addEventListener('click',function(){location.reload()});b.appendChild(r)}
+document.body.appendChild(b)})();
 var t0=Date.now();
 function fresco(){if(document.visibilityState==='visible'&&navigator.onLine!==false&&Date.now()-t0>3e5)location.reload()}
 document.addEventListener('visibilitychange',fresco);addEventListener('pageshow',fresco);addEventListener('online',fresco);
@@ -1778,7 +1795,7 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False, r
   </footer>
 </main>
 <script>{JS % {"offset": config.LOCAL_UTC_OFFSET_H}}</script>
-<script>{PWA_JS.replace("register('sw.js')", "register('" + pre + "sw.js')")}</script>
+<script>{PWA_JS.replace("register('sw.js')", "register('" + pre + "sw.js')").replace("__INICIO__", pre or "./")}</script>
 <script>{GUIA_JS}</script>
 {'<script>' + ENVIVO_JS + '</script>' if envivo else ''}
 {'<script>' + EMBED_UI_JS + '</script>' if pagina == 'semaforo' else ''}
