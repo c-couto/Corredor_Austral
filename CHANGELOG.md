@@ -3,6 +3,21 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Orden visual en pantalla grande: cuadros parejos y sin huecos
+- **Una sola grilla de botones**: los 4 botones (¿A qué hora salgo?, Antes de cruzar, Próximos zarpes, Semáforo para tu web),
+  los avisos de Telegram y "Ver ferris en vivo" tienen el mismo tamaño y forma. En escritorio son 3 columnas, las mismas del panel
+  "Hoy" y de las tarjetas de cruce, así todo queda alineado; en tablet, 2; en celular, 2 (Telegram y En vivo a lo ancho). Si falta un
+  cuadro (por ejemplo, sin canal de Telegram), el último ocupa el hueco. Las tres barras anchas apiladas de antes ya no están.
+- **"Próximos zarpes" y "Más información" miden lo mismo**: ya no queda un vacío debajo de "Más información", y sus enlaces tienen
+  ícono y el mismo estilo de los botones (antes quedaban 3 arriba y 2 sueltos abajo).
+- **Cada dato una sola vez**: si los tres cruces dan el mismo consejo ("Sin riesgo relevante de suspensión…"), se dice una vez bajo el
+  título "Hoy" y no tres veces iguales. Si dicen cosas distintas, cada uno muestra la suya.
+- **Páginas internas más limpias**: encabezado compacto (sin repetir la fila de ciudades), las herramientas de la página de un cruce
+  van en su misma columna (antes caían sueltas en una grilla de dos columnas), el gráfico no se agranda de más y las casillas de la
+  lista de viaje tienen la misma altura por fila.
+- Solo presentación: no cambia datos ni modelo. Pruebas nuevas (`tests/test_orden_visual.py`).
+
+
 ## Gráfico de suspensiones reales y temporizador del próximo zarpe
 - **Historial: gráfico "Suspensiones por día"** con lo que TABSA registró de verdad (hasta los últimos 90 días), apilado por
   cruce. Cuenta igual que el modelo: un temporal = 1 aunque dure horas, y cada zarpe cancelado = 1 (los totales coinciden con

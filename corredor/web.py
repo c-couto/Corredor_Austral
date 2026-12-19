@@ -85,7 +85,7 @@ FLAG_TDF = (
 
 # ------------------------------------------------------------------ encabezado
 
-def _hero(snap: Snapshot) -> str:
+def _hero(snap: Snapshot, compacto: bool = False) -> str:
     local = to_local(snap.now)
     date = f"{WEEKDAYS_LONG[local.weekday()]} {local.day} de {MONTHS[local.month - 1]}"
     pd = snap.current_weather.get("punta_delgada")
@@ -101,7 +101,7 @@ def _hero(snap: Snapshot) -> str:
       <span class="wx-ico" aria-hidden="true">{icon}</span>
       <div><b>{_n(pd.get("temp_c"))}°</b><span>{escape(text)}</span></div></div>"""
     chips = []
-    for key in STRIP_PLACES:
+    for key in (() if compacto else STRIP_PLACES):   # en las páginas internas, sin la fila de ciudades (ya está en la portada)
         w = snap.current_weather.get(key)
         if not w:
             continue
@@ -112,7 +112,7 @@ def _hero(snap: Snapshot) -> str:
            f'{max(0, round((snap.now - snap.latest).total_seconds() / 60))} min</span> · se actualizan cada 30 min'
            if snap.latest else "Sin datos todavía")
     return f"""
-<header class="hero"><div class="in">
+<header class="hero{" compacto" if compacto else ""}"><div class="in">
   <div class="brand">{FLAG_TDF}<div><h1>Corredor Austral <span class="beta">BETA</span></h1>
     <p class="tag">El semáforo del Estrecho de Magallanes</p></div></div>
   <div class="now">
@@ -341,12 +341,18 @@ def _vistazo(snap: Snapshot, solo: str | None = None) -> str:
     """"Hoy": los tres cruces de un vistazo, arriba de todo. Cada uno dice cómo está (color y palabra) y
     qué conviene hacer (cuándo cruzar); el porcentaje y el detalle van en su tarjeta, no acá. Lleva a su tarjeta."""
     consejos = {i.key: i.consejo for i in resumen_hoy.items(snap)}
-    items = []
+    datos = []
     for st in (r for r in snap.routes if solo in (None, r.key)):
-        lvl, estado, detalle = _estado_cruce(snap, st, consejos.get(st.key, ""))
+        datos.append((st, *_estado_cruce(snap, st, consejos.get(st.key, ""))))
+    # Si los tres cruces dicen exactamente lo mismo, se dice una sola vez, arriba, y no tres veces iguales.
+    comun = datos[0][3] if len(datos) > 1 and len({d[3] for d in datos}) == 1 else ""
+    items = []
+    for st, lvl, estado, detalle in datos:
+        chico = "" if comun else f'<small>{escape(detalle)}</small>'
         items.append(f'<a class="v-{lvl}" href="#cruce-{st.key}"><i></i><span><b>{escape(st.name)}</b>'
-                     f'<em>{escape(estado)}</em><small>{escape(detalle)}</small></span></a>')
-    return (f'<section class="hoy" id="hoy"><h2>Hoy, {escape(resumen_hoy.titulo_dia(snap))}</h2>'
+                     f'<em>{escape(estado)}</em>{chico}</span></a>')
+    nota = f'<p class="hoy-comun">{escape(comun)}</p>' if comun else ""
+    return (f'<section class="hoy" id="hoy"><h2>Hoy, {escape(resumen_hoy.titulo_dia(snap))}</h2>{nota}'
             f'<nav class="vistazo{" uno" if solo else ""}" aria-label="Estado de los cruces de un vistazo">' + "".join(items) + "</nav></section>")
 
 
@@ -1178,7 +1184,7 @@ section.card:hover{border-color:rgba(46,168,255,.5)}
 section.hoy>h2{margin:0 0 10px;padding-top:6px;font-size:1.05rem;color:#ffb366}
 @media (min-width:1024px){section.hoy>h2{font-size:1.3rem}}
 .lista-viaje{list-style:none;padding:0;margin:6px 0;display:grid;gap:6px}
-.lista-viaje label{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:12px;background:var(--bg);cursor:pointer;font-size:.92rem}
+.lista-viaje li{display:flex}.lista-viaje label{flex:1;display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:12px;background:var(--bg);cursor:pointer;font-size:.92rem}
 .lista-viaje input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:#ff8a1f}
 .lista-viaje input:checked+span{color:var(--muted);text-decoration:line-through}
 details.faq{border-bottom:1px solid var(--line)}details.faq summary{padding:11px 0;margin:0;font-size:.95rem}
@@ -1194,20 +1200,50 @@ a.ver-mas{display:inline-block;margin-top:12px;font-weight:700;color:#ff9d3d;tex
 @media (min-width:1024px){main>.wrap.uno{max-width:900px;margin-left:auto;margin-right:auto;width:100%}}
 .emb-cod{display:grid;gap:4px;margin:12px 0 8px;font-size:.8rem;color:var(--muted)}
 .sec.plano>h2{margin:0 0 12px}
+.cruces.uno .chartbox{max-width:720px;margin-left:auto;margin-right:auto}
+.hoy-comun{margin:-4px 0 12px;color:var(--muted);font-size:.95rem}
+.hero.compacto .now{margin-top:6px}
+@media (min-width:1024px){.hero.compacto{padding-bottom:84px}.hero.compacto .upd{margin-top:8px}}
 .card>.sec.plano>h2::before{content:"";display:inline-block;width:5px;height:1em;margin-right:10px;vertical-align:-.12em;border-radius:3px;
   background:linear-gradient(#2ea8ff,#ff8a1f);box-shadow:0 0 10px rgba(46,168,255,.8)}
 .atajos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
-.atajos a{display:flex;flex-direction:column;gap:3px;padding:14px;border-radius:14px;text-decoration:none;color:var(--fg);
+.atajos>a{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;text-decoration:none;color:var(--fg);margin:0;min-height:76px;
   background:linear-gradient(160deg,rgba(18,40,60,.96),rgba(8,20,32,.98));border:1px solid rgba(46,168,255,.4);border-bottom:3px solid #ff8a1f}
-.atajos a:hover{border-color:#2ea8ff;transform:translateY(-2px)}
-.atajos a:focus-visible{outline:3px solid #2ea8ff;outline-offset:2px}
-.atajos .ico{font-size:1.5rem;line-height:1}.atajos b{font-size:1rem}.atajos small{color:var(--muted);font-size:.78rem;line-height:1.3}
-@media (min-width:700px){.atajos{grid-template-columns:repeat(4,1fr);gap:16px}}
+.atajos>a:hover{border-color:#2ea8ff;transform:translateY(-2px)}
+.atajos>a:focus-visible{outline:3px solid #2ea8ff;outline-offset:2px}
+.atajos .ico{font-size:1.7rem;line-height:1;flex:none}.atajos .tx{display:grid;gap:2px;min-width:0}
+.atajos b{font-size:1rem}.atajos small{color:var(--muted);font-size:.78rem;line-height:1.3}
+.atajos>.avisos,.atajos>.envivo{grid-column:1/-1}
+.atajos>.avisos{border-bottom:3px solid #ff8a1f}
+@media (min-width:700px){
+  .atajos{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .atajos>.avisos,.atajos>.envivo{grid-column:auto}
+  .atajos>a:last-child:nth-child(odd){grid-column:1/-1}
+  .atajos .ev-mapa{width:96px;height:56px}
+}
+@media (min-width:1024px){
+  .atajos{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .atajos>a:last-child:nth-child(odd){grid-column:auto}
+  .atajos>a:last-child:nth-child(3n+1){grid-column:1/-1}
+  .atajos>a:last-child:nth-child(3n+2){grid-column:span 2}
+}
+@media (min-width:1024px){.atajos{gap:24px;margin:0 0 24px}.atajos>a{min-height:92px;padding:18px 22px;border-radius:20px}}
 .mas-lista{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
 .mas-lista a{display:block;padding:10px 14px;border-radius:12px;border:1px solid var(--line);color:var(--fg);text-decoration:none;font-weight:650}
+.mas-lista a{display:flex;align-items:center;gap:12px}
+.mas-lista .ico{font-size:1.5rem;line-height:1;flex:none}.mas-lista .tx{display:grid;gap:2px;min-width:0}
 .mas-lista a small{display:block;font-weight:400;color:var(--muted);font-size:.8rem}
 .mas-lista a:hover{border-color:#2ea8ff}
-@media (min-width:700px){.mas-lista{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:700px){.mas-lista{grid-template-columns:1fr 1fr}.mas-lista li:last-child:nth-child(odd){grid-column:1/-1}}
+@media (min-width:1024px){
+  main>section#zarpes,main>section#mas-info{align-self:stretch}
+  #mas-info:not(.ancha){display:flex;flex-direction:column}
+  #mas-info:not(.ancha) .mas-lista{flex:1;grid-template-columns:1fr;grid-auto-rows:1fr}
+  #mas-info:not(.ancha) .mas-lista li:last-child:nth-child(odd){grid-column:auto}
+  #mas-info:not(.ancha) .mas-lista a{height:100%}
+  #mas-info.ancha{grid-column:1/-1}.ancha .mas-lista{grid-template-columns:repeat(5,1fr)}
+  .ancha .mas-lista li:last-child:nth-child(odd){grid-column:auto}
+}
 .gsus{width:100%;height:auto;display:block;margin:6px 0}
 .gsus text{fill:var(--muted);font-size:10px}.gsus .gl{stroke:var(--line);stroke-width:1}
 .gsus-leyenda{list-style:none;padding:0;margin:6px 0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.82rem}
@@ -1284,11 +1320,11 @@ ENVIVO = """<a class="envivo{parado}" id="envivo" href="en-vivo/index.html">
     <b>Ver ferris en vivo</b>
     <small>Los 3 cruces en el mapa: zarpe, cruce y atraque.</small></span>
   <span class="ev-flecha" aria-hidden="true">→</span>
-</a>
-<script>/* Si esta página se abrió como archivo (file://), la pantalla En vivo no puede cargar en el mismo
+</a>"""
+
+ENVIVO_JS = """/* Si esta página se abrió como archivo (file://), la pantalla En vivo no puede cargar en el mismo
    lugar: se va directo al sitio publicado, donde sí funciona. */
-if (location.protocol === "file:") document.getElementById("envivo").href = "https://c-couto.github.io/Corredor_Austral/en-vivo/";
-</script>"""
+if (location.protocol === "file:") document.getElementById("envivo").href = "https://c-couto.github.io/Corredor_Austral/en-vivo/";"""
 
 ENVIVO_CSS = """
 .envivo{display:flex;align-items:center;gap:14px;margin:12px 0;padding:12px 14px;border-radius:16px;text-decoration:none;color:#EAF1F7;
@@ -1531,29 +1567,33 @@ def _nav(snap: Snapshot, pre: str, actual: str | None, hay: set[str]) -> str:
     return f'<nav class="snav" aria-label="Secciones"><div class="in">{links}</div></nav>'
 
 
-def _atajos(snap: Snapshot, pre: str, hay: set[str]) -> str:
-    """Los botones grandes de la portada: lo que más se usa, a un toque."""
+def _atajos(snap: Snapshot, pre: str, hay: set[str], extra: str = "") -> str:
+    """Los botones grandes de la portada: lo que más se usa, a un toque. `extra` = los avisos de Telegram y
+    el acceso a En vivo, que van en la misma grilla para que todos los cuadros sean del mismo tamaño."""
     botones = [("a-que-hora-salgo", "⏱️", "¿A qué hora salgo?", "La mejor hora para cruzar", f"{pre}a-que-hora-salgo/"),
                ("antes-de-cruzar", "🧳", "Antes de cruzar", "Lista de viaje y preguntas", f"{pre}antes-de-cruzar/")]
     if snap.sailings:
         botones.append(("zarpes", "⛴️", "Próximos zarpes", "Punta Arenas ↔ Porvenir", "#zarpes"))
     botones.append(("semaforo", "🚦", "Semáforo para tu web", "Pegá el estado en tu sitio", f"{pre}semaforo/"))
     return ('<nav class="atajos" aria-label="Herramientas">'
-            + "".join(f'<a href="{h}"><span class="ico" aria-hidden="true">{i}</span><b>{escape(t)}</b><small>{escape(d)}</small></a>'
+            + "".join(f'<a href="{h}"><span class="ico" aria-hidden="true">{i}</span>'
+                      f'<span class="tx"><b>{escape(t)}</b><small>{escape(d)}</small></span></a>'
                       for k, i, t, d, h in botones if k in hay or k == "zarpes")
-            + "</nav>")
+            + extra + "</nav>")
 
 
-def _mas_info(snap: Snapshot, pre: str, hay: set[str]) -> str:
+def _mas_info(snap: Snapshot, pre: str, hay: set[str], ancha: bool = False) -> str:
     """Enlaces a las páginas de datos y de empresas (abajo de la portada)."""
-    extra = [("historial", "Cuándo y cuánto se suspendió cada cruce"),
-             ("como-nos-fue", "Lo que predijimos contra lo que pasó"),
-             ("metodo", "Cómo se calcula la probabilidad"),
-             ("camion", "¿Llega el camión a tiempo?"),
-             ("plan-flota", "Avisos para transportistas")]
-    lis = "".join(f'<li><a href="{pre}{k}/">{escape(PAGINAS[k]["nombre"])}<small>{escape(d)}</small></a></li>'
-                  for k, d in extra if k in hay)
-    return f'<section class="card" id="mas-info"><h2>Más información</h2><ul class="mas-lista">{lis}</ul></section>'
+    extra = [("historial", "📊", "Cuándo y cuánto se suspendió cada cruce"),
+             ("como-nos-fue", "🎯", "Lo que predijimos contra lo que pasó"),
+             ("metodo", "🧮", "Cómo se calcula la probabilidad"),
+             ("camion", "🚚", "¿Llega el camión a tiempo?"),
+             ("plan-flota", "🏢", "Avisos para transportistas")]
+    lis = "".join(f'<li><a href="{pre}{k}/"><span class="ico" aria-hidden="true">{i}</span>'
+                  f'<span class="tx"><b>{escape(PAGINAS[k]["nombre"])}</b><small>{escape(d)}</small></span></a></li>'
+                  for k, i, d in extra if k in hay)
+    return (f'<section class="card{" ancha" if ancha else ""}" id="mas-info"><h2>Más información</h2>'
+            f'<ul class="mas-lista">{lis}</ul></section>')
 
 
 def _avisos_telegram() -> str:
@@ -1637,8 +1677,11 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False, r
         negocio = "" if ruta else _donde_esperar(snap)
         envivo = "" if ruta else _envivo(snap)
     nav = _nav(snap, pre, pagina or ("inicio" if not ruta else None), hay)
-    atajos = "" if (ruta or pagina) else _atajos(snap, pre, hay)
-    mas_info = "" if (ruta or pagina) else _mas_info(snap, pre, hay)
+    atajos = "" if (ruta or pagina) else _atajos(snap, pre, hay, _avisos_telegram() + envivo)
+    mas_info = "" if (ruta or pagina) else _mas_info(snap, pre, hay, ancha=not sailings)
+    # en la página de un cruce, sus herramientas van en la misma columna (no sueltas en la grilla de dos columnas)
+    en_columna = (planner + sailings + camion) if ruta else ""
+    planner, camion, sailings = ("", "", "") if ruta else (planner, camion, sailings)
     # la imagen para compartir (tarjeta.jpg) solo se ofrece si de verdad se generó junto a la página
     img = (f'<a class="btn" id="btn-img" href="{pre}tarjeta.jpg" download="corredor-austral.jpg">'
            'Descargar imagen para compartir</a>' if tarjeta else "")
@@ -1669,17 +1712,17 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False, r
 <div class="proto" role="note"><b>Prototipo – versión preliminar.</b> Las predicciones son experimentales:
   confirmá siempre con TABSA antes de viajar.</div>
 {nav}
-{_hero(snap)}
+{_hero(snap, compacto=bool(ruta or pagina))}
 <main>
 <div class="wrap{" uno" if (ruta or pagina) else ""}">
   {stale}
   {migas}
   {hoy}
   {atajos}
-  {_avisos_telegram() if not pagina else ""}
-  {envivo}
+  {_avisos_telegram() if ruta else ""}
   {"" if pagina else INFO_PORCENTAJE}
   {cards}
+  {en_columna}
   {cuerpo}
   {otros}
 </div>
@@ -1705,6 +1748,7 @@ def render(snap: Snapshot, now: datetime | None = None, tarjeta: bool = False, r
 <script>{JS % {"offset": config.LOCAL_UTC_OFFSET_H}}</script>
 <script>{PWA_JS.replace("register('sw.js')", "register('" + pre + "sw.js')")}</script>
 <script>{GUIA_JS}</script>
+{'<script>' + ENVIVO_JS + '</script>' if envivo else ''}
 {'<script>' + EMBED_UI_JS + '</script>' if pagina == 'semaforo' else ''}
 {img_js}
 </body>
