@@ -212,3 +212,37 @@ class AccesoDesdeLaWebTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PanelVientoYMarPrimeraAngosturaTest(unittest.TestCase):
+    """Primera Angostura no tiene ferris que mostrar: se ve el viento y el mar medidos, nunca posiciones inventadas."""
+
+    def setUp(self):
+        self.app = (CARPETA / "app.js").read_text(encoding="utf-8")
+        self.estado = (CARPETA / "estado.js").read_text(encoding="utf-8")
+        self.html = (CARPETA / "index.html").read_text(encoding="utf-8")
+
+    def test_lee_viento_y_olas_de_los_csv_del_proyecto(self):
+        self.assertIn("export async function condicionesLugar", self.estado)
+        self.assertIn("weather_obs.csv", self.estado)
+        self.assertIn("marine_obs.csv", self.estado)
+
+    def test_el_panel_existe_y_solo_se_muestra_sin_posicion(self):
+        self.assertIn('id="panel-mar"', self.html)
+        self.assertIn("hidden", re.search(r'<section class="panel-mar"[^>]*>', self.html).group(0))
+        self.assertIn("mostrarVientoYMar(cfg)", self.app)
+        self.assertIn("if (cfg.sinPosicion)", self.app)
+
+    def test_sigue_sin_simular_ferris_y_enlaza_al_pronostico(self):
+        self.assertIn("sinPosicion: true", self.app)
+        self.assertIn("../primera-angostura/", self.html)
+        self.assertNotIn("crearFuenteSimulada(ruta, opciones);\n  } else if (cfg.sinPosicion", self.app)
+
+    def test_estado_de_tabsa_de_las_ultimas_24_horas(self):
+        self.assertIn('pintarFranja("primera_angostura")', self.app)
+
+    @unittest.skipUnless(shutil.which("node"), "sin node")
+    def test_el_javascript_no_tiene_errores_de_sintaxis(self):
+        for f in ("app.js", "estado.js"):
+            r = subprocess.run(["node", "--check", str(CARPETA / f)], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)

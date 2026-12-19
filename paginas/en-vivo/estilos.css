@@ -178,6 +178,31 @@ body.ruta-pronto .estado, body.ruta-pronto .titulo-lista, body.ruta-pronto .ferr
 .detalle dd { margin: 2px 0 0; font-weight: 600; font-size: .9rem; font-variant-numeric: tabular-nums; }
 .nota { color: var(--texto-2); font-size: .76rem; margin: 16px 2px 0; }
 
+/* Viento y mar (Primera Angostura): datos reales, sin ferris */
+.panel-mar { margin-top: 18px; display: grid; gap: 10px; }
+.panel-mar[hidden] { display: none; }
+.panel-mar .titulo-lista { margin: 0 0 -2px; }
+.mar-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
+.mar-caja { background: var(--superficie); border: 1px solid var(--linea); border-radius: 14px; padding: 12px 14px; }
+.viento-caja { display: flex; align-items: center; gap: 12px; color: var(--tabsa); }
+.brujula { width: 74px; height: 74px; flex: none; }
+.brujula text { fill: var(--texto-2); font: 600 11px var(--cuerpo); }
+.mar-num { margin: 0; font: 700 1.9rem/1.1 var(--titulos); color: var(--texto); }
+.mar-num small { font: 500 .8rem var(--cuerpo); color: var(--texto-2); }
+.mar-sub { margin: 2px 0 0; font-size: .8rem; color: var(--texto-2); }
+.mar-etq { margin: 0 0 4px; font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; color: var(--texto-2); }
+#mar-spark { width: 100%; height: 70px; display: block; margin-top: 6px; }
+#mar-spark .linea { fill: none; stroke: var(--tabsa); stroke-width: 2; vector-effect: non-scaling-stroke; }
+#mar-spark .area { fill: var(--tabsa); fill-opacity: .15; }
+#mar-spark .umbral { stroke: var(--premium); stroke-dasharray: 4 4; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.franja { display: flex; height: 18px; border-radius: 9px; overflow: hidden; background: rgba(255,255,255,.08); margin-top: 6px; }
+.franja i { flex: 1; }
+.franja .n { background: var(--ok); } .franja .s { background: var(--mal); } .franja .o { background: var(--premium); }
+.mar-enlace { margin: 2px 0 0; font-size: .9rem; }
+.mar-enlace a { color: var(--tabsa); font-weight: 600; }
+.mar-fuente { margin: 0; font-size: .72rem; color: var(--texto-2); }
+@media (max-width: 380px) { .mar-grid { grid-template-columns: 1fr; } }
+
 /* 6. Barra inferior */
 .barra {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;

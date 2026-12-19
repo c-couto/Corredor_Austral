@@ -17,7 +17,7 @@ import { crearFuenteHorario } from "./fuente-horario.js";
 import { zarpesDelHorario, aplicarEstado } from "./horario-fijo.js";
 import { crearMapa, colorDe } from "./mapa.js";
 import { situacion, cardinal, horaLocal } from "./situacion.js";
-import { estadoTabsa, lecturasTabsa, vientoPuntaDelgada, zarpesTabsa } from "./estado.js";
+import { condicionesLugar, estadoTabsa, lecturasTabsa, vientoPuntaDelgada, zarpesTabsa } from "./estado.js";
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -33,8 +33,8 @@ const CRUCES = {
     // (la simulación mostraba ferris navegando cuando estaban en rampa, y al revés).
     sinPosicion: true,
     nota: "Los ferris de Primera Angostura (Pionero y Kawéskar, de TABSA) no tienen horario fijo y en esta zona " +
-      "no hay señal AIS: por eso no mostramos su posición ni tiempos de llegada. Lo que sí es real: el estado " +
-      "oficial de TABSA, el viento y el pronóstico. Ante la duda, confirmá con TABSA: (61) 272 8100.",
+      "no hay señal AIS: por eso no mostramos su posición ni tiempos de llegada. En su lugar, el viento y el mar " +
+      "medidos ahora y el estado oficial de TABSA. Ante la duda, confirmá con TABSA: (61) 272 8100.",
   },
   pap: {
     datos: "datos/cruce-punta-arenas-porvenir.json",
@@ -82,6 +82,73 @@ async function zarpesHorarioFijo(cfg, ruta, horario, desdeMs) {
   aplicarEstado(zarpes, lecturas);
   return { zarpes, leido: lecturas && lecturas.length ? lecturas[lecturas.length - 1].ts : null };
 }
+
+// ------------------------------------------------------------------ viento y mar (Primera Angostura)
+
+const NS = "http://www.w3.org/2000/svg";
+const describirViento = (kmh) => kmh < 20 ? "viento suave" : kmh < 40 ? "viento moderado" : kmh < 60 ? "viento fuerte"
+  : kmh < 80 ? "viento muy fuerte" : "viento de temporal";
+const describirOla = (m) => m < 0.5 ? "mar calmo" : m < 1.25 ? "mar con olitas" : m < 2.5 ? "mar movido" : "mar picado";
+const ESTADO_FRANJA = (e) => (/^normal$/i.test(e) ? "n" : /SUSP|CANCEL/i.test(e) ? "s" : "o");
+
+function pintarSerie(serie) {
+  const svg = $("#mar-spark");
+  svg.replaceChildren();
+  if (serie.length < 2) { $("#mar-spark-txt").textContent = "Todavía no hay suficientes lecturas."; return; }
+  const t0 = serie[0].ts, t1 = serie[serie.length - 1].ts;
+  const max = Math.max(100, ...serie.map((p) => p.rafaga)) * 1.05;
+  const x = (t) => ((t - t0) / (t1 - t0 || 1)) * 300;
+  const y = (v) => 66 - (v / max) * 62;
+  const pts = serie.map((p) => `${x(p.ts).toFixed(1)},${y(p.rafaga).toFixed(1)}`);
+  const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.append(e); };
+  el("line", { class: "umbral", x1: 0, x2: 300, y1: y(79), y2: y(79) });
+  el("polygon", { class: "area", points: `0,66 ${pts.join(" ")} 300,66` });
+  el("polyline", { class: "linea", points: pts.join(" ") });
+  const pico = Math.max(...serie.map((p) => p.rafaga));
+  $("#mar-spark-txt").textContent = `Máxima de las últimas 24 h: ${Math.round(pico)} km/h · línea punteada: 79 km/h, desde donde el cruce puede suspenderse.`;
+}
+
+async function pintarFranja(cruceTabsa) {
+  const lecturas = await lecturasTabsa(cruceTabsa);
+  const caja = $("#franja-tabsa");
+  caja.replaceChildren();
+  if (!lecturas || !lecturas.length) { $("#franja-txt").textContent = "No se pudo leer el estado de TABSA."; return; }
+  const ultimo = lecturas[lecturas.length - 1].ts;
+  const recientes = lecturas.filter((l) => l.ts >= ultimo - 24 * 3600000);
+  for (const l of recientes) {
+    const b = document.createElement("i");
+    b.className = ESTADO_FRANJA(l.status);
+    b.title = `${horaLocal(l.ts)} · ${l.status}`;
+    caja.append(b);
+  }
+  const susp = recientes.filter((l) => ESTADO_FRANJA(l.status) === "s").length;
+  $("#franja-txt").textContent = susp
+    ? `Hubo suspensión en ${susp} de ${recientes.length} lecturas (verde = normal, rojo = suspendido).`
+    : "Sin suspensiones en las últimas 24 horas (verde = normal).";
+}
+
+async function mostrarVientoYMar(cfg) {
+  $("#panel-mar").hidden = false;
+  $("#titulo-lista").hidden = true;
+  $("#lista").hidden = true;
+  pintarFranja("primera_angostura");
+  const c = await condicionesLugar(cfg.viento);
+  if (!c) { $("#mar-desde").textContent = "No se pudo leer el viento. Revisá la conexión."; return; }
+  const v = c.viento;
+  $("#mar-kmh").textContent = Math.round(v.kmh);
+  $("#mar-desde").textContent = `${describirViento(v.kmh)} del ${cardinal(v.desde_deg)} · ${haceTexto(Date.now() - v.ts)}`;
+  $("#mar-rafaga").textContent = `Ráfagas de hasta ${Math.round(v.rafaga)} km/h`;
+  // La flecha apunta hacia donde va el viento (viene del ángulo indicado).
+  $("#flecha-viento").setAttribute("transform", `rotate(${(v.desde_deg + 180) % 360} 50 50)`);
+  if (c.ola) {
+    $("#mar-ola").textContent = c.ola.altura_m.toFixed(1).replace(".", ",");
+    $("#mar-ola-txt").textContent = `${describirOla(c.ola.altura_m)} · cada ${Math.round(c.ola.periodo_s)} s`;
+  } else {
+    $("#mar-ola-txt").textContent = "Sin dato de olas";
+  }
+  pintarSerie(c.serie);
+}
+
 const minutosDe = (hhmm) => { const m = /^(\d{1,2}):(\d\d)$/.exec(hhmm || ""); return m ? +m[1] * 60 + +m[2] : null; };
 
 function haceTexto(ms) {
@@ -281,7 +348,7 @@ async function iniciar() {
   if (cfg.sinPosicion) {
     $("#btn-vel").hidden = true;                       // no hay nada que acelerar
     document.querySelector(".chip.vivo").hidden = true; // y no hay posición en vivo
-    $("#lista").innerHTML = "<li class='nota'>Posición de los ferris no disponible en este cruce (ver nota).</li>";
+    mostrarVientoYMar(cfg);
   }
   const btnVel = $("#btn-vel");
   const pintarVel = () => {
