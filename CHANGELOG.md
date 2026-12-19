@@ -3,6 +3,13 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## App del celular: botones Volver e Inicio
+- La app instalada ("Agregar a inicio") no tiene barra del navegador, así que costaba moverse. Ahora, **solo cuando se abre como
+  app instalada**, aparecen abajo a la izquierda dos botones grandes: **Volver** (un paso atrás) e **Inicio** (a la portada).
+  En la portada aparece **Actualizar** (recarga con datos nuevos). En el navegador común no se ve nada.
+- Lo mismo en la pantalla En vivo (los botones quedan por encima de su barra inferior).
+- No hay botón "Salir": una web instalada no puede cerrarse sola; se sale con el gesto o botón de Inicio del celular.
+
 ## La web se actualiza sola en el celular (se acabó "Datos atrasados de hace 4 h")
 - **Qué pasaba**: los datos sí se recolectaban y publicaban, pero la página abierta en el celular (pestaña o app instalada) se
   congela en segundo plano y su refresco automático (cada 15 min) no corre. Al volver, mostraba la lectura de hace horas y el

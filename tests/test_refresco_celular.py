@@ -17,7 +17,7 @@ let ahora = 1000000, recargas = 0, visible = 'visible';
 const oyentes = {}, docOyentes = {};
 global.Date = class extends Date { static now() { return ahora; } };
 global.location = { protocol: 'https:', hash: '', reload() { recargas++; } };
-global.navigator = { onLine: true };
+Object.defineProperty(global, 'navigator', { value: { onLine: true }, configurable: true, writable: true });
 global.document = { get visibilityState() { return visible; }, getElementById: () => null, querySelectorAll: () => [],
   addEventListener(t, f) { (docOyentes[t] = docOyentes[t] || []).push(f); } };
 global.addEventListener = (t, f) => { (oyentes[t] = oyentes[t] || []).push(f); };
