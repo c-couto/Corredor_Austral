@@ -15,7 +15,7 @@ class Planificador(TempDataDir):
     def html(self):
         add_run(NOW - timedelta(minutes=5), TODOS, "NORMAL")
         add_forecast(NOW, [30] * 48)
-        return web.render(conditions.snapshot(now=NOW, fetch_forecast=False), now=NOW)
+        return web.render(conditions.snapshot(now=NOW, fetch_forecast=False), now=NOW, pagina="a-que-hora-salgo")
 
     def test_la_grilla_va_dentro_de_un_desplegable(self):
         h = self.html()

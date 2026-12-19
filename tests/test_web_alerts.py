@@ -184,11 +184,17 @@ class WebTest(TempDataDir):
         add_run(NOW - timedelta(minutes=5), {"punta_delgada": 75, "bahia_azul": 60, "punta_arenas": 25}, "NORMAL")
         add_forecast(NOW, [40 + i for i in range(48)])
         html = self.page()
-        for text in ("Primera Angostura", "TABSA: NORMAL", "¿A qué hora salgo?", 'id="plan-data"',
-                     "Cómo calculamos la probabilidad", "regla base", "Plan Flota", "https://wa.me/?text=",
-                     'class="chart"', "Construyendo el historial", "Bandera de Tierra del Fuego",
-                     'id="clk"', "probabilidad de que TABSA suspenda", "Probable suspensión"):
+        for text in ("Primera Angostura", "TABSA: NORMAL", "¿A qué hora salgo?",
+                     "Cómo calculamos la probabilidad", "Plan Flota", "https://wa.me/?text=",
+                     'class="chart"', "Bandera de Tierra del Fuego",
+                     'id="clk"', "probabilidad de que TABSA suspenda"):
             self.assertIn(text, html)
+        snap = conditions.snapshot(now=NOW, fetch_forecast=False)   # y cada herramienta, en su página
+        self.assertIn('id="plan-data"', web.render(snap, now=NOW, pagina="a-que-hora-salgo"))
+        metodo = web.render(snap, now=NOW, pagina="metodo")
+        self.assertIn("regla base", metodo)
+        self.assertIn("Probable suspensión", metodo)
+        self.assertIn("Construyendo el historial", web.render(snap, now=NOW, pagina="historial"))
         self.assertIn(" hidden>", html.split('id="atrasado"')[1][:200])  # el cartel existe pero oculto
 
     def test_aviso_de_datos_viejos_y_sin_planificador(self):
@@ -196,7 +202,8 @@ class WebTest(TempDataDir):
         html = self.page()
         self.assertIn("Datos atrasados", html)
         self.assertNotIn(" hidden>", html.split('id="atrasado"')[1][:200])
-        self.assertNotIn("¿A qué hora salgo?", html)  # sin pronóstico no se muestra
+        self.assertNotIn("¿A qué hora salgo?", html)  # sin pronóstico no hay botón ni página
+        self.assertNotIn("a-que-hora-salgo/", html)
 
     def test_un_solo_numero_encabezado_y_tarjeta(self):
         # El clima "en vivo" de la API dice otra cosa que lo guardado: no debe pisar el viento del encabezado.
@@ -227,7 +234,8 @@ class WebTest(TempDataDir):
     def test_avisa_que_es_un_prototipo(self):
         html = self.page()
         self.assertIn("Prototipo – versión preliminar", html)
-        self.assertIn("Predicciones experimentales", html)
+        metodo = web.render(conditions.snapshot(now=NOW, fetch_forecast=False), now=NOW, pagina="metodo")
+        self.assertIn("Predicciones experimentales", metodo)
 
     def test_textos_externos_se_escapan(self):
         add_run(NOW - timedelta(minutes=5), {"punta_delgada": 30}, "<script>x</script>")

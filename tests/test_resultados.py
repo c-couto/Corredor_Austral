@@ -96,13 +96,13 @@ class WebTest(TempDataDir):
     def test_seccion_con_errores_y_sin_datos_no_aparece(self):
         add_run(NOW - timedelta(minutes=5), {"punta_delgada": 30}, "NORMAL")
         html = web.render(conditions.snapshot(now=NOW, fetch_forecast=False), now=NOW)
-        self.assertNotIn("Cómo nos fue", html)   # todavía no hay predicciones guardadas
+        self.assertNotIn("Cómo nos fue", html)   # todavía no hay predicciones guardadas: ni sección ni enlace
 
         estado(E, "NORMAL"); estado(E + timedelta(hours=3), "SUSPENDIDO")
         estado(E + timedelta(hours=1), "NORMAL"); estado(E + timedelta(hours=4), "NORMAL")
         pred("primera_angostura", "hora", E, E.replace(minute=0) + timedelta(hours=3), "3", 0.8, 85)
         pred("primera_angostura", "hora", E + timedelta(hours=1), E.replace(minute=0) + timedelta(hours=4), "3", 0.7, 75)
-        html = web.render(conditions.snapshot(now=NOW, fetch_forecast=False), now=NOW)
+        html = web.render(conditions.snapshot(now=NOW, fetch_forecast=False), now=NOW, pagina="como-nos-fue")
         sec = html.split("<h2>Cómo nos fue</h2>")[1].split("</section>")[0]
         self.assertIn("1 de 1", sec)                 # detectada
         self.assertIn("1 de 1</td>", sec)            # falsa alarma: 1 de 1 hora normal

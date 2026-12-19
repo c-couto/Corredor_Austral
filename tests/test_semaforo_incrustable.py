@@ -71,7 +71,9 @@ class SemaforoTest(TempDataDir):
             self.assertNotIn("embed", (Path(d) / "sitemap.xml").read_text(encoding="utf-8"))
 
     def test_generador_en_la_portada(self):
-        html = web.render(self.snap, now=NOW)
+        self.assertNotIn('id="para-tu-web"', web.render(self.snap, now=NOW))   # la portada solo lleva el botón
+        self.assertIn('href="semaforo/"', web.render(self.snap, now=NOW))
+        html = web.render(self.snap, now=NOW, pagina="semaforo")
         self.assertIn('id="para-tu-web"', html)
         self.assertIn('id="emb-codigo"', html)
         for slug in (*web.RUTA_SLUG.values(), "todos"):

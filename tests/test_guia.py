@@ -16,11 +16,16 @@ class GuiaTest(TempDataDir):
         add_run(NOW - timedelta(minutes=5), {"punta_delgada": 30}, "NORMAL")
         add_forecast(NOW, [30] * 48)
         self.snap = conditions.snapshot(now=NOW, fetch_forecast=False)
-        self.html = web.render(self.snap, now=NOW)
+        self.html = web.render(self.snap, now=NOW, pagina="antes-de-cruzar")
+        self.portada = web.render(self.snap, now=NOW)
 
     def test_seccion_y_atajo(self):
         self.assertIn('id="antes-de-cruzar"', self.html)
-        self.assertIn('<a href="#antes-de-cruzar">Antes de cruzar</a>', self.html)
+        # la guía vive en su página; la portada y la barra llevan hasta ella
+        self.assertIn('<a href="antes-de-cruzar/">Antes de cruzar</a>', self.portada)
+        self.assertIn('<a href="antes-de-cruzar/"><span class="ico"', self.portada)
+        self.assertNotIn('id="antes-de-cruzar"', self.portada)
+        self.assertIn('aria-current="page">Antes de cruzar</a>', self.html)
 
     def test_cada_pregunta_esta_visible(self):
         for p in guia.preguntas(self.snap):
@@ -31,6 +36,9 @@ class GuiaTest(TempDataDir):
         bloques = re.findall(r'application/ld\+json">(.*?)</script>', self.html, re.S)
         faq = next(d for d in map(json.loads, bloques) if d["@type"] == "FAQPage")
         self.assertEqual([q["name"] for q in faq["mainEntity"]], [p.pregunta for p in guia.preguntas(self.snap)])
+
+    def test_las_preguntas_para_google_solo_donde_estan_visibles(self):
+        self.assertNotIn("FAQPage", self.portada)   # la portada ya no muestra las preguntas
 
     def test_ids_unicos_y_lista(self):
         ids = [k for k, _ in guia.LISTA]

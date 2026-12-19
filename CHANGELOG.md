@@ -3,6 +3,21 @@
 Una entrada por bloque de mejoras. Lo más nuevo arriba.
 
 
+## Cada herramienta en su página (la portada deja de ser "una sola página larga")
+- **La portada queda corta**: "Hoy", los tres cruces y los **Próximos zarpes** (ahora siempre a la vista, sin plegar).
+  Debajo del panel "Hoy" hay **cuatro botones**: ¿A qué hora salgo?, Antes de cruzar, Próximos zarpes y Semáforo para tu web.
+- Páginas nuevas, cada una con su título, descripción, enlace canónico y migas para Google: `/a-que-hora-salgo/`,
+  `/antes-de-cruzar/`, `/historial/`, `/como-nos-fue/`, `/metodo/`, `/camion/`, `/semaforo/` y `/plan-flota/`.
+  En ellas la sección ya no se pliega: el contenido está siempre a la vista.
+- La barra de arriba ahora **lleva a cada página** (marca la actual) en vez de saltar dentro de una sola. Abajo de la portada,
+  "Más información" enlaza a Historial, Cómo nos fue, Método, Camión y Plan Flota.
+- Solo se crean las páginas que tienen algo que mostrar: sin pronóstico no hay planificador ni camión; sin predicciones
+  guardadas no hay "Cómo nos fue". El `sitemap.xml` lista solo las que existen.
+- Las preguntas frecuentes para Google (FAQPage) ahora van solo en la página donde se ven ("Antes de cruzar").
+- Las páginas de cada cruce siguen igual. Solo presentación: no cambia datos ni modelo. Pruebas nuevas
+  (`tests/test_paginas_herramientas.py`, incluida una que revisa que ningún enlace interno quede roto).
+
+
 ## En vivo: Primera Angostura deja de inventar posiciones
 - La simulación mostraba los ferris navegando cuando estaban en rampa y al revés (dos capturas del 28/11
   lo mostraron). Sin AIS ni horario fijo no hay forma honesta de ubicarlos, así que **Primera Angostura ya no

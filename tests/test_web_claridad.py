@@ -22,19 +22,19 @@ class Fechas(unittest.TestCase):
 
 
 class Textos(TempDataDir):
-    def _pagina(self):
+    def _pagina(self, pagina=None):
         add_run(AHORA - timedelta(minutes=5), {"punta_delgada": 30, "punta_arenas": 30}, "NORMAL")
-        return web.render(conditions.snapshot(AHORA, fetch_forecast=False), AHORA)
+        return web.render(conditions.snapshot(AHORA, fetch_forecast=False), AHORA, pagina=pagina)
 
     def test_con_suficientes_zarpes_no_dice_que_faltan(self):
         with mock.patch.object(model, "events_for", return_value=11):
-            pagina = self._pagina()
+            pagina = self._pagina("metodo")
         self.assertIn("ya hay 11 zarpes cancelados", pagina)
         self.assertNotIn("zarpes cancelados; hay 11", pagina)
 
     def test_con_pocos_sigue_diciendo_cuantos_faltan(self):
         with mock.patch.object(model, "events_for", return_value=3):
-            self.assertIn("hacen falta 8 zarpes cancelados; hay 3", self._pagina())
+            self.assertIn("hacen falta 8 zarpes cancelados; hay 3", self._pagina("metodo"))
 
     def test_no_se_promete_seguridad_ni_inmediatez(self):
         pagina = self._pagina()
