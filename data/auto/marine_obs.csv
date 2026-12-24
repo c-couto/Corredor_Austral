@@ -5678,3 +5678,6 @@ ts_utc,place,wave_height_m,wave_period_s,wave_dir_deg,source
 2026-12-24T20:53:22Z,punta_delgada,0.74,3.4,285.0,open-meteo-marine
 2026-12-24T20:53:22Z,bahia_azul,0.7,3.95,302.0,open-meteo-marine
 2026-12-24T20:53:22Z,ushuaia,0.14,2.05,314.0,open-meteo-marine
+2026-12-24T21:05:35Z,punta_delgada,0.76,3.4,283.0,open-meteo-marine
+2026-12-24T21:05:35Z,bahia_azul,0.7,3.95,298.0,open-meteo-marine
+2026-12-24T21:05:35Z,ushuaia,0.14,2.05,313.0,open-meteo-marine
