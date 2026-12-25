@@ -215,3 +215,4 @@ ts_utc,where_,error
 2026-12-22T15:35:36Z,tabsa,no se encontró la tabla de estado con Primera Angostura
 2026-12-23T21:08:08Z,weather,HTTP Error 429: Too Many Requests
 2026-12-23T23:38:05Z,weather,HTTP Error 429: Too Many Requests
+2026-12-25T17:37:52Z,weather,HTTP Error 429: Too Many Requests
