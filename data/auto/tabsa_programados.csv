@@ -20161,3 +20161,9 @@ ts_utc,date,origin,destination,boarding,departure,status,icon
 2026-12-28T03:35:54Z,2026-12-28,Punta Arenas,Porvenir,17:00,18:00,NORMAL,EstadoCruceEnViaje
 2026-12-28T03:35:54Z,2026-12-29,Porvenir,Punta Arenas,07:00,08:00,NORMAL,EstadoCruceEnViaje
 2026-12-28T03:35:54Z,2026-12-29,Punta Arenas,Porvenir,16:30,17:30,NORMAL,EstadoCruceEnViaje
+2026-12-28T04:05:37Z,2026-12-28,Punta Arenas,Porvenir,08:00,09:00,NORMAL,EstadoCruceEnViaje
+2026-12-28T04:05:37Z,2026-12-28,Puerto Edén,Puerto Natales,12:00,13:00,NORMAL,EstadoCruceEnViaje
+2026-12-28T04:05:37Z,2026-12-28,Porvenir,Punta Arenas,14:00,15:00,NORMAL,EstadoCruceEnViaje
+2026-12-28T04:05:37Z,2026-12-28,Punta Arenas,Porvenir,17:00,18:00,NORMAL,EstadoCruceEnViaje
+2026-12-28T04:05:37Z,2026-12-29,Porvenir,Punta Arenas,07:00,08:00,NORMAL,EstadoCruceEnViaje
+2026-12-28T04:05:37Z,2026-12-29,Punta Arenas,Porvenir,16:30,17:30,NORMAL,EstadoCruceEnViaje
