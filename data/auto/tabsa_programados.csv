@@ -21382,3 +21382,11 @@ ts_utc,date,origin,destination,boarding,departure,status,icon
 2026-12-31T16:35:33Z,2027-01-01,Puerto Natales,Puerto Yungay,20:00 (31-12),05:00,NORMAL,EstadoCruceEnViaje
 2026-12-31T16:35:33Z,2027-01-01,Punta Arenas,Porvenir,15:00,16:00,NORMAL,EstadoCruceEnViaje
 2026-12-31T16:35:33Z,2027-01-01,Porvenir,Punta Arenas,18:00,19:00,NORMAL,EstadoCruceEnViaje
+2026-12-31T17:05:32Z,2026-12-31,Punta Arenas,Porvenir,08:00,09:00,CANCELADO,EstadoCruceCancelado
+2026-12-31T17:05:32Z,2026-12-31,Porvenir,Punta Arenas,14:00,15:00,CANCELADO,EstadoCruceCancelado
+2026-12-31T17:05:32Z,2026-12-31,Punta Arenas,Puerto Williams,16:00,18:00,NORMAL,EstadoCruceEnViaje
+2026-12-31T17:05:32Z,2027-01-01,Puerto Natales,Puerto Edén,20:00 (31-12),05:00,NORMAL,EstadoCruceEnViaje
+2026-12-31T17:05:32Z,2027-01-01,Puerto Natales,Caleta Tortel,20:00 (31-12),05:00,NORMAL,EstadoCruceEnViaje
+2026-12-31T17:05:32Z,2027-01-01,Puerto Natales,Puerto Yungay,20:00 (31-12),05:00,NORMAL,EstadoCruceEnViaje
+2026-12-31T17:05:32Z,2027-01-01,Punta Arenas,Porvenir,15:00,16:00,NORMAL,EstadoCruceEnViaje
+2026-12-31T17:05:32Z,2027-01-01,Porvenir,Punta Arenas,18:00,19:00,NORMAL,EstadoCruceEnViaje
