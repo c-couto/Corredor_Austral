@@ -4189,3 +4189,5 @@ ts_utc,crossing,status,icon
 2026-12-31T06:29:30Z,rio_verde,NORMAL,EstadoCruceEnViaje
 2026-12-31T06:35:38Z,primera_angostura,SUSPENDIDO,EstadoCruceCancelado
 2026-12-31T06:35:38Z,rio_verde,NORMAL,EstadoCruceEnViaje
+2026-12-31T07:05:42Z,primera_angostura,SUSPENDIDO,EstadoCruceCancelado
+2026-12-31T07:05:42Z,rio_verde,NORMAL,EstadoCruceEnViaje
