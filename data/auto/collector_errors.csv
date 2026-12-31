@@ -220,3 +220,4 @@ ts_utc,where_,error
 2026-12-28T06:59:21Z,weather,The read operation timed out
 2026-12-28T19:38:04Z,weather,HTTP Error 429: Too Many Requests
 2026-12-30T19:08:05Z,weather,HTTP Error 429: Too Many Requests
+2026-12-31T01:36:10Z,tabsa,no se encontró la tabla de estado con Primera Angostura
