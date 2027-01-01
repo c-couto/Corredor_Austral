@@ -19178,3 +19178,12 @@ ts_utc,place,temp_c,wind_kmh,gust_kmh,wind_dir_deg,precip_mm,forecast_gust_max_2
 2027-01-01T12:35:29Z,punta_arenas,11.8,29.5,63.0,258.0,0.0,71.3,open-meteo
 2027-01-01T12:35:29Z,rio_verde,11.7,27.1,55.4,276.0,0.0,66.6,open-meteo
 2027-01-01T12:35:29Z,bahia_azul_rampa,11.8,46.7,75.6,240.0,0.0,78.8,open-meteo
+2027-01-01T13:05:29Z,rio_grande,15.3,35.2,60.8,258.0,0.0,69.5,open-meteo
+2027-01-01T13:05:29Z,ushuaia,10.3,22.3,60.1,242.0,0.0,67.0,open-meteo
+2027-01-01T13:05:29Z,san_sebastian,13.2,36.6,73.4,254.0,0.0,76.3,open-meteo
+2027-01-01T13:05:29Z,punta_delgada,12.9,47.6,75.2,239.0,0.0,79.2,open-meteo
+2027-01-01T13:05:29Z,bahia_azul,12.8,47.6,75.2,239.0,0.0,79.2,open-meteo
+2027-01-01T13:05:29Z,porvenir,11.6,29.2,53.6,241.0,0.0,55.1,open-meteo
+2027-01-01T13:05:29Z,punta_arenas,12.3,29.5,63.7,258.0,0.0,81.4,open-meteo
+2027-01-01T13:05:29Z,rio_verde,11.9,27.8,56.9,278.0,0.0,66.6,open-meteo
+2027-01-01T13:05:29Z,bahia_azul_rampa,12.0,47.7,77.8,241.0,0.0,78.8,open-meteo
