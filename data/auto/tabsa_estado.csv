@@ -4383,3 +4383,5 @@ ts_utc,crossing,status,icon
 2027-01-02T04:05:30Z,rio_verde,NORMAL,EstadoCruceEnViaje
 2027-01-02T04:35:49Z,primera_angostura,NORMAL,EstadoCruceEnViaje
 2027-01-02T04:35:49Z,rio_verde,NORMAL,EstadoCruceEnViaje
+2027-01-02T05:05:52Z,primera_angostura,NORMAL,EstadoCruceEnViaje
+2027-01-02T05:05:52Z,rio_verde,NORMAL,EstadoCruceEnViaje
