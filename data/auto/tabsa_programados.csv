@@ -22462,3 +22462,18 @@ ts_utc,date,origin,destination,boarding,departure,status,icon
 2027-01-02T13:35:30Z,2027-01-03,Puerto Yungay,Caleta Tortel,18:00,19:00,NORMAL,EstadoCruceEnViaje
 2027-01-02T13:35:30Z,2027-01-03,Caleta Tortel,Puerto Edén,21:00,22:00,NORMAL,EstadoCruceEnViaje
 2027-01-02T13:35:30Z,2027-01-03,Caleta Tortel,Puerto Natales,21:00,22:00,NORMAL,EstadoCruceEnViaje
+2027-01-02T14:05:32Z,2027-01-02,Puerto Edén,Caleta Tortel,00:00,09:00,NORMAL,EstadoCruceEnViaje
+2027-01-02T14:05:32Z,2027-01-02,Puerto Edén,Puerto Yungay,00:00,09:00,NORMAL,EstadoCruceEnViaje
+2027-01-02T14:05:32Z,2027-01-02,Punta Arenas,Porvenir,08:30,09:30,CANCELADO,EstadoCruceCancelado
+2027-01-02T14:05:32Z,2027-01-02,Puerto Williams,Punta Arenas,15:00,16:00,NORMAL,EstadoCruceEnViaje
+2027-01-02T14:05:32Z,2027-01-02,Porvenir,Punta Arenas,18:00,19:00,CANCELADO,EstadoCruceCancelado
+2027-01-02T14:05:32Z,2027-01-03,Caleta Tortel,Puerto Yungay,22:45 (02-01),07:45,NORMAL,EstadoCruceEnViaje
+2027-01-02T14:05:32Z,2027-01-03,Punta Arenas,Porvenir,08:30,09:30,NORMAL,EstadoCruceEnViaje
+2027-01-02T14:05:32Z,2027-01-03,Porvenir,Punta Arenas,12:00,13:00,NORMAL,EstadoCruceEnViaje
+2027-01-02T14:05:32Z,2027-01-03,Punta Arenas,Porvenir,15:00,16:00,NORMAL,EstadoCruceEnViaje
+2027-01-02T14:05:32Z,2027-01-03,Porvenir,Punta Arenas,18:00,19:00,NORMAL,EstadoCruceEnViaje
+2027-01-02T14:05:32Z,2027-01-03,Puerto Yungay,Puerto Natales,18:00,19:00,NORMAL,EstadoCruceEnViaje
+2027-01-02T14:05:32Z,2027-01-03,Puerto Yungay,Puerto Edén,18:00,19:00,NORMAL,EstadoCruceEnViaje
+2027-01-02T14:05:32Z,2027-01-03,Puerto Yungay,Caleta Tortel,18:00,19:00,NORMAL,EstadoCruceEnViaje
+2027-01-02T14:05:32Z,2027-01-03,Caleta Tortel,Puerto Edén,21:00,22:00,NORMAL,EstadoCruceEnViaje
+2027-01-02T14:05:32Z,2027-01-03,Caleta Tortel,Puerto Natales,21:00,22:00,NORMAL,EstadoCruceEnViaje
