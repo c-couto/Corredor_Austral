@@ -4367,3 +4367,5 @@ ts_utc,crossing,status,icon
 2027-01-02T00:35:31Z,rio_verde,NORMAL,EstadoCruceEnViaje
 2027-01-02T01:05:31Z,primera_angostura,NORMAL,EstadoCruceEnViaje
 2027-01-02T01:05:31Z,rio_verde,NORMAL,EstadoCruceEnViaje
+2027-01-02T01:35:30Z,primera_angostura,NORMAL,EstadoCruceEnViaje
+2027-01-02T01:35:30Z,rio_verde,NORMAL,EstadoCruceEnViaje
