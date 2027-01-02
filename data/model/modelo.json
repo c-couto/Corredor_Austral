@@ -1,6 +1,6 @@
 {
  "version": 1,
- "trained_utc": "2027-01-01T00:05:38Z",
+ "trained_utc": "2027-01-02T00:05:37Z",
  "features": [
   "rafaga_kmh",
   "viento_kmh",
@@ -14,46 +14,46 @@
    "bias": 0.0,
    "means": [],
    "stds": [],
-   "n_samples": 2130,
+   "n_samples": 2181,
    "n_positive": 59,
    "n_events": 4,
-   "trained_utc": "2027-01-01T00:05:38Z",
-   "reason": "Regla base: hacen falta al menos 8 suspensiones distintas (temporales o zarpes cancelados) y 60 muestras (hay 4 y 2130).",
+   "trained_utc": "2027-01-02T00:05:37Z",
+   "reason": "Regla base: hacen falta al menos 8 suspensiones distintas (temporales o zarpes cancelados) y 60 muestras (hay 4 y 2181).",
    "metrics": {},
    "route": "primera_angostura"
   },
   "punta_arenas_porvenir": {
    "kind": "trained",
    "weights": [
-    1.1431054818602735,
-    0.9314474341725861,
-    -0.7247427730940709,
-    -1.329689736827992
+    1.15639572726448,
+    0.9394283981142038,
+    -0.6898463737656796,
+    -1.3187188140968222
    ],
-   "bias": -3.4415244591568928,
+   "bias": -3.4652609202060822,
    "means": [
-    52.66050420168067,
-    25.139705882352942,
-    -0.5772566587428609,
-    -0.1195475564236664
+    52.68309278350515,
+    25.171752577319587,
+    -0.5843007355552915,
+    -0.12268259973306274
    ],
    "stds": [
-    17.61872317929054,
-    9.245009959821152,
-    0.6366509769879038,
-    0.4971505458012753
+    17.457664925799623,
+    9.161952140868534,
+    0.6327945884697199,
+    0.4930645383271042
    ],
-   "n_samples": 476,
+   "n_samples": 485,
    "n_positive": 67,
    "n_events": 17,
-   "trained_utc": "2027-01-01T00:05:38Z",
-   "reason": "Aprendido de 476 muestras con 17 suspensiones distintas.",
+   "trained_utc": "2027-01-02T00:05:37Z",
+   "reason": "Aprendido de 485 muestras con 17 suspensiones distintas.",
    "metrics": {
     "evaluado_en": "datos nuevos (20 % más reciente)",
     "temporales_prueba": 3,
-    "brier_modelo": 0.1739,
-    "brier_regla_base": 0.247,
-    "auc_modelo": 0.729
+    "brier_modelo": 0.1727,
+    "brier_regla_base": 0.2464,
+    "auc_modelo": 0.725
    },
    "route": "punta_arenas_porvenir"
   },
@@ -63,11 +63,11 @@
    "bias": 0.0,
    "means": [],
    "stds": [],
-   "n_samples": 2130,
+   "n_samples": 2181,
    "n_positive": 2,
    "n_events": 1,
-   "trained_utc": "2027-01-01T00:05:38Z",
-   "reason": "Regla base: hacen falta al menos 8 suspensiones distintas (temporales o zarpes cancelados) y 60 muestras (hay 1 y 2130).",
+   "trained_utc": "2027-01-02T00:05:37Z",
+   "reason": "Regla base: hacen falta al menos 8 suspensiones distintas (temporales o zarpes cancelados) y 60 muestras (hay 1 y 2181).",
    "metrics": {},
    "route": "rio_verde"
   }
